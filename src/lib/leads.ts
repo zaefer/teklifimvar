@@ -23,6 +23,11 @@ export type Lead = {
   admin_note: string | null;
   channel: Channel;
   lang: "tr" | "en";
+  tax_no: string | null;
+  declaration_at: string | null;
+  terms_version: string | null;
+  verified_at: string | null;
+  verify_note: string | null;
   consent_note: string | null;
   consent_at: string;
   ip: string | null;
@@ -122,6 +127,9 @@ export type NewLead = {
   source: Record<string, string>;
   channel: Channel;
   lang?: "tr" | "en";
+  taxNo?: string;
+  declared?: boolean;
+  termsVersion?: string;
   consentNote?: string;
   status?: LeadStatus;
   ip: string;
@@ -131,10 +139,11 @@ export type NewLead = {
 export async function createLead(input: NewLead, files: { originalName: string; storedName: string; size: number }[] = []) {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO leads (category, status, channel, lang, consent_note, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO leads (category, status, channel, lang, tax_no, declaration_at, terms_version, consent_note, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      input.category, input.status ?? "yeni", input.channel, input.lang ?? "tr", input.consentNote || null, input.name, input.company || null, input.phone, input.email || null, input.city,
+      input.category, input.status ?? "yeni", input.channel, input.lang ?? "tr", input.taxNo || null,
+      input.declared ? now : null, input.declared ? (input.termsVersion ?? null) : null, input.consentNote || null, input.name, input.company || null, input.phone, input.email || null, input.city,
       input.district || null, input.timeline || null, input.budget || null, input.description || null,
       JSON.stringify(input.details), JSON.stringify(input.source), now, input.ip, input.userAgent, now, now,
     ],
@@ -206,6 +215,50 @@ export async function countLeadsByStatus(): Promise<Record<string, number>> {
 
 export async function updateLeadStatus(id: number, status: LeadStatus) {
   await run("UPDATE leads SET status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
+}
+
+/** Müşteriyle görüşülüp talebin gerçek olduğu teyit edildiğinde. */
+export async function verifyLead(id: number, note: string) {
+  const now = nowIso();
+  await run(
+    `UPDATE leads SET verified_at = ?, verify_note = ?, status = CASE WHEN status = 'yeni' THEN 'dogrulandi' ELSE status END, updated_at = ? WHERE id = ?`,
+    [now, note || null, now, id],
+  );
+}
+
+const FREE_MAIL = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "yandex.com", "icloud.com", "mail.ru", "hotmail.com.tr", "live.com", "msn.com", "protonmail.com", "proton.me", "yandex.com.tr", "windowslive.com"];
+
+export type RiskSignal = { level: "warn" | "info" | "ok"; text: string };
+
+/** Sahte / şüpheli talep için otomatik işaretler (karar sizin; bunlar yalnızca ipucudur). */
+export async function leadRiskSignals(lead: Lead): Promise<RiskSignal[]> {
+  const out: RiskSignal[] = [];
+  const [samePhone, sameIp] = await Promise.all([
+    all<{ id: number; name: string; status: string }>("SELECT id, name, status FROM leads WHERE phone = ? AND id != ? ORDER BY id DESC LIMIT 20", [lead.phone, lead.id]),
+    lead.ip && lead.ip !== "panel" && lead.ip !== "bilinmiyor"
+      ? one<{ n: number }>(
+          "SELECT COUNT(*) AS n FROM leads WHERE ip = ? AND id != ? AND created_at >= ? AND created_at <= ?",
+          [lead.ip, lead.id, new Date(new Date(lead.created_at).getTime() - 86400_000).toISOString(), new Date(new Date(lead.created_at).getTime() + 86400_000).toISOString()],
+        )
+      : Promise.resolve(null),
+  ]);
+  const norm = (x: string) => x.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+  const otherNames = samePhone.filter((x) => norm(String(x.name)) !== norm(lead.name));
+  if (otherNames.length) {
+    out.push({ level: "warn", text: `Bu telefon başka isimle de talep bırakmış: ${otherNames.slice(0, 3).map((x) => `${leadCode(Number(x.id))} (${x.name})`).join(", ")}` });
+  }
+  const invalidBefore = samePhone.filter((x) => x.status === "gecersiz");
+  if (invalidBefore.length) out.push({ level: "warn", text: `Bu numaradan daha önce geçersiz sayılan talep var: ${invalidBefore.map((x) => leadCode(Number(x.id))).join(", ")}` });
+  if (samePhone.length && !otherNames.length && !invalidBefore.length) out.push({ level: "info", text: `Aynı müşterinin önceki talepleri: ${samePhone.slice(0, 3).map((x) => leadCode(Number(x.id))).join(", ")}` });
+  if (sameIp && Number(sameIp.n) >= 2) out.push({ level: "warn", text: `Aynı IP adresinden ±24 saat içinde ${sameIp.n} talep daha gelmiş` });
+  const domain = (lead.email ?? "").split("@")[1]?.toLowerCase();
+  if (!lead.email) out.push({ level: "info", text: "E-posta verilmemiş" });
+  else if (domain && FREE_MAIL.includes(domain)) out.push({ level: "info", text: `Kurumsal olmayan e-posta (${domain})` });
+  if (!lead.company) out.push({ level: "info", text: "Firma adı verilmemiş" });
+  if (lead.tax_no) out.push({ level: "ok", text: `Vergi no verilmiş ve biçimi geçerli (${lead.tax_no}); GİB'den unvanla eşleşmesini kontrol edin` });
+  else out.push({ level: "info", text: "Vergi no verilmemiş" });
+  if (lead.phone.startsWith("+")) out.push({ level: "info", text: "Yurt dışı telefon numarası" });
+  return out;
 }
 
 export async function updateLeadNote(id: number, note: string) {
@@ -541,9 +594,11 @@ export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adm
     if (v) lines.push(f.multiline ? `${f.label}:\n${v}` : `${f.label}: ${v}`);
   }
   if (lead.description) lines.push(`Açıklama: ${lead.description}`);
+  if (lead.verified_at) lines.push(`Müşteri telefonla doğrulandı: ${formatDate(lead.verified_at)}`);
   if (opts.includeContact) {
     lines.push("");
     lines.push(`Firma: ${lead.company || "-"}`);
+    if (lead.tax_no) lines.push(`Vergi no: ${lead.tax_no}`);
     lines.push(`Yetkili: ${lead.name}`);
     lines.push(`Telefon: ${formatPhone(lead.phone)}`);
     if (lead.email) lines.push(`E-posta: ${lead.email}`);

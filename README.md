@@ -78,7 +78,7 @@ docker run -d --name teklifimvar -p 3000:3000 \
 
 ## Aylık faturalama akışı
 
-1. Talep gelir (site formu ya da **Talepler → Elle talep ekle**). Müşteriyi arayıp doğrulayın.
+1. Talep gelir (site formu ya da **Talepler → Elle talep ekle**). Müşteriyi arayın, talep gerçekse **Müşteriyle görüştüm, talep gerçek** düğmesine basın (site taleplerinde bu adım zorunlu).
 2. Talep sayfasında anlaşmalı firmayı seçip **Firmaya iletildi olarak kaydet**; ücret firmanın kategori fiyatından otomatik gelir.
 3. Ay sonunda **Firmalar → firma → Aylık ekstre**: ayı seçin, toplamı (KDV dahil) görün, **Yazdır / PDF** ile ekstreyi alın.
 4. Faturayı kestikten sonra fatura numarasını girip **Faturalandı olarak işaretle**; ödeme gelince **Bu ayın tamamını ödendi yap**.
@@ -95,6 +95,16 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 1. Telegram'da **@BotFather**'a `/newbot` yazın, bir ad verin; size bir **token** verir → `TELEGRAM_BOT_TOKEN`.
 2. Oluşan bota bir mesaj atın.
 3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
+
+## Müşteri doğrulama (sahte talep koruması)
+
+Firmalara yalnızca gerçek müşterilerin talepleri gitmeli. Bunun için:
+- Sitedeki formda **firma adı zorunlu**, **firma vergi no isteğe bağlıdır** (girilirse kontrol hanesiyle doğrulanır; uydurma numara reddedilir).
+- Müşteri **beyan kutusunu** işaretlemeden talep gönderemez: Kullanım Koşulları'nı kabul eder, bilgilerin doğru olduğunu ve gerçek bir satın alma ihtiyacı için talep oluşturduğunu beyan eder. Beyan zamanı, koşulların sürümü (`site.termsVersion`), KVKK onayı, IP ve tarayıcı bilgisi delil olarak kaydedilir.
+- Panelde her talebin **Güvenlik ve doğrulama** kutusu otomatik uyarılar gösterir: aynı telefonun başka isimle talep bırakması, aynı numaradan daha önce "geçersiz" sayılmış talep, aynı IP'den kısa sürede çok talep, ücretsiz e-posta, e-posta/vergi no eksikliği, yurt dışı numara.
+- **Site formundan gelen talep, müşteri aranıp "Müşteriyle görüştüm, talep gerçek" düğmesine basılmadan firmaya iletilemez** (ücret de yazılamaz). Doğrulama notu ve zamanı kaydedilir, firmaya giden özete eklenir. Panelden elle eklenen talepler (müşteriyle zaten konuşmuşsunuzdur) bu kurala takılmaz.
+- Sahte çıkan talebi **Geçersiz / spam** yapın; aynı numaradan gelecek yeni talepler kırmızı uyarıyla işaretlenir.
+- Kullanım Koşulları'nı değiştirirseniz `src/config/site.ts` içindeki `termsVersion` değerini güncelleyin.
 
 ## Tedarikçi doğrulama
 

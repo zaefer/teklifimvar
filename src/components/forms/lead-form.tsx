@@ -70,11 +70,20 @@ export function LeadForm({
         <FormSection step={contactStep} title={t.contact.title} hint={t.contact.hint}>
           <TextArea name="description" label={descriptionLabel} optional placeholder={descriptionPlaceholder} maxLength={3000} />
           <TextField name="name" label={t.contact.name} autoComplete="name" placeholder={t.contact.namePh} />
-          <TextField name="company" label={t.contact.company} optional autoComplete="organization" placeholder={t.contact.companyPh} />
+          <TextField name="company" label={t.contact.company} autoComplete="organization" placeholder={t.contact.companyPh} />
           <TextField name="phone" label={t.contact.phone} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.contact.phonePh} />
           <TextField name="email" label={t.contact.email} optional type="email" inputMode="email" autoComplete="email" placeholder={t.contact.emailPh} />
           <SelectField name="city" label={t.contact.city} options={ILLER} placeholder={t.selectProvince} />
           <TextField name="district" label={t.contact.district} optional placeholder={t.contact.districtPh} />
+          <TextField name="tax_no" label={t.contact.taxNo} optional inputMode="numeric" maxLength={14} help={t.contact.taxNoHelp} />
+          <CheckboxLine name="declaration">
+            {t.declarationA}
+            {t.declarationA ? " " : ""}
+            <Link href={pagePath(lang, "terms")} target="_blank" className="font-semibold text-ink-900 underline">
+              {t.declarationLink}
+            </Link>
+            {t.declarationB}
+          </CheckboxLine>
           <CheckboxLine name="consent">
             <Link href={pagePath(lang, "kvkk")} target="_blank" className="font-semibold text-ink-900 underline">
               {t.contact.consentA}
@@ -109,13 +118,7 @@ export function LeadForm({
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden />
             {t.footnote}
           </p>
-          <p className="text-center text-xs text-slate-500">
-            {t.termsA}{" "}
-            <Link href={pagePath(lang, "terms")} target="_blank" className="underline hover:text-ink-900">
-              {t.termsLink}
-            </Link>
-            {t.termsB}
-          </p>
+          <p className="text-center text-xs text-slate-500">{t.evidence}</p>
         </div>
       </form>
     </FieldErrorsContext>

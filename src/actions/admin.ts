@@ -7,7 +7,7 @@ import { getClientInfo, rateLimit } from "@/lib/request";
 import { CATEGORY_KEYS, isCategory, isChannel, isLeadStatus, isSaleStatus, type CategoryKey } from "@/lib/catalog";
 import { isMonthKey, monthRange, normalizePhone } from "@/lib/format";
 import {
-  addAttachments, addSale, createLead, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier,
+  addAttachments, addSale, createLead, verifyLead, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier,
   markMonthInvoiced, markMonthPaid, setApplicationStatus, setSaleStatus, updateLeadNote, updateLeadStatus, updateSupplier,
   type SupplierInput,
 } from "@/lib/leads";
@@ -65,6 +65,14 @@ export async function setLeadStatusAction(formData: FormData) {
   revalidatePath("/admin", "layout");
 }
 
+export async function verifyLeadAction(formData: FormData) {
+  await requireAdmin();
+  const id = int(formData.get("id"));
+  if (!id) return;
+  await verifyLead(id, str(formData.get("verifyNote"), 300));
+  revalidatePath("/admin", "layout");
+}
+
 export async function saveLeadNoteAction(formData: FormData) {
   await requireAdmin();
   const id = int(formData.get("id"));
@@ -90,6 +98,11 @@ export async function addSaleAction(_prev: AdminFormState, formData: FormData): 
   if (!leadId || !supplierId) return { error: "Firma seçin." };
   const [lead, supplier] = await Promise.all([getLead(leadId), getSupplier(supplierId)]);
   if (!lead || !supplier) return { error: "Talep veya firma bulunamadı." };
+  // Sahte talep satmamak için: müşteri aranıp doğrulanmadan talep firmaya iletilemez.
+  // (Panelden elle girilen talepler müşteriyle görüşülerek girildiği için doğrulanmış sayılır.)
+  if (lead.status === "gecersiz" || (lead.channel === "form" && !lead.verified_at)) {
+    return { error: "Önce müşteriyi arayıp talebi doğrulayın (\"Müşteriyle görüştüm, talep gerçek\")." };
+  }
   await addSale(leadId, supplierId, money(formData.get("price")), str(formData.get("note"), 300));
   if (lead.status === "yeni" || lead.status === "dogrulandi") await updateLeadStatus(leadId, "gonderildi");
   revalidatePath("/admin", "layout");
@@ -160,7 +173,7 @@ export async function createManualLeadAction(_prev: AdminFormState, formData: Fo
   const channel = formData.get("channel");
   if (!isCategory(category)) return { error: "Kategori seçin.", fieldErrors: { category: "Kategori seçin" } };
   const channelOk = isChannel(channel) && channel !== "form";
-  const parsed = parseLeadForm(category, formData);
+  const parsed = parseLeadForm(category, formData, "tr", { isPublic: false });
   if (!parsed.ok || !channelOk) {
     return {
       error: "Lütfen işaretli alanları kontrol edin.",

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, FileText, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
-import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } from "@/components/admin/ui";
+import { ArrowLeft, BadgeCheck, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Card, CategoryBadge, StatusBadge, btnDanger, btnPrimary, btnSecondary, inputCls } from "@/components/admin/ui";
 import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -10,10 +10,10 @@ import {
   formatDetailValue, optionLabel,
 } from "@/lib/catalog";
 import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLink, telHref } from "@/lib/format";
-import { getLead, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
+import { getLead, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
 import { extOf } from "@/lib/upload-rules";
 import { site } from "@/config/site";
-import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
+import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction, verifyLeadAction } from "@/actions/admin";
 import { SaleStatusControl } from "@/components/admin/sale-status";
 
 export async function generateMetadata({ params }: PageProps<"/admin/talepler/[id]">): Promise<Metadata> {
@@ -27,7 +27,18 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
   if (!Number.isInteger(id)) notFound();
   const lead = await getLead(id);
   if (!lead) notFound();
-  const [attachments, sales, suppliers] = await Promise.all([listAttachments(id), listSalesForLead(id), listSuppliers({ activeOnly: true })]);
+  const [attachments, sales, suppliers, risks] = await Promise.all([
+    listAttachments(id),
+    listSalesForLead(id),
+    listSuppliers({ activeOnly: true }),
+    leadRiskSignals(lead),
+  ]);
+  const blockedReason =
+    lead.status === "gecersiz"
+      ? "Bu talep geçersiz olarak işaretli; firmalara iletilemez."
+      : lead.channel === "form" && !lead.verified_at
+        ? "Talebi firmaya iletmeden önce müşteriyi arayıp sağdaki \"Güvenlik ve doğrulama\" kartından doğrulayın."
+        : undefined;
 
   const fullText = leadSummaryText(lead, { includeContact: true });
   const teaserText = leadSummaryText(lead, { includeContact: false });
@@ -165,6 +176,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
               </ul>
             )}
             <AddSaleForm
+              blockedReason={blockedReason}
               leadId={lead.id}
               currentCount={sales.length}
               max={site.maxSuppliersPerLead}
@@ -191,6 +203,61 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
         </div>
 
         <div className="space-y-6">
+          <Card title="Güvenlik ve doğrulama" className={lead.verified_at ? "" : "border-brand-300 ring-2 ring-brand-100"}>
+            {risks.length > 0 && (
+              <ul className="mb-4 space-y-1.5 text-sm">
+                {risks.map((r) => (
+                  <li key={r.text} className="flex gap-2">
+                    {r.level === "warn" ? (
+                      <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden />
+                    ) : r.level === "ok" ? (
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                    ) : (
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                    )}
+                    <span className={r.level === "warn" ? "font-semibold text-rose-700" : "text-slate-700"}>{r.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mb-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="font-semibold text-ink-900">Müşterinin onayları (delil)</p>
+              <p className="mt-1">
+                Beyan + Kullanım Koşulları:{" "}
+                {lead.declaration_at ? `${formatDate(lead.declaration_at)} · sürüm ${lead.terms_version ?? "-"}` : lead.channel === "form" ? "— (eski talep)" : "— (panelden girildi)"}
+              </p>
+              <p>KVKK onayı: {formatDate(lead.consent_at)}</p>
+              <p>
+                IP: <span className="font-mono">{lead.ip ?? "-"}</span>
+                {lead.user_agent ? ` · ${lead.user_agent.slice(0, 80)}` : ""}
+              </p>
+            </div>
+            {lead.verified_at ? (
+              <p className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span>
+                  Müşteriyle görüşüldü, talep doğrulandı · {formatDate(lead.verified_at)}
+                  {lead.verify_note ? ` · ${lead.verify_note}` : ""}
+                </span>
+              </p>
+            ) : (
+              <form action={verifyLeadAction} className="space-y-2">
+                <input type="hidden" name="id" value={lead.id} />
+                <p className="text-sm font-semibold text-ink-900">Firmaya iletmeden önce kontrol edin</p>
+                <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-600">
+                  <li>Müşteriyi arayın: talebi kendisi mi oluşturdu, ihtiyaç ve zamanlama gerçek mi?</li>
+                  <li>Firma gerçek mi? Web sitesi, Google Haritalar kaydı; vergi no verildiyse GİB&apos;de unvanla eşleşiyor mu?</li>
+                  <li>Ödemeyi kim, nasıl yapacak? Şahsi hesaptan ödeme, aşırı acele, &quot;önce malı gönderin&quot; gibi işaretlere dikkat.</li>
+                </ul>
+                <input name="verifyNote" maxLength={300} placeholder="Not (ör. 14:20'de arandı, satın alma müdürü)" className={inputCls} />
+                <button className={btnPrimary}>
+                  <BadgeCheck className="h-4 w-4" aria-hidden /> Müşteriyle görüştüm, talep gerçek
+                </button>
+                <p className="text-xs text-slate-500">Sahteyse durumunu &quot;Geçersiz / spam&quot; yapın; firmalara iletilmez.</p>
+              </form>
+            )}
+          </Card>
+
           <Card title="Müşteri">
             <p className="font-semibold text-ink-900">{lead.name}</p>
             {lead.company && <p className="text-sm text-slate-600">{lead.company}</p>}

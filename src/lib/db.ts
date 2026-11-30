@@ -153,6 +153,16 @@ const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_application_files_app ON application_files(application_id)`,
     `ALTER TABLE suppliers ADD COLUMN application_id INTEGER`,
   ],
+  // 6: müşteri doğrulama: beyan kaydı, isteğe bağlı vergi no, telefonla doğrulama
+  [
+    `ALTER TABLE leads ADD COLUMN tax_no TEXT`,
+    `ALTER TABLE leads ADD COLUMN declaration_at TEXT`,
+    `ALTER TABLE leads ADD COLUMN terms_version TEXT`,
+    `ALTER TABLE leads ADD COLUMN verified_at TEXT`,
+    `ALTER TABLE leads ADD COLUMN verify_note TEXT`,
+    `CREATE INDEX idx_leads_phone ON leads(phone)`,
+    `CREATE INDEX idx_leads_ip ON leads(ip)`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {

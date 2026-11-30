@@ -6,6 +6,7 @@ import {
   type CategoryKey, type Option,
 } from "./catalog";
 import { normalizePhone } from "./format";
+import { isValidTaxId } from "./tax-id";
 
 /** Talep formlarının (site ve panel) ortak doğrulama kuralları. */
 
@@ -40,6 +41,9 @@ export const MESSAGES = {
     terms: "Tedarikçi Koşulları'nı kabul etmeniz gerekiyor",
     taxDoc: "Vergi levhanızı yükleyin (PDF veya fotoğraf)",
     website: "Geçerli bir web adresi girin",
+    customerCompany: "Firma / işletme adını yazın",
+    optionalTaxNo: "Vergi numarası geçersiz görünüyor; kontrol edin veya boş bırakın",
+    customerDeclaration: "Devam etmek için beyan kutusunu işaretleyin",
   },
   en: {
     number: "Enter a valid number",
@@ -68,6 +72,9 @@ export const MESSAGES = {
     terms: "You must accept the Supplier Terms",
     taxDoc: "Upload your tax certificate (vergi levhası) as a PDF or photo",
     website: "Enter a valid web address",
+    customerCompany: "Enter your company / business name",
+    optionalTaxNo: "This tax number looks invalid; check it or leave it blank",
+    customerDeclaration: "Please tick the declaration box to continue",
   },
 } as const;
 export type FormLang = keyof typeof MESSAGES;
@@ -76,7 +83,8 @@ export function formLang(v: unknown): FormLang {
   return v === "en" ? "en" : "tr";
 }
 
-function buildSchemas(lang: FormLang) {
+/** public: sitedeki form (firma adı ve beyan zorunlu); panelden elle girilen taleplerde zorunlu değil. */
+function buildSchemas(lang: FormLang, isPublic: boolean) {
   const M = MESSAGES[lang];
   const optionalNumber = z
     .string()
@@ -99,7 +107,13 @@ function buildSchemas(lang: FormLang) {
 
   const contact = z.object({
     name: z.string().trim().min(3, M.name).max(100),
-    company: z.string().trim().max(150).default(""),
+    company: isPublic ? z.string().trim().min(2, M.customerCompany).max(150) : z.string().trim().max(150).default(""),
+    tax_no: z
+      .string()
+      .default("")
+      .transform((v) => v.replace(/\s/g, ""))
+      .refine((v) => v === "" || isValidTaxId(v), M.optionalTaxNo),
+    declaration: isPublic ? z.literal("on", { error: M.customerDeclaration }) : z.string().optional(),
     phone,
     email,
     city: z.enum(ILLER, { error: M.city }),
@@ -134,12 +148,13 @@ function buildSchemas(lang: FormLang) {
   return { phone, email, raf, otomasyon, M };
 }
 
-const schemaCache = new Map<FormLang, ReturnType<typeof buildSchemas>>();
-export function schemasFor(lang: FormLang) {
-  let s = schemaCache.get(lang);
+const schemaCache = new Map<string, ReturnType<typeof buildSchemas>>();
+export function schemasFor(lang: FormLang, isPublic = true) {
+  const key = `${lang}:${isPublic ? 1 : 0}`;
+  let s = schemaCache.get(key);
   if (!s) {
-    s = buildSchemas(lang);
-    schemaCache.set(lang, s);
+    s = buildSchemas(lang, isPublic);
+    schemaCache.set(key, s);
   }
   return s;
 }
@@ -167,6 +182,7 @@ export function fieldErrorsOf(err: z.ZodError): Record<string, string> {
 export type ParsedLead = {
   name: string;
   company: string;
+  taxNo: string;
   phone: string;
   email: string;
   city: string;
@@ -182,8 +198,9 @@ export function parseLeadForm(
   category: CategoryKey,
   formData: FormData,
   lang: FormLang = "tr",
+  opts: { isPublic?: boolean } = {},
 ): { ok: true; lead: ParsedLead } | { ok: false; fieldErrors: Record<string, string> } {
-  const S = schemasFor(lang);
+  const S = schemasFor(lang, opts.isPublic ?? true);
   const schema = category === "raf" ? S.raf : S.otomasyon;
   const parsed = schema.safeParse(readForm(formData, ["markalar"]));
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) };
@@ -206,6 +223,7 @@ export function parseLeadForm(
     lead: {
       name: d.name,
       company: d.company,
+      taxNo: d.tax_no,
       phone: d.phone,
       email: d.email,
       city: d.city,

@@ -101,7 +101,21 @@ function TermsTr() {
           <li>Formda doğru ve güncel bilgi vermek,</li>
           <li>Başka bir kişi veya işletme adına, yetkisi olmadan talep oluşturmamak,</li>
           <li>Yüklediği dosyalar üzerinde gerekli haklara sahip olmak ve hukuka aykırı içerik yüklememek,</li>
-          <li>Siteyi kötüye kullanmamak (sahte talep, otomatik gönderim, güvenliği bozucu girişimler vb.).</li>
+          <li>Siteyi kötüye kullanmamak (sahte talep, otomatik gönderim, güvenliği bozucu girişimler vb.),</li>
+          <li>Yalnızca gerçek bir satın alma ihtiyacı için talep oluşturmak; tedarikçilere karşı ödeme ve teslim konularında dürüst davranmak.</li>
+        </ul>
+
+        <h2>4a. Onay kayıtları ve sahte talepler</h2>
+        <ul>
+          <li>
+            Talep formundaki beyan ve onaylarınız; tarih, saat, IP adresi, tarayıcı bilgisi ve bu koşulların sürümüyle birlikte kayıt altına
+            alınır ve uyuşmazlıklarda delil olarak kullanılabilir.
+          </li>
+          <li>Talepler tedarikçilere iletilmeden önce telefonla doğrulanabilir; doğrulanamayan talepler iletilmez.</li>
+          <li>
+            Sahte, yanıltıcı veya dolandırıcılık amaçlı talep tespit edildiğinde talep paylaşılmaz; {site.name} ve tedarikçilerin uğradığı zararlar
+            için yasal yollara başvurulabilir ve gerektiğinde yetkili makamlara bilgi verilebilir.
+          </li>
         </ul>
 
         <h2>5. Kişisel veriler</h2>
@@ -192,7 +206,21 @@ function TermsEn() {
           <li>Provide accurate and up-to-date information in the form,</li>
           <li>Not submit requests on behalf of another person or business without authorisation,</li>
           <li>Hold the necessary rights to uploaded files and not upload unlawful content,</li>
-          <li>Not misuse the site (fake requests, automated submissions, attempts to compromise security, etc.).</li>
+          <li>Not misuse the site (fake requests, automated submissions, attempts to compromise security, etc.),</li>
+          <li>Submit requests only for a genuine purchasing need and act honestly towards suppliers regarding payment and delivery.</li>
+        </ul>
+
+        <h2>4a. Confirmation records and fake requests</h2>
+        <ul>
+          <li>
+            Your declarations and confirmations in the request form are recorded with the date, time, IP address, browser information and the
+            version of these terms, and may be used as evidence in disputes.
+          </li>
+          <li>Requests may be verified by phone before being forwarded to suppliers; requests that cannot be verified are not forwarded.</li>
+          <li>
+            If a fake, misleading or fraudulent request is detected, it is not shared; legal action may be taken for damages suffered by {site.name}{" "}
+            and suppliers, and the competent authorities may be informed where necessary.
+          </li>
         </ul>
 
         <h2>5. Personal data</h2>

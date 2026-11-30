@@ -26,7 +26,7 @@ function PrivacyTr() {
 
         <h2>1. İşlenen kişisel veriler</h2>
         <ul>
-          <li>Kimlik: ad, soyad</li>
+          <li>Kimlik: ad, soyad; isteğe bağlı olarak firma vergi numarası</li>
           <li>İletişim: telefon numarası, e-posta adresi, il / ilçe</li>
           <li>Müşteri işlem: firma adı, talep ve proje detayları, yüklediğiniz fotoğraf, plan ve dosyalar</li>
           <li>İşlem güvenliği: IP adresi, tarayıcı bilgisi, form gönderim zamanı</li>
@@ -39,6 +39,7 @@ function PrivacyTr() {
           <li>Talebinizi, teklif verebilecek uygun tedarikçi firmalarla (en fazla {site.maxSuppliersPerLead} firma) paylaşmak</li>
           <li>Tedarikçi başvurularını değerlendirmek</li>
           <li>Hizmet kalitesini ölçmek, reklam ve kampanyalarımızın etkinliğini analiz etmek</li>
+          <li>Sahte ve dolandırıcılık amaçlı talepleri tespit etmek ve önlemek</li>
           <li>Bilgi güvenliğini sağlamak, kötüye kullanımı önlemek ve yasal yükümlülükleri yerine getirmek</li>
         </ul>
 
@@ -89,7 +90,7 @@ function PrivacyEn() {
 
           <h2>1. Personal data processed</h2>
           <ul>
-            <li>Identity: first name, last name</li>
+            <li>Identity: first name, last name; optionally, company tax number</li>
             <li>Contact: phone number, email address, province / district</li>
             <li>Customer transaction: company name, request and project details, photos, plans and files you upload</li>
             <li>Transaction security: IP address, browser information, form submission time</li>
@@ -102,6 +103,7 @@ function PrivacyEn() {
             <li>Sharing your request with suitable suppliers who may provide a quote (up to {site.maxSuppliersPerLead} suppliers)</li>
             <li>Assessing supplier applications</li>
             <li>Measuring service quality and analysing the effectiveness of our ads and campaigns</li>
+            <li>Detecting and preventing fake and fraudulent requests</li>
             <li>Ensuring information security, preventing misuse and fulfilling legal obligations</li>
           </ul>
 

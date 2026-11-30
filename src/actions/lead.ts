@@ -67,6 +67,8 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
     category,
     channel: "form",
     lang,
+    declared: true,
+    termsVersion: site.termsVersion,
     source: readSource(formData.get("source")),
     ip,
     userAgent,

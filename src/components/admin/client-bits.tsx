@@ -57,7 +57,19 @@ export function AutoSubmitSelect({ name, defaultValue, options, className }: { n
 
 type SupplierOption = { id: number; name: string; price: number; matches: boolean; already: boolean; city: string | null };
 
-export function AddSaleForm({ leadId, suppliers, currentCount, max }: { leadId: number; suppliers: SupplierOption[]; currentCount: number; max: number }) {
+export function AddSaleForm({
+  leadId,
+  suppliers,
+  currentCount,
+  max,
+  blockedReason,
+}: {
+  leadId: number;
+  suppliers: SupplierOption[];
+  currentCount: number;
+  max: number;
+  blockedReason?: string;
+}) {
   const [state, action, pending] = useActionState<AdminFormState, FormData>(addSaleAction, {});
   const [price, setPrice] = useState("");
   useEffect(() => {
@@ -71,6 +83,10 @@ export function AddSaleForm({ leadId, suppliers, currentCount, max }: { leadId: 
         Henüz firma eklenmemiş. Önce <a href="/admin/firmalar" className="font-semibold text-ink-900 underline">Firmalar</a> sayfasından firma ekleyin.
       </p>
     );
+  }
+
+  if (blockedReason) {
+    return <p className="rounded-lg bg-brand-50 p-3 text-sm font-medium text-brand-900 ring-1 ring-brand-200">{blockedReason}</p>;
   }
 
   return (
