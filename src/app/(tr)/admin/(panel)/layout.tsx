@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, LogOut } from "lucide-react";
+import { ExternalLink, LogOut, TriangleAlert } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/site-chrome";
 import { AdminNav } from "@/components/admin/nav";
 import { requireAdmin } from "@/lib/auth";
 import { countLeadsByStatus } from "@/lib/leads";
 import { logout } from "@/actions/admin";
+import { dataDirProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: { default: "Yönetim", template: "%s · Yönetim" }, robots: { index: false } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   const counts = await countLeadsByStatus();
+  const dataProblem = dataDirProblem();
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <header className="sticky top-0 z-30 bg-ink-950 text-white">
@@ -35,6 +37,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
+      {dataProblem && (
+        <div role="alert" className="bg-rose-600 text-white">
+          <div className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-3 text-sm">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p>
+              <strong>{dataProblem}.</strong> Talepler ve dosyalar bir sonraki güncellemede silinebilir. Hostinger'da ana dizininizde (uygulama
+              klasörünün dışında) bir klasör açın, tam yolunu <code>DATA_DIR</code> ortam değişkenine yazın (ör.{" "}
+              <code>/home/u123456789/teklifimvar-data</code>) ve yeniden deploy edin.
+            </p>
+          </div>
+        </div>
+      )}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
     </div>
   );

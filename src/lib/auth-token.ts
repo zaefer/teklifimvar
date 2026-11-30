@@ -6,12 +6,12 @@ export const SESSION_COOKIE = "tv_admin";
 export const SESSION_DAYS = 14;
 
 function secret(): string | null {
-  const s = process.env.SESSION_SECRET ?? "";
+  const s = process.env.SESSION_SECRET?.trim() ?? "";
   return s.length >= 32 ? s : null;
 }
 
 export function adminConfigured(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD) && Boolean(secret());
+  return Boolean(process.env.ADMIN_PASSWORD?.trim()) && Boolean(secret());
 }
 
 function sign(payload: string, key: string) {
@@ -25,9 +25,10 @@ function safeEqual(a: string, b: string) {
 }
 
 export function checkPassword(input: string): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
+  // Hostinger panelinden kopyalanırken eklenen baştaki/sondaki boşluklar giriş yapmayı engellemesin.
+  const expected = process.env.ADMIN_PASSWORD?.trim();
   if (!expected) return false;
-  return safeEqual(input, expected);
+  return safeEqual(input.trim(), expected);
 }
 
 export function createSessionToken(): string {

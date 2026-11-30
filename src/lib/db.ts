@@ -8,7 +8,18 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
  * Sunucuda (ör. Hostinger) uygulama klasörünün DIŞINDA kalıcı bir klasör verin;
  * aksi hâlde her yeniden yüklemede (deploy) veriler silinir.
  */
-export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
+const DATA_DIR_ENV = process.env.DATA_DIR?.trim() ?? "";
+export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ DATA_DIR_ENV || path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
+
+/** Canlıda veri klasörü uygulama klasörünün içindeyse (veya ayarlanmamışsa) yeniden yüklemede veriler silinir. */
+export function dataDirProblem(): string | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  if (!DATA_DIR_ENV) return "DATA_DIR ayarlanmamış";
+  if (!path.isAbsolute(DATA_DIR_ENV)) return `DATA_DIR tam yol değil ("${DATA_DIR_ENV}")`;
+  const rel = path.relative(/*turbopackIgnore: true*/ process.cwd(), DATA_DIR);
+  if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) return `DATA_DIR uygulama klasörünün içinde ("${DATA_DIR_ENV}")`;
+  return null;
+}
 
 export type Arg = SQLInputValue;
 type Statement = { sql: string; args?: Arg[] };
@@ -178,10 +189,9 @@ function inTransaction<T>(db: DatabaseSync, fn: () => T): T {
 }
 
 function open(): DatabaseSync {
-  if (process.env.NODE_ENV === "production" && !process.env.DATA_DIR) {
-    console.warn(
-      "[teklifimvar] UYARI: DATA_DIR ayarlanmamış. Veriler uygulama klasörüne yazılıyor ve yeniden yüklemede (deploy) silinebilir.",
-    );
+  const problem = dataDirProblem();
+  if (problem) {
+    console.warn(`[teklifimvar] UYARI: ${problem}. Veriler yeniden yüklemede (deploy) silinebilir.`);
   }
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = new DatabaseSync(path.join(DATA_DIR, "teklifimvar.db"));

@@ -28,7 +28,7 @@ async function sendTelegram(text: string) {
 async function sendEmail(subject: string, text: string) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO, SMTP_FROM } = process.env;
   if (!SMTP_HOST || !NOTIFY_EMAIL_TO) return;
-  const port = Number(SMTP_PORT ?? 587);
+  const port = Number(SMTP_PORT || 587);
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
     port,

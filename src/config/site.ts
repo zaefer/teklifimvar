@@ -5,14 +5,14 @@
  */
 export const site = {
   name: "Sana Teklifim Var",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanateklifimvar.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://sanateklifimvar.com").replace(/\/$/, ""),
   description:
     "Depo rafı ve endüstriyel otomasyon ihtiyaçlarınız için tek formla, doğrulanmış firmalardan karşılaştırmalı teklif alın. Ücretsiz ve bağlayıcı değil.",
   /** Görünen telefon, ör. "0850 123 45 67". Boşsa gösterilmez. */
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   /** WhatsApp numarası, ülke koduyla ve boşluksuz: 905321234567. Boşsa WhatsApp butonu gösterilmez. */
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, ""),
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "info@sanateklifimvar.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "info@sanateklifimvar.com",
   /**
    * İşletmeci (künye) bilgileri: sitenin alt bilgisinde, KVKK metninde ve kullanım koşullarında görünür.
    * 5651 ve 6563 sayılı kanunlar gereği sitede bulunmalıdır. Hostinger ortam değişkenlerinden doldurun.
@@ -50,7 +50,7 @@ export function billing() {
     taxOffice: process.env.BILLING_TAX_OFFICE || site.taxOffice,
     taxNo: process.env.BILLING_TAX_NO || site.taxNo,
     iban: process.env.BILLING_IBAN ?? "",
-    vatRate: Number(process.env.KDV_ORANI ?? 20),
+    vatRate: Number(process.env.KDV_ORANI?.trim() || 20),
   };
 }
 
