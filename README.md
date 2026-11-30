@@ -68,6 +68,15 @@ docker run -d --name teklifimvar -p 3000:3000 \
 
 > KVKK notu: Sunucu yurt dışındaysa kişisel veriler yurt dışına aktarılmış olur (KVKK m.9). Bu konuyu aydınlatma metniyle birlikte hukukçunuza danışın.
 
+## "Çok yakında" ekranı
+
+Site şu an varsayılan olarak **"Çok yakında sizlerle"** ekranını gösterir: ziyaretçiler hangi adrese girerse girsin bu ekranı görür
+(WhatsApp, e-posta, telefon ve künye bilgileriyle). Arama motorlarına kapalıdır (`noindex`), önbelleğe alınmaz.
+
+- **Siz panele giriş yaptıysanız** (`/admin`) gerçek siteyi görürsünüz; canlı adreste formları ve sayfaları test edebilirsiniz.
+- **Siteyi açmak için:** Hostinger'da `COMING_SOON=0` ortam değişkenini ekleyin ve yeniden deploy edin.
+- Tekrar kapatmak için `COMING_SOON=1`. Değişken yoksa varsayılan `src/config/launch.ts` içindeki `DEFAULT_COMING_SOON` değeridir.
+
 ## Yayına almadan önce kontrol listesi
 
 - [ ] `ADMIN_PASSWORD` (güçlü) ve `SESSION_SECRET` (`openssl rand -hex 32`)

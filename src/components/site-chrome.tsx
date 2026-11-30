@@ -185,7 +185,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
 }
 
 /** Künye: işletmeci bilgileri (5651 / 6563 sayılı kanunlar gereği sitede bulunur). */
-function Imprint({ lang }: { lang: Lang }) {
+export function Imprint({ lang }: { lang: Lang }) {
   const f = getDict(lang).footer;
   if (!site.legalName) return null;
   const parts = [
