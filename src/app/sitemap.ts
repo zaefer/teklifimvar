@@ -15,10 +15,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
       })),
     ),
-    { alts: PAGES.firmaOl, priority: 0.6 },
+    ...(site.supplierSignup ? [{ alts: PAGES.firmaOl, priority: 0.6 }] : []),
     { alts: PAGES.kvkk, priority: 0.2 },
     { alts: PAGES.terms, priority: 0.2 },
-    { alts: PAGES.supplierTerms, priority: 0.2 },
+    ...(site.supplierSignup ? [{ alts: PAGES.supplierTerms, priority: 0.2 }] : []),
   ];
   const abs = (p: string) => `${site.url}${p === "/" ? "" : p}`;
   return entries.flatMap(({ alts, priority }) =>

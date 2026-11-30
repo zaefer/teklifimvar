@@ -29,6 +29,12 @@ export const site = {
   maxSuppliersPerLead: 3,
   /** Kullanım Koşulları'nın sürümü: metin değiştiğinde güncelleyin (müşteri onay kayıtlarında saklanır). */
   termsVersion: "2026-11-30",
+  /**
+   * Firmaların siteden "Anlaşmalı firma olun" başvurusu yapabilmesi. Şimdilik kapalı: firmalarla doğrudan anlaşılıyor.
+   * Kapalıyken menü/alt bilgi/ana sayfa bağlantıları, site haritası kaydı ve başvuru sayfaları gizlenir.
+   * Açmak için true yapın.
+   */
+  supplierSignup: false,
   /** Tedarikçi Koşulları'nın sürümü: metin değiştiğinde güncelleyin (onay kayıtlarında saklanır). */
   supplierTermsVersion: "2026-11-30",
   /** Talep sonrası geri dönüş sözü. */

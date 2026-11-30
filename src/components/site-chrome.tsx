@@ -80,9 +80,11 @@ export function SiteHeader({ lang, alternates }: { lang: Lang; alternates: Alter
           <Link href={homeAnchor(lang, "nasil-calisir")} className="hover:text-ink-900">
             {t.nav.how}
           </Link>
-          <Link href={pagePath(lang, "firmaOl")} className="hover:text-ink-900">
-            {t.nav.suppliers}
-          </Link>
+          {site.supplierSignup && (
+            <Link href={pagePath(lang, "firmaOl")} className="hover:text-ink-900">
+              {t.nav.suppliers}
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-2">
           <LangSwitch lang={lang} alternates={alternates} />
@@ -130,7 +132,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             {[
               { href: pagePath(lang, "raf"), l: t.footer.rafQuote },
               { href: pagePath(lang, "otomasyon"), l: t.footer.otoQuote },
-              { href: pagePath(lang, "firmaOl"), l: t.footer.supplierApply },
+              ...(site.supplierSignup ? [{ href: pagePath(lang, "firmaOl"), l: t.footer.supplierApply }] : []),
               { href: pagePath(lang, "kvkk"), l: t.footer.privacy },
               { href: pagePath(lang, "terms"), l: t.footer.terms },
             ].map((x) => (

@@ -28,9 +28,13 @@ export function GET() {
     `- [Otomasyon ve elektrik teklifi](${site.url}/otomasyon): ${CATEGORY_GUIDES.otomasyon.sections[0].p ?? ""}`,
     ...OTOMASYON_PAGES.map((p) => `- [${p.short}](${site.url}/otomasyon/${p.slug}): ${p.intro}`),
     "",
-    "## Tedarikçiler",
-    `- [Anlaşmalı firma olun](${site.url}/firma-ol): Depo rafı veya otomasyon alanında hizmet veren firmalar başvurabilir; çalışma modeli aylık üyelik ve talep başı ücrettir.`,
-    "",
+    ...(site.supplierSignup
+      ? [
+          "## Tedarikçiler",
+          `- [Anlaşmalı firma olun](${site.url}/firma-ol): Depo rafı veya otomasyon alanında hizmet veren firmalar başvurabilir; çalışma modeli aylık üyelik ve talep başı ücrettir.`,
+          "",
+        ]
+      : []),
     "## English",
     `${site.name} is a quote-matching service for businesses in Türkiye: describe your warehouse racking or industrial automation needs once and receive competing quotes from up to ${site.maxSuppliersPerLead} vetted partner suppliers. Free and non-binding for buyers.`,
     `- [Home (English)](${site.url}/en)`,
@@ -38,7 +42,7 @@ export function GET() {
     ...RAF_PAGES_EN.map((p) => `- [${p.short}](${site.url}/en/warehouse-racking/${p.slug}): ${p.intro}`),
     `- [Automation & electrical quotes](${site.url}/en/automation): ${CATEGORY_GUIDES_EN.otomasyon.sections[0].p ?? ""}`,
     ...OTOMASYON_PAGES_EN.map((p) => `- [${p.short}](${site.url}/en/automation/${p.slug}): ${p.intro}`),
-    `- [Become a partner supplier](${site.url}/en/suppliers)`,
+    ...(site.supplierSignup ? [`- [Become a partner supplier](${site.url}/en/suppliers)`] : []),
     "",
     "## İletişim",
     `- E-posta: ${site.email}`,

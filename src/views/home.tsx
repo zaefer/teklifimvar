@@ -279,7 +279,8 @@ export function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* Firmalar için */}
+      {/* Firmalar için (site.supplierSignup kapalıyken gizli) */}
+      {site.supplierSignup && (
       <section className="px-4 py-16">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl border border-brand-200 bg-brand-50 p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
@@ -291,6 +292,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           </Link>
         </div>
       </section>
+      )}
     </PublicShell>
   );
 }

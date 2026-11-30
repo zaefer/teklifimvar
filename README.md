@@ -111,6 +111,8 @@ Firmalara yalnızca gerçek müşterilerin talepleri gitmeli. Bunun için:
 
 ## Tedarikçi doğrulama
 
+> **Şimdilik kapalı.** Firmalarla doğrudan anlaşıldığı için "Anlaşmalı firma olun" başvurusu gizli: menü, alt bilgi ve ana sayfadaki bağlantılar kaldırıldı, `/firma-ol` ve `/en/suppliers` ana sayfaya yönlendirir, site haritasında yer almaz. Firmaları panelden (**Firmalar → Yeni firma**) siz eklersiniz. Açmak için `src/config/site.ts` içinde `supplierSignup: true` yapın.
+
 Firma başvuru formunda (`/firma-ol`, `/en/suppliers`):
 - Ticari unvan, vergi dairesi ve vergi no / T.C. kimlik no zorunludur; numara kontrol hanesiyle doğrulanır (uydurma numaralar reddedilir).
 - Vergi levhası yüklemek zorunludur; ticaret sicil gazetesi, faaliyet belgesi vb. isteğe bağlıdır. Belgeler `DATA_DIR/uploads/basvuru-<id>/` altında saklanır ve yalnızca panelden açılabilir.

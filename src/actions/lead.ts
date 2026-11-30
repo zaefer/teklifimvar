@@ -125,6 +125,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   const lang = formLang(formData.get("lang"));
   const M = schemasFor(lang).M;
   const thanks = pagePath(lang, "firmaOlThanks");
+  if (!site.supplierSignup) redirect(pagePath(lang, "home"));
   if (looksLikeBot(formData)) redirect(thanks);
   const parsed = applicationSchema(lang).safeParse(readForm(formData, ["categories"]));
   const fieldErrors: Record<string, string> = parsed.success ? {} : fieldErrorsOf(parsed.error);
