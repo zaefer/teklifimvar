@@ -1,0 +1,80 @@
+# Teklifim Var
+
+Depo rafı ve otomasyon/elektrik için **talep toplama ve talep satış** sitesi (teklifimvar.com).
+
+- **Müşteri tarafı:** Ana sayfa, `/depo-rafi` ve `/otomasyon` talep formları (dosya yükleme dahil), `/firma-ol` tedarikçi başvurusu, KVKK metni.
+- **Yönetim paneli (`/admin`):** Gelen talepler, durum takibi, notlar, talebi firmaya iletme ve ücretini yazma, ödendi/ödenmedi takibi, firma ekstresi, talep kaynağı (hangi reklamdan geldiği).
+- **Bildirim:** Yeni talep gelince Telegram ve/veya e-posta.
+- **Reklam ölçümü:** Google Ads dönüşümü ve GA4 (çerez onayı alınırsa), utm/gclid kaydı.
+
+## Yerelde çalıştırma
+
+```bash
+npm install
+cp .env.example .env.local   # ADMIN_PASSWORD ve SESSION_SECRET'ı doldurun
+npm run dev                  # http://localhost:3000  ·  panel: /admin
+```
+
+Veriler `./data` klasöründe tutulur (SQLite veritabanı + yüklenen dosyalar).
+
+## Yayına alma
+
+Uygulama tek bir Node.js sunucusudur ve kalıcı bir diske ihtiyaç duyar (`DATA_DIR`).
+
+**Docker ile (her VPS'te çalışır):**
+
+```bash
+docker build -t teklifimvar \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://teklifimvar.com \
+  --build-arg NEXT_PUBLIC_WHATSAPP=905xxxxxxxxx \
+  --build-arg NEXT_PUBLIC_COMPANY_LEGAL_NAME="Şirket Unvanı" \
+  --build-arg NEXT_PUBLIC_COMPANY_ADDRESS="Adres" .
+docker run -d --name teklifimvar -p 3000:3000 \
+  -v /srv/teklifimvar-data:/data \
+  -e ADMIN_PASSWORD=... -e SESSION_SECRET=... \
+  --restart unless-stopped teklifimvar
+```
+
+Önüne HTTPS için Caddy veya Nginx koyun. `NEXT_PUBLIC_*` değerleri **derleme sırasında** okunur; değiştirince imajı yeniden derleyin.
+
+**Railway / Render gibi platformlar:** Depoyu bağlayın, Dockerfile otomatik algılanır. `/data` yoluna kalıcı bir disk (volume) ekleyin ve ortam değişkenlerini girin.
+
+> KVKK notu: Sunucu yurt dışındaysa kişisel veriler yurt dışına aktarılmış olur (KVKK m.9). En sade yol, Türkiye'deki bir sunucu kullanmaktır.
+
+## Yayına almadan önce kontrol listesi
+
+- [ ] `ADMIN_PASSWORD` (güçlü) ve `SESSION_SECRET` (`openssl rand -hex 32`)
+- [ ] Şirket unvanı ve adresi (`NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`)
+- [ ] KVKK aydınlatma metnini (`src/app/kvkk/page.tsx`) bir hukukçuya kontrol ettirin
+- [ ] WhatsApp numarası ve iletişim e-postası
+- [ ] Telegram bildirimi: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+- [ ] Google Ads dönüşümü: `NEXT_PUBLIC_GADS_ID` + `NEXT_PUBLIC_GADS_CONVERSION_LABEL` (teşekkür sayfasında tetiklenir)
+- [ ] `DATA_DIR` klasörünün düzenli yedeği
+
+## Telegram bildirimi kurulumu
+
+1. Telegram'da **@BotFather**'a `/newbot` yazın, bir ad verin; size bir **token** verir → `TELEGRAM_BOT_TOKEN`.
+2. Oluşan bota bir mesaj atın.
+3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
+
+## Reklam bağlantıları
+
+Google Ads'te otomatik etiketleme (gclid) açıksa kaynak kendiliğinden kaydedilir. Diğer kanallarda bağlantılara utm ekleyin:
+
+```
+https://teklifimvar.com/depo-rafi?utm_source=google&utm_medium=cpc&utm_campaign=raf-arama
+```
+
+Panelde **Özet → Talepler nereden geldi?** tablosunda kampanya bazında talep sayısını görürsünüz.
+
+## Kod yapısı
+
+```
+src/app/                 sayfalar (/, /depo-rafi, /otomasyon, /firma-ol, /kvkk, /tesekkurler)
+src/app/actions/lead.ts  form gönderimi (doğrulama, bot/spam koruması, dosya kaydı, bildirim)
+src/app/admin/           yönetim paneli ve işlemleri
+src/lib/catalog.ts       kategoriler, form seçenekleri, durumlar (yeni kategori buradan eklenir)
+src/lib/db.ts            SQLite bağlantısı ve şema (göç adımları)
+src/lib/leads.ts         veri erişimi ve özet metinleri
+src/config/site.ts       site ayarları
+```

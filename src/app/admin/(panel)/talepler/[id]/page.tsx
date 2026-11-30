@@ -1,0 +1,282 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Download, FileText, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
+import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } from "@/components/admin/ui";
+import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
+import { requireAdmin } from "@/lib/auth";
+import {
+  BUTCE_SECENEKLERI, CATEGORIES, DETAIL_FIELDS, LEAD_STATUSES, LEAD_STATUS_KEYS, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
+  formatDetailValue, optionLabel,
+} from "@/lib/catalog";
+import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLink } from "@/lib/format";
+import { getLead, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
+import { extOf } from "@/lib/upload-rules";
+import { site } from "@/config/site";
+import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction, toggleSalePaidAction } from "@/app/admin/actions";
+
+export async function generateMetadata({ params }: PageProps<"/admin/talepler/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  return { title: leadCode(id) };
+}
+
+export default async function LeadDetailPage({ params }: PageProps<"/admin/talepler/[id]">) {
+  await requireAdmin();
+  const id = Number((await params).id);
+  if (!Number.isInteger(id)) notFound();
+  const lead = await getLead(id);
+  if (!lead) notFound();
+  const [attachments, sales, suppliers] = await Promise.all([listAttachments(id), listSalesForLead(id), listSuppliers({ activeOnly: true })]);
+
+  const fullText = leadSummaryText(lead, { includeContact: true });
+  const teaserText = leadSummaryText(lead, { includeContact: false });
+  const timelineOptions = lead.category === "raf" ? ZAMAN_SECENEKLERI : TESLIM_SECENEKLERI;
+  const saleIds = new Set(sales.map((s) => s.supplier_id));
+  const detailRows = DETAIL_FIELDS[lead.category]
+    .map((f) => ({ f, v: formatDetailValue(f, lead.details[f.key]) }))
+    .filter((r) => r.v);
+  const source = lead.source;
+
+  return (
+    <>
+      <Link href="/admin/talepler" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> Talepler
+      </Link>
+
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <CategoryBadge category={lead.category} />
+            <span className="font-mono text-sm font-bold text-slate-500">{lead.code}</span>
+            <StatusBadge status={lead.status} />
+          </div>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{lead.company || lead.name}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {CATEGORIES[lead.category].label} · {lead.city}
+            {lead.district ? ` / ${lead.district}` : ""} · {formatDate(lead.created_at)}
+          </p>
+        </div>
+        <form action={setLeadStatusAction} className="flex items-center gap-2">
+          <input type="hidden" name="id" value={lead.id} />
+          <label htmlFor="status" className="text-sm font-semibold text-slate-600">
+            Durum
+          </label>
+          <AutoSubmitSelect
+            key={lead.status}
+            name="status"
+            defaultValue={lead.status}
+            options={LEAD_STATUS_KEYS.map((k) => ({ value: k, label: LEAD_STATUSES[k].label }))}
+            className={`${inputCls} w-auto`}
+          />
+          <noscript>
+            <button className={btnSecondary}>Kaydet</button>
+          </noscript>
+        </form>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <Card title="Talep detayları">
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {lead.timeline && <Detail label={lead.category === "raf" ? "Zaman" : "Teslim"} value={optionLabel(timelineOptions, lead.timeline)} />}
+              {lead.budget && <Detail label="Bütçe" value={optionLabel(BUTCE_SECENEKLERI, lead.budget)} />}
+              {detailRows.map(({ f, v }) => (
+                <Detail key={f.key} label={f.label} value={v} wide={f.multiline} mono={f.multiline} />
+              ))}
+              {lead.description && <Detail label="Açıklama" value={lead.description} wide />}
+            </dl>
+          </Card>
+
+          <Card title={`Dosyalar (${attachments.length})`}>
+            {attachments.length === 0 ? (
+              <p className="text-sm text-slate-500">Dosya yüklenmemiş.</p>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {attachments.map((a) => {
+                  const isImage = [".jpg", ".jpeg", ".png", ".webp"].includes(extOf(a.stored_name));
+                  return (
+                    <li key={a.id} className="overflow-hidden rounded-lg border border-slate-200">
+                      {isImage ? (
+                        <a href={`/admin/dosya/${a.id}?goster=1`} target="_blank" className="block bg-slate-100">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/admin/dosya/${a.id}?goster=1`} alt={a.original_name} className="h-40 w-full object-cover" loading="lazy" />
+                        </a>
+                      ) : (
+                        <div className="flex h-20 items-center justify-center bg-slate-50">
+                          <FileText className="h-8 w-8 text-slate-400" aria-hidden />
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2 p-2.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-slate-900">{a.original_name}</p>
+                          <p className="text-xs text-slate-500">{formatBytes(a.size)}</p>
+                        </div>
+                        <a href={`/admin/dosya/${a.id}`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="İndir">
+                          <Download className="h-4 w-4" aria-hidden />
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
+          <Card title="Firmalara iletim ve ücret">
+            {sales.length > 0 && (
+              <ul className="mb-5 divide-y divide-slate-100 rounded-lg border border-slate-200">
+                {sales.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-3 p-3">
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/admin/firmalar/${s.supplier_id}`} className="font-semibold text-slate-900 hover:underline">
+                        {s.supplier_name}
+                      </Link>
+                      <p className="text-xs text-slate-500">
+                        {formatDate(s.sent_at)} · {formatMoney(s.price)}
+                        {s.note ? ` · ${s.note}` : ""}
+                      </p>
+                    </div>
+                    <form action={toggleSalePaidAction}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="paid" value={s.paid ? "0" : "1"} />
+                      <button
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${
+                          s.paid ? "bg-emerald-100 text-emerald-800 ring-emerald-300" : "bg-rose-50 text-rose-700 ring-rose-200"
+                        }`}
+                        title="Değiştirmek için tıklayın"
+                      >
+                        {s.paid ? "Ödendi" : "Ödenmedi"}
+                      </button>
+                    </form>
+                    {s.supplier_phone && (
+                      <a
+                        href={whatsappLink(s.supplier_phone, fullText)}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#25D366] px-2.5 py-1.5 text-xs font-semibold text-white hover:brightness-95"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" aria-hidden /> Talebi gönder
+                      </a>
+                    )}
+                    <form action={deleteSaleAction}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <ConfirmButton message={`${s.supplier_name} kaydı silinsin mi?`} className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                        <Trash2 className="h-4 w-4" aria-label="Sil" />
+                      </ConfirmButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <AddSaleForm
+              leadId={lead.id}
+              currentCount={sales.length}
+              max={site.maxSuppliersPerLead}
+              suppliers={suppliers.map((s) => ({
+                id: s.id,
+                name: s.name,
+                city: s.city,
+                price: s.prices[lead.category] ?? 0,
+                matches: s.categories.includes(lead.category),
+                already: saleIds.has(s.id),
+              }))}
+            />
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <p className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">Firmaya gönderilecek metin</p>
+              <div className="flex flex-wrap gap-2">
+                <CopyButton text={teaserText} label="Ön bilgi (iletişim gizli)" />
+                <CopyButton text={fullText} label="Tam metin (iletişimle)" />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Önce ön bilgiyi gönderip firmanın ilgisini ve ücreti onaylatın, sonra tam metni paylaşın.
+              </p>
+            </div>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card title="Müşteri">
+            <p className="font-semibold text-slate-900">{lead.name}</p>
+            {lead.company && <p className="text-sm text-slate-600">{lead.company}</p>}
+            <div className="mt-4 space-y-2 text-sm">
+              <a href={`tel:+90${lead.phone}`} className="flex items-center gap-2 font-medium text-slate-900 hover:underline">
+                <Phone className="h-4 w-4 text-slate-400" aria-hidden /> {formatPhone(lead.phone)}
+              </a>
+              {lead.email && (
+                <a href={`mailto:${lead.email}`} className="flex items-center gap-2 text-slate-700 hover:underline">
+                  <Mail className="h-4 w-4 text-slate-400" aria-hidden /> {lead.email}
+                </a>
+              )}
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <a href={`tel:+90${lead.phone}`} className={btnSecondary}>
+                <Phone className="h-4 w-4" aria-hidden /> Ara
+              </a>
+              <a
+                href={whatsappLink(lead.phone, `Merhaba ${lead.name}, ${site.name} üzerinden oluşturduğunuz ${lead.code} numaralı ${CATEGORIES[lead.category].label.toLowerCase()} talebiniz için yazıyorum.`)}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:brightness-95"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+              </a>
+            </div>
+          </Card>
+
+          <Card title="Notlarım">
+            <form action={saveLeadNoteAction} className="space-y-2">
+              <input type="hidden" name="id" value={lead.id} />
+              <textarea
+                name="note"
+                rows={5}
+                defaultValue={lead.admin_note ?? ""}
+                placeholder="Görüşme notları: bütçe, keşif tarihi, müşterinin beklentisi…"
+                className={inputCls}
+              />
+              <button className={btnSecondary}>Notu kaydet</button>
+            </form>
+          </Card>
+
+          <Card title="Kaynak">
+            <dl className="space-y-2 text-sm">
+              <SourceRow label="Kaynak" value={source.utm_source || (source.gclid ? "google (gclid)" : "doğrudan / organik")} />
+              <SourceRow label="Kampanya" value={source.utm_campaign} />
+              <SourceRow label="Anahtar kelime" value={source.utm_term} />
+              <SourceRow label="İlk sayfa" value={source.landing} />
+              <SourceRow label="Yönlendiren" value={source.referrer} />
+            </dl>
+          </Card>
+
+          <Card title="Talebi sil">
+            <p className="text-sm text-slate-600">KVKK silme talebi veya sahte kayıt için. Dosyalar da silinir; geri alınamaz.</p>
+            <form action={deleteLeadAction} className="mt-3">
+              <input type="hidden" name="id" value={lead.id} />
+              <ConfirmButton message={`${lead.code} ve tüm dosyaları kalıcı olarak silinsin mi?`} className={btnDanger}>
+                <Trash2 className="h-4 w-4" aria-hidden /> Kalıcı olarak sil
+              </ConfirmButton>
+            </form>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Detail({ label, value, wide, mono }: { label: string; value: string; wide?: boolean; mono?: boolean }) {
+  return (
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <dt className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</dt>
+      <dd className={`mt-1 text-sm whitespace-pre-line text-slate-900 ${mono ? "rounded-lg bg-slate-50 p-3 font-mono text-[13px]" : ""}`}>{value}</dd>
+    </div>
+  );
+}
+
+function SourceRow({ label, value }: { label: string; value?: string }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-3">
+      <dt className="w-28 shrink-0 text-slate-500">{label}</dt>
+      <dd className="min-w-0 break-words text-slate-900">{value}</dd>
+    </div>
+  );
+}

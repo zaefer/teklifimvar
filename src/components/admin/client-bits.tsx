@@ -1,0 +1,129 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { addSaleAction, type AdminFormState } from "@/app/admin/actions";
+import { btnPrimary, inputCls } from "./ui";
+
+export function CopyButton({ text, label = "Kopyala" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1800);
+        } catch {
+          window.prompt("Metni kopyalayın:", text);
+        }
+      }}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+    >
+      {done ? <Check className="h-4 w-4 text-emerald-600" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+      {done ? "Kopyalandı" : label}
+    </button>
+  );
+}
+
+/** Onay isteyen gönder düğmesi (silme gibi geri alınamaz işlemler için). */
+export function ConfirmButton({ message, className, children }: { message: string; className?: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="submit"
+      className={className}
+      onClick={(e) => {
+        if (!window.confirm(message)) e.preventDefault();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Seçildiğinde formu hemen gönderen açılır liste. */
+export function AutoSubmitSelect({ name, defaultValue, options, className }: { name: string; defaultValue: string; options: { value: string; label: string }[]; className?: string }) {
+  return (
+    <select name={name} defaultValue={defaultValue} onChange={(e) => e.currentTarget.form?.requestSubmit()} className={className}>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+type SupplierOption = { id: number; name: string; price: number; matches: boolean; already: boolean; city: string | null };
+
+export function AddSaleForm({ leadId, suppliers, currentCount, max }: { leadId: number; suppliers: SupplierOption[]; currentCount: number; max: number }) {
+  const [state, action, pending] = useActionState<AdminFormState, FormData>(addSaleAction, {});
+  const [price, setPrice] = useState("");
+  useEffect(() => {
+    if (state.ok) setPrice("");
+  }, [state]);
+  const sorted = [...suppliers].sort((a, b) => Number(b.matches) - Number(a.matches) || a.name.localeCompare(b.name, "tr"));
+
+  if (suppliers.length === 0) {
+    return (
+      <p className="text-sm text-slate-500">
+        Henüz firma eklenmemiş. Önce <a href="/admin/firmalar" className="font-semibold text-slate-900 underline">Firmalar</a> sayfasından firma ekleyin.
+      </p>
+    );
+  }
+
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="leadId" value={leadId} />
+      {currentCount >= max && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          Bu talep zaten {currentCount} firmaya iletildi. Sitede müşteriye en fazla {max} firma sözü veriliyor.
+        </p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+        <select
+          name="supplierId"
+          required
+          defaultValue=""
+          onChange={(e) => {
+            const s = suppliers.find((x) => String(x.id) === e.target.value);
+            setPrice(s && s.price > 0 ? String(s.price) : "");
+          }}
+          className={inputCls}
+        >
+          <option value="" disabled>
+            Firma seçin…
+          </option>
+          {sorted.map((s) => (
+            <option key={s.id} value={s.id} disabled={s.already}>
+              {s.name}
+              {s.city ? ` (${s.city})` : ""}
+              {s.already ? " · eklendi" : s.matches ? "" : " · kategori dışı"}
+            </option>
+          ))}
+        </select>
+        <div className="relative">
+          <input
+            name="price"
+            inputMode="numeric"
+            value={price}
+            onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
+            placeholder="Ücret"
+            className={`${inputCls} pr-8`}
+            aria-label="Talep ücreti (TL)"
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">₺</span>
+        </div>
+      </div>
+      <input name="note" placeholder="Not (ör. ilk 3 talep ücretsiz deneme)" maxLength={300} className={inputCls} />
+      <div className="flex items-center gap-3">
+        <button disabled={pending} className={btnPrimary}>
+          {pending ? "Ekleniyor…" : "Firmaya iletildi olarak kaydet"}
+        </button>
+        {state.error && <span className="text-sm text-rose-600">{state.error}</span>}
+        {state.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
+      </div>
+    </form>
+  );
+}
