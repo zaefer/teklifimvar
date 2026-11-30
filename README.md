@@ -95,6 +95,33 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 2. Oluşan bota bir mesaj atın.
 3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
 
+## SEO ve yapay zekâ uyumu
+
+- Her sayfanın kendi başlığı, açıklaması, kanonik adresi ve paylaşım görseli (Open Graph) vardır.
+- Yapılandırılmış veri (JSON-LD): Organization, WebSite, Service, FAQPage, BreadcrumbList.
+- `/sitemap.xml`, `/robots.txt` (yapay zekâ arama botlarına açık), `/llms.txt` (yapay zekâ asistanları için site özeti).
+- Raf tipleri ve otomasyon hizmetleri için ayrı içerikli açılış sayfaları (`src/lib/content.ts`): metinleri buradan güncelleyin.
+- Yazı tipi siteyle birlikte sunulur ve önceden yüklenir; yükleme sırasında sayfa kaymaz.
+
+**Yayından sonra:** Google Search Console'a siteyi ekleyin (doğrulama kodu için `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`),
+`https://teklifimvar.com/sitemap.xml` adresini gönderin. Google İşletme Profili açmak yerel aramalarda görünürlüğü artırır.
+
+## Reklam açılış sayfaları
+
+Her reklam grubunu kendi sayfasına yönlendirin; sayfa başlığı reklamla eşleşir ve formda ilgili seçenek seçili gelir:
+
+| Reklam grubu | Açılış sayfası |
+|---|---|
+| Palet rafı | `/depo-rafi/palet-rafi` |
+| Drive-in raf | `/depo-rafi/drive-in-raf` |
+| Mezanin / asma kat | `/depo-rafi/mezanin-kat` |
+| Hafif / orta yük rafı | `/depo-rafi/hafif-yuk-rafi` |
+| Konsol (cantilever) raf | `/depo-rafi/konsol-raf` |
+| Genel depo rafı | `/depo-rafi` |
+| Otomasyon malzemesi | `/otomasyon/malzeme-tedariki` |
+| Elektrik panosu | `/otomasyon/elektrik-panosu` |
+| Otomasyon projesi | `/otomasyon/otomasyon-projesi` |
+
 ## Reklam bağlantıları
 
 Google Ads'te otomatik etiketleme (gclid) açıksa kaynak kendiliğinden kaydedilir. Diğer kanallarda bağlantılara utm ekleyin:

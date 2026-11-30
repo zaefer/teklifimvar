@@ -6,7 +6,7 @@ import { ACCEPT_ATTR } from "@/lib/upload-rules";
 import { ChoiceCards, CheckboxLine, FileField, FormSection, SelectField, TextArea, TextField } from "./fields";
 import { LeadForm } from "./lead-form";
 
-export function RafForm() {
+export function RafForm({ defaultRafTipi }: { defaultRafTipi?: string } = {}) {
   return (
     <LeadForm
       category="raf"
@@ -14,17 +14,17 @@ export function RafForm() {
       descriptionLabel="Eklemek istedikleriniz"
       descriptionPlaceholder="Ör. Depoda 2 ayrı bölüm var, yükleme rampası tarafına raf istemiyoruz…"
     >
-      <RafFields />
+      <RafFields defaultRafTipi={defaultRafTipi} />
     </LeadForm>
   );
 }
 
 /** Depo rafı talebine özel alanlar (sitede ve panelde ortak). */
-export function RafFields({ startStep = 1 }: { startStep?: number }) {
+export function RafFields({ startStep = 1, defaultRafTipi }: { startStep?: number; defaultRafTipi?: string }) {
   return (
     <>
       <FormSection step={startStep} title="Ne tür bir raf istiyorsunuz?">
-        <ChoiceCards name="rafTipi" label="Raf tipi" options={RAF_TIPLERI} />
+        <ChoiceCards name="rafTipi" label="Raf tipi" options={RAF_TIPLERI} defaultValue={defaultRafTipi} />
         <SelectField name="timeline" label="Ne zaman ihtiyacınız var?" options={ZAMAN_SECENEKLERI} placeholder="Seçin" />
         <SelectField name="budget" label="Tahmini bütçe" options={BUTCE_SECENEKLERI} optional />
       </FormSection>
@@ -51,7 +51,7 @@ export function RafFields({ startStep = 1 }: { startStep?: number }) {
   );
 }
 
-export function OtomasyonForm() {
+export function OtomasyonForm({ defaultTalepTuru }: { defaultTalepTuru?: string } = {}) {
   return (
     <LeadForm
       category="otomasyon"
@@ -59,17 +59,17 @@ export function OtomasyonForm() {
       descriptionLabel="Proje / ihtiyaç açıklaması"
       descriptionPlaceholder="Ör. Mevcut hattımıza 2 adet sürücü ve PLC genişletme modülü eklenecek, devreye alma da gerekli…"
     >
-      <OtomasyonFields />
+      <OtomasyonFields defaultTalepTuru={defaultTalepTuru} />
     </LeadForm>
   );
 }
 
 /** Otomasyon / elektrik talebine özel alanlar (sitede ve panelde ortak). */
-export function OtomasyonFields({ startStep = 1 }: { startStep?: number }) {
+export function OtomasyonFields({ startStep = 1, defaultTalepTuru }: { startStep?: number; defaultTalepTuru?: string }) {
   return (
     <>
       <FormSection step={startStep} title="Ne için teklif istiyorsunuz?">
-        <ChoiceCards name="talepTuru" label="Talep türü" options={OTOMASYON_TALEP_TURLERI} />
+        <ChoiceCards name="talepTuru" label="Talep türü" options={OTOMASYON_TALEP_TURLERI} defaultValue={defaultTalepTuru} />
         <ChoiceCards name="markalar" label="Marka tercihi" type="checkbox" options={MARKALAR} optional columns={3} help="Birden fazla seçebilirsiniz." />
         <SelectField name="muadil" label="Muadil ürün" options={MUADIL_SECENEKLERI} optional placeholder="Seçin" />
         <SelectField name="teslim" label="Teslim beklentisi" options={TESLIM_SECENEKLERI} placeholder="Seçin" />

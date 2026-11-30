@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MessageCircle, Phone, Mail } from "lucide-react";
 import { site } from "@/config/site";
 import { CATEGORIES } from "@/lib/catalog";
+import { OTOMASYON_PAGES, RAF_PAGES } from "@/lib/content";
 
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
@@ -18,10 +19,11 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label={`${site.name} ana sayfa`}>
+    <Link href="/" className="flex items-center gap-2.5">
       <LogoMark />
       <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink-900"}`}>
-        Teklifim<span className="text-brand-500">Var</span>
+        Teklifim<span className={light ? "text-brand-400" : "text-brand-600"}>Var</span>
+        <span className="sr-only"> ana sayfa</span>
       </span>
     </Link>
   );
@@ -61,7 +63,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto bg-ink-950 text-ink-300">
       <div className="brand-stripe h-1" />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="sm:col-span-2">
           <Logo light />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
@@ -71,6 +73,18 @@ export function SiteFooter() {
         </div>
         <div>
           <h3 className="text-sm font-semibold text-white">Teklif al</h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            {[...RAF_PAGES.map((p) => ({ href: `/depo-rafi/${p.slug}`, l: p.short })), ...OTOMASYON_PAGES.map((p) => ({ href: `/otomasyon/${p.slug}`, l: p.short }))].map((x) => (
+              <li key={x.href}>
+                <Link href={x.href} className="hover:text-white">
+                  {x.l}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold text-white">Teklifim Var</h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
               <Link href={CATEGORIES.raf.path} className="hover:text-white">

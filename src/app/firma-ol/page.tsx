@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/site-chrome";
 import { ApplicationForm } from "@/components/forms/application-form";
 
 export const metadata: Metadata = {
-  title: "Tedarikçi başvurusu",
+  title: "Anlaşmalı Firma Olun · Raf ve Otomasyon Tedarikçileri",
   description: "Depo rafı veya otomasyon alanında hizmet veriyorsanız, bölgenizdeki doğrulanmış talepleri size iletelim.",
   alternates: { canonical: "/firma-ol" },
 };

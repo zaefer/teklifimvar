@@ -42,7 +42,7 @@ export function Label({ htmlFor, children, optional }: { htmlFor?: string; child
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-ink-800">
       {children}
-      {optional && <span className="ml-1 font-normal text-slate-400">(isteğe bağlı)</span>}
+      {optional && <span className="ml-1 font-normal text-slate-500">(isteğe bağlı)</span>}
     </label>
   );
 }
@@ -72,7 +72,7 @@ export function TextField({ name, label, optional, suffix, full, help, className
           className={`${inputBase} ${error ? inputError : ""} ${suffix ? "pr-12" : ""} ${className ?? ""}`}
           {...rest}
         />
-        {suffix && <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-slate-400">{suffix}</span>}
+        {suffix && <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-slate-500">{suffix}</span>}
       </div>
       {help && !error && <p className="mt-1.5 text-xs text-slate-500">{help}</p>}
       <ErrorText name={name} />
@@ -184,7 +184,7 @@ export function ChoiceCards({
     <div className="sm:col-span-2" role="group" aria-labelledby={`${name}-label`}>
       <p id={`${name}-label`} className="mb-1.5 block text-sm font-semibold text-ink-800">
         {label}
-        {optional && <span className="ml-1 font-normal text-slate-400">(isteğe bağlı)</span>}
+        {optional && <span className="ml-1 font-normal text-slate-500">(isteğe bağlı)</span>}
       </p>
       {help && <p className="-mt-0.5 mb-2 text-xs text-slate-500">{help}</p>}
       <div className={`grid gap-2.5 ${columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2"}`}>
@@ -205,7 +205,7 @@ export function ChoiceCards({
             />
             <span>
               <span className="block text-sm font-semibold text-ink-900">{o.label}</span>
-              {o.hint && <span className="mt-0.5 block text-xs text-slate-500">{o.hint}</span>}
+              {o.hint && <span className="mt-0.5 block text-xs text-slate-600">{o.hint}</span>}
             </span>
           </label>
         ))}

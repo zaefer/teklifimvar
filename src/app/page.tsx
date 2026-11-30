@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight, BadgeCheck, Building2, CircleCheck, CircleX, ClipboardList, Clock, Cpu, Factory, Handshake, PackageSearch,
@@ -5,6 +6,11 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
 import { site } from "@/config/site";
+import { JsonLd, faqLd } from "@/components/seo";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const promises = [
   { icon: ShieldCheck, t: "Ücretsiz, bağlayıcı değil", d: "Teklif almak için hiçbir ücret ödemezsiniz." },
@@ -83,6 +89,7 @@ const faqs = [
 export default function Home() {
   return (
     <PublicShell stickyCta>
+      <JsonLd data={faqLd(faqs)} />
       {/* Giriş */}
       <section className="bg-hero relative overflow-hidden text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.15fr_1fr] lg:pb-28">
@@ -130,7 +137,7 @@ export default function Home() {
             <div className="relative rounded-3xl bg-white p-5 text-ink-950 shadow-2xl ring-1 ring-white/10">
               <div className="flex items-center justify-between">
                 <span className="rounded-md bg-ink-50 px-2 py-1 text-[11px] font-bold tracking-wide text-ink-500 uppercase">Örnek talep</span>
-                <span className="text-xs font-semibold text-emerald-600">● Doğrulandı</span>
+                <span className="text-xs font-semibold text-emerald-700">● Doğrulandı</span>
               </div>
               <p className="mt-3 text-lg font-extrabold">Palet rafı · 800 palet</p>
               <p className="text-sm text-slate-500">Kocaeli / Gebze OSB · Montaj dahil · 1 ay içinde</p>
@@ -147,7 +154,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-center text-xs text-slate-400">Teklifleri yan yana karşılaştırın, karar sizin.</p>
+              <p className="mt-4 text-center text-xs text-slate-500">Teklifleri yan yana karşılaştırın, karar sizin.</p>
             </div>
           </div>
         </div>
@@ -180,7 +187,7 @@ export default function Home() {
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             <div className="rounded-3xl border border-slate-200 bg-white p-7">
-              <p className="text-sm font-extrabold tracking-wide text-slate-400 uppercase">Kendi başınıza</p>
+              <p className="text-sm font-extrabold tracking-wide text-slate-500 uppercase">Kendi başınıza</p>
               <ul className="mt-5 space-y-4">
                 {alone.map((t) => (
                   <li key={t} className="flex gap-3 text-[15px] text-slate-600">

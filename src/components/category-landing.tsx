@@ -1,5 +1,6 @@
 import { CircleCheck, PhoneCall, Handshake, ClipboardList, ShieldCheck, Timer, Users, Lock } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
+import Link from "next/link";
 import { site } from "@/config/site";
 
 export function CategoryLanding({
@@ -9,6 +10,8 @@ export function CategoryLanding({
   bullets,
   form,
   aside,
+  below,
+  breadcrumbs,
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -16,11 +19,33 @@ export function CategoryLanding({
   bullets: string[];
   form: React.ReactNode;
   aside: React.ReactNode;
+  below?: React.ReactNode;
+  breadcrumbs?: { name: string; path: string }[];
 }) {
   return (
     <PublicShell>
       <section className="bg-hero text-white">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:pt-14">
+          {breadcrumbs && breadcrumbs.length > 1 && (
+            <nav aria-label="Konum" className="mb-5 text-sm text-ink-300">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                {breadcrumbs.map((b, i) => (
+                  <li key={b.path} className="flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden>/</span>}
+                    {i < breadcrumbs.length - 1 ? (
+                      <Link href={b.path} className="hover:text-white">
+                        {b.name}
+                      </Link>
+                    ) : (
+                      <span className="text-ink-100" aria-current="page">
+                        {b.name}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-wide text-brand-200 ring-1 ring-white/15">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-400" /> {eyebrow}
           </p>
@@ -84,6 +109,7 @@ export function CategoryLanding({
           {aside}
         </aside>
       </div>
+      {below}
     </PublicShell>
   );
 }
@@ -96,7 +122,7 @@ export function AsideList({ title, items }: { title: string; items: { t: string;
         {items.map((i) => (
           <div key={i.t}>
             <dt className="text-sm font-semibold text-ink-900">{i.t}</dt>
-            <dd className="text-sm text-slate-600">{i.d}</dd>
+            {i.d && <dd className="text-sm text-slate-600">{i.d}</dd>}
           </div>
         ))}
       </dl>
