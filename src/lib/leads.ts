@@ -49,6 +49,8 @@ export type Supplier = {
   billing_address: string | null;
   agreement_date: string | null;
   payment_days: number;
+  monthly_fee: number;
+  fee_waive_if_no_leads: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -95,6 +97,8 @@ function toSupplier(r: Record<string, unknown>): Supplier {
     prices: parseJson(r.prices, {}),
     active: Number(r.active) === 1,
     payment_days: Number(r.payment_days ?? 15),
+    monthly_fee: Number(r.monthly_fee ?? 0),
+    fee_waive_if_no_leads: Number(r.fee_waive_if_no_leads ?? 1) === 1,
   };
 }
 
@@ -239,6 +243,8 @@ export type SupplierInput = {
   billing_address: string;
   agreement_date: string;
   payment_days: number;
+  monthly_fee: number;
+  fee_waive_if_no_leads: boolean;
 };
 
 export type SupplierWithTotals = Supplier & { sale_count: number; billed: number; to_invoice: number; receivable: number };
@@ -270,13 +276,13 @@ export async function getSupplier(id: number): Promise<Supplier | null> {
 export async function createSupplier(input: SupplierInput): Promise<number> {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
-      input.agreement_date || null, input.payment_days, now, now,
+      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, now, now,
     ],
   );
   return Number(res.lastInsertRowid);
@@ -285,13 +291,15 @@ export async function createSupplier(input: SupplierInput): Promise<number> {
 export async function updateSupplier(id: number, input: SupplierInput & { active: boolean }) {
   await run(
     `UPDATE suppliers SET name = ?, contact_name = ?, phone = ?, email = ?, city = ?, categories = ?, prices = ?, notes = ?,
-       legal_name = ?, tax_office = ?, tax_no = ?, billing_address = ?, agreement_date = ?, payment_days = ?, active = ?, updated_at = ?
+       legal_name = ?, tax_office = ?, tax_no = ?, billing_address = ?, agreement_date = ?, payment_days = ?,
+       monthly_fee = ?, fee_waive_if_no_leads = ?, active = ?, updated_at = ?
      WHERE id = ?`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
-      input.agreement_date || null, input.payment_days, input.active ? 1 : 0, nowIso(), id,
+      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0,
+      input.active ? 1 : 0, nowIso(), id,
     ],
   );
 }

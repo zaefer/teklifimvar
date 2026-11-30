@@ -37,7 +37,7 @@ export default async function StatementPrintPage({ params, searchParams }: PageP
             </div>
           </div>
           <div className="text-right">
-            <h1 className="text-lg font-extrabold">Talep İletim Ekstresi</h1>
+            <h1 className="text-lg font-extrabold">Hizmet Ekstresi</h1>
             <p className="font-semibold">{st.label}</p>
             <p className="text-xs text-slate-500">Düzenlenme: {formatDay(todayKey())}</p>
           </div>
@@ -79,6 +79,22 @@ export default async function StatementPrintPage({ params, searchParams }: PageP
             </tr>
           </thead>
           <tbody>
+            {st.fee && (
+              <tr className="border-b border-slate-100">
+                <td className="py-2 pr-2">{st.label}</td>
+                <td className="py-2 pr-2 text-xs">—</td>
+                <td className="py-2 pr-2" colSpan={2}>
+                  Aylık üyelik ücreti
+                </td>
+                <td className="py-2 text-right tabular-nums">
+                  {st.fee.status === "iptal" ? (
+                    <span className="text-slate-400">{st.fee.waived ? "Alınmadı (talep yok)" : "Ücretsiz"}</span>
+                  ) : (
+                    formatMoney(st.fee.amount)
+                  )}
+                </td>
+              </tr>
+            )}
             {st.sales.length === 0 && (
               <tr>
                 <td colSpan={5} className="py-6 text-center text-slate-500">

@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/catalog";
 import { formatDate, formatMoney, formatPhone } from "@/lib/format";
 import { listApplications, listSuppliers } from "@/lib/leads";
+import { feeBalances } from "@/lib/fees";
 import { archiveApplicationAction } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Firmalar" };
@@ -16,7 +17,14 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
   await requireAdmin();
   const sp = await searchParams;
   const fromApp = typeof sp.basvuru === "string" ? Number(sp.basvuru) : 0;
-  const [suppliers, applications] = await Promise.all([listSuppliers(), listApplications("yeni")]);
+  const [rawSuppliers, applications] = await Promise.all([listSuppliers(), listApplications("yeni")]);
+  const fees = await feeBalances(rawSuppliers);
+  // Talep ücretlerine aylık üyelik bakiyesi de eklenir.
+  const suppliers = rawSuppliers.map((s) => ({
+    ...s,
+    to_invoice: s.to_invoice + (fees.get(s.id)?.toInvoice ?? 0),
+    receivable: s.receivable + (fees.get(s.id)?.receivable ?? 0),
+  }));
   const app = fromApp ? applications.find((a) => a.id === fromApp) : undefined;
 
   return (
@@ -66,6 +74,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                         {!s.active && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">pasif</span>}
                       </p>
                       <p className="text-xs text-slate-500">
+                        {s.monthly_fee > 0 ? `Üyelik ${formatMoney(s.monthly_fee)}/ay · ` : ""}
                         {s.categories.map((c) => `${CATEGORIES[c]?.short} ${s.prices[c] ? formatMoney(s.prices[c]) : ""}`.trim()).join(" · ") || "Kategori yok"}
                         {s.city ? ` · ${s.city}` : ""}
                       </p>

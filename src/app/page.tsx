@@ -323,13 +323,14 @@ export default function Home() {
       <section className="px-4 py-16">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl border border-brand-200 bg-brand-50 p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink-950">Tedarikçi misiniz? &ldquo;Teklifim var&rdquo; diyenlerden olun.</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink-950">Tedarikçi misiniz? Anlaşmalı firmamız olun.</h2>
             <p className="mt-2 max-w-2xl text-slate-700">
-              Raf veya otomasyon alanında hizmet veriyorsanız, bölgenizdeki doğrulanmış talepleri size iletelim.
+              Raf veya otomasyon alanında hizmet veriyorsanız, bölgenizdeki doğrulanmış talepler doğrudan size gelsin. Uygun aylık
+              üyelik, yalnızca iletilen talep kadar ödeme.
             </p>
           </div>
           <Link href="/firma-ol" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink-950 px-6 py-3.5 font-bold text-white hover:bg-ink-800">
-            Firma başvurusu <ArrowRight className="h-4 w-4" aria-hidden />
+            Anlaşmalı firma olun <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </section>

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageCircle, Phone, Printer } from "lucide-react";
+import { ArrowLeft, BadgeCheck, MessageCircle, Phone, Printer } from "lucide-react";
 import { Card, CategoryBadge, btnSecondary, inputCls } from "@/components/admin/ui";
 import { SupplierForm } from "@/components/admin/supplier-form";
 import { CopyButton } from "@/components/admin/client-bits";
 import { MonthActions } from "@/components/admin/month-actions";
-import { SaleStatusControl } from "@/components/admin/sale-status";
+import { FeeStatusControl, SaleStatusControl } from "@/components/admin/sale-status";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthLabel, recentMonths, todayKey, whatsappLink } from "@/lib/format";
 import { listSuppliers } from "@/lib/leads";
+import { feeBalances } from "@/lib/fees";
 import { getStatement, statementText } from "@/lib/statement";
 
 export const metadata: Metadata = { title: "Firma" };
@@ -24,6 +25,9 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
   if (!st) notFound();
   const { supplier } = st;
   const t = totals.find((x) => x.id === id);
+  const fb = (await feeBalances([supplier])).get(supplier.id);
+  const toInvoice = (t?.to_invoice ?? 0) + (fb?.toInvoice ?? 0);
+  const receivable = (t?.receivable ?? 0) + (fb?.receivable ?? 0);
   const months = recentMonths(12);
   if (!months.includes(month)) months.push(month);
 
@@ -36,9 +40,9 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{supplier.name}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Toplam {t?.sale_count ?? 0} ücretli iletim · faturalanacak{" "}
-            <strong className="text-brand-700">{formatMoney(t?.to_invoice)}</strong> · tahsil edilecek{" "}
-            <strong className="text-sky-700">{formatMoney(t?.receivable)}</strong>
+            {supplier.monthly_fee > 0 ? `Üyelik ${formatMoney(supplier.monthly_fee)}/ay · ` : ""}
+            {t?.sale_count ?? 0} ücretli iletim · faturalanacak <strong className="text-brand-700">{formatMoney(toInvoice)}</strong> · tahsil
+            edilecek <strong className="text-sky-700">{formatMoney(receivable)}</strong>
           </p>
         </div>
         {supplier.phone && (
@@ -71,11 +75,29 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
             }
             className="overflow-hidden [&>div]:p-0"
           >
-            {st.sales.length === 0 ? (
+            {st.sales.length === 0 && !st.fee ? (
               <p className="p-5 text-sm text-slate-500">{st.label} ayında bu firmaya talep iletilmedi.</p>
             ) : (
               <>
                 <ul className="divide-y divide-slate-100">
+                  {st.fee && (
+                    <li className="flex flex-wrap items-center gap-3 bg-brand-50/40 px-5 py-3">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 text-xs font-bold text-ink-950">
+                        <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Üyelik
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-ink-900">Aylık üyelik ücreti · {st.label}</p>
+                        <p className="text-xs text-slate-500">
+                          {st.fee.waived ? "Bu ay talep iletilmediği için alınmaz" : st.fee.invoice_no ? `Fatura ${st.fee.invoice_no}` : "Sabit aylık ücret"}
+                        </p>
+                      </div>
+                      <span className={`text-sm font-bold tabular-nums ${st.fee.status === "iptal" ? "text-slate-400 line-through" : "text-ink-900"}`}>
+                        {formatMoney(st.fee.amount)}
+                      </span>
+                      {!st.fee.waived && <FeeStatusControl supplierId={supplier.id} month={month} status={st.fee.status} />}
+                    </li>
+                  )}
+                  {st.sales.length === 0 && <li className="px-5 py-3 text-sm text-slate-500">{st.label} ayında bu firmaya talep iletilmedi.</li>}
                   {st.sales.map((s) => (
                     <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                       <CategoryBadge category={s.lead_category} />
@@ -97,8 +119,18 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
                   ))}
                 </ul>
                 <dl className="space-y-1.5 border-t border-slate-200 bg-slate-50 px-5 py-4 text-sm">
+                  {st.fee && (
+                    <div className="flex justify-between">
+                      <dt className="text-slate-600">Üyelik</dt>
+                      <dd className="tabular-nums">{formatMoney(st.feeCharged)}</dd>
+                    </div>
+                  )}
                   <div className="flex justify-between">
-                    <dt className="text-slate-600">Ara toplam ({st.counts.billable} talep)</dt>
+                    <dt className="text-slate-600">Talepler ({st.counts.billable} adet)</dt>
+                    <dd className="tabular-nums">{formatMoney(st.leadsTotal)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Ara toplam</dt>
                     <dd className="font-semibold tabular-nums">{formatMoney(st.subtotal)}</dd>
                   </div>
                   <div className="flex justify-between">
@@ -145,7 +177,7 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
               <Link href={`/admin/ekstre/${supplier.id}?ay=${month}`} target="_blank" className={btnSecondary}>
                 <Printer className="h-4 w-4" aria-hidden /> Yazdır / PDF
               </Link>
-              {st.sales.length > 0 && <CopyButton text={statementText(st)} label="Metni kopyala" />}
+              {(st.sales.length > 0 || st.fee) && <CopyButton text={statementText(st)} label="Metni kopyala" />}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">
               Ekstreyi faturanın ekine koyabilir ya da WhatsApp&apos;tan gönderebilirsiniz. Vade: fatura tarihinden itibaren {supplier.payment_days} gün.

@@ -83,6 +83,10 @@ docker run -d --name teklifimvar -p 3000:3000 \
 4. Faturayı kestikten sonra fatura numarasını girip **Faturalandı olarak işaretle**; ödeme gelince **Bu ayın tamamını ödendi yap**.
 5. Firma bir talebe itiraz ederse (yanlış numara vb.) o iletimin durumunu **Ücretsiz / geçersiz** yapın; toplamdan düşer.
 
+**Aylık üyelik:** Her firmaya ayrı bir aylık üyelik ücreti girilebilir (yeni firmada varsayılan 1.000 TL, KDV hariç; 0 = üyelik yok).
+Üyelik, anlaşma tarihinin ayından itibaren her ayın ekstresine otomatik eklenir ve fatura/ödeme işaretlemelerine dahildir.
+"Talep iletilmeyen ay üyelik ücreti alınmaz" seçiliyse, o ay firmaya hiç talep gitmediğinde üyelik ücretlendirilmez.
+
 Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`, `BILLING_TAX_OFFICE`, `BILLING_TAX_NO`, `BILLING_IBAN` değerlerini girin.
 
 ## Telegram bildirimi kurulumu

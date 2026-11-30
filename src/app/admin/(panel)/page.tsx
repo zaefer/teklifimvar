@@ -4,12 +4,19 @@ import { Card, CategoryBadge, PageTitle, StatusBadge } from "@/components/admin/
 import { requireAdmin } from "@/lib/auth";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/catalog";
 import { formatDate, formatMoney, monthStartIso } from "@/lib/format";
-import { getStats, listLeads } from "@/lib/leads";
+import { getStats, listLeads, listSuppliers } from "@/lib/leads";
+import { feeBalances } from "@/lib/fees";
 
 export default async function AdminHome() {
   await requireAdmin();
   const monthStart = monthStartIso();
-  const [stats, recent] = await Promise.all([getStats(monthStart), listLeads({ limit: 8 })]);
+  const [stats, recent, suppliers] = await Promise.all([getStats(monthStart), listLeads({ limit: 8 }), listSuppliers()]);
+  const fees = [...(await feeBalances(suppliers)).values()].reduce(
+    (a, f) => ({ toInvoice: a.toInvoice + f.toInvoice, receivable: a.receivable + f.receivable, thisMonth: a.thisMonth + f.thisMonth }),
+    { toInvoice: 0, receivable: 0, thisMonth: 0 },
+  );
+  const toInvoice = stats.toInvoiceTotal + fees.toInvoice;
+  const receivable = stats.receivableTotal + fees.receivable;
   const monthName = new Intl.DateTimeFormat("tr-TR", { month: "long", timeZone: "Europe/Istanbul" }).format(new Date());
 
   const tiles = [
@@ -19,11 +26,15 @@ export default async function AdminHome() {
       sub: CATEGORY_KEYS.map((k) => `${CATEGORIES[k].short}: ${stats.byCategory[k] ?? 0}`).join(" · "),
     },
     { label: "Aranmayı bekleyen", value: String(stats.newCount), sub: "Durumu “Yeni” olan talepler", href: "/admin/talepler?durum=yeni", highlight: stats.newCount > 0 },
-    { label: `${monthName} iletim geliri`, value: formatMoney(stats.monthSalesTotal), sub: `${stats.monthSalesCount} ücretli iletim · KDV hariç` },
+    {
+      label: `${monthName} geliri`,
+      value: formatMoney(stats.monthSalesTotal + fees.thisMonth),
+      sub: `Talepler ${formatMoney(stats.monthSalesTotal)} (${stats.monthSalesCount}) · üyelik ${formatMoney(fees.thisMonth)} · KDV hariç`,
+    },
     {
       label: "Açık bakiye",
-      value: formatMoney(stats.toInvoiceTotal + stats.receivableTotal),
-      sub: `Faturalanacak ${formatMoney(stats.toInvoiceTotal)} · tahsil edilecek ${formatMoney(stats.receivableTotal)}`,
+      value: formatMoney(toInvoice + receivable),
+      sub: `Faturalanacak ${formatMoney(toInvoice)} · tahsil edilecek ${formatMoney(receivable)}`,
       href: "/admin/firmalar",
     },
   ];

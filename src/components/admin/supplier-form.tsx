@@ -5,6 +5,8 @@ import { createSupplierAction, updateSupplierAction, type AdminFormState } from 
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/lib/catalog";
 import { btnPrimary, inputCls } from "./ui";
 
+const DEFAULT_MONTHLY_FEE = 1000;
+
 export type SupplierFormValues = {
   id?: number;
   applicationId?: number;
@@ -23,6 +25,8 @@ export type SupplierFormValues = {
   billing_address?: string | null;
   agreement_date?: string | null;
   payment_days?: number;
+  monthly_fee?: number;
+  fee_waive_if_no_leads?: boolean;
 };
 
 export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFormValues; submitLabel: string }) {
@@ -54,6 +58,28 @@ export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFo
           <label className={field} htmlFor="s-city">Şehir / bölge</label>
           <input id="s-city" name="city" defaultValue={values.city ?? ""} placeholder="Ör. İstanbul, Kocaeli" className={inputCls} />
         </div>
+      </div>
+      <div className="rounded-lg border border-brand-200 bg-brand-50/60 p-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-sm font-semibold text-ink-800" htmlFor="s-fee">
+            Aylık üyelik ücreti
+          </label>
+          <div className="relative w-32">
+            <input
+              id="s-fee"
+              name="monthly_fee"
+              inputMode="numeric"
+              defaultValue={values.monthly_fee ?? (isEdit ? 0 : DEFAULT_MONTHLY_FEE)}
+              className={`${inputCls} pr-7`}
+            />
+            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-slate-400">₺</span>
+          </div>
+          <span className="text-xs text-slate-500">KDV hariç · 0 = üyelik yok</span>
+        </div>
+        <label className="mt-2.5 flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" name="fee_waive_if_no_leads" defaultChecked={values.fee_waive_if_no_leads ?? true} className="h-4 w-4 accent-brand-500" />
+          Talep iletilmeyen ay üyelik ücreti alınmaz
+        </label>
       </div>
       <div>
         <p className={field}>Kategoriler ve talep başı ücret</p>

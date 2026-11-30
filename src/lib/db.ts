@@ -110,6 +110,22 @@ const MIGRATIONS: string[][] = [
     `ALTER TABLE suppliers ADD COLUMN agreement_date TEXT`,
     `ALTER TABLE suppliers ADD COLUMN payment_days INTEGER NOT NULL DEFAULT 15`,
   ],
+  // 3: aylık üyelik ücreti
+  [
+    `ALTER TABLE suppliers ADD COLUMN monthly_fee INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE suppliers ADD COLUMN fee_waive_if_no_leads INTEGER NOT NULL DEFAULT 1`,
+    `CREATE TABLE supplier_fees (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      supplier_id INTEGER NOT NULL,
+      month TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      invoice_no TEXT,
+      invoiced_at TEXT,
+      paid_at TEXT,
+      UNIQUE(supplier_id, month)
+    )`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {

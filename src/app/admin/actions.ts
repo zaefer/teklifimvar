@@ -12,6 +12,8 @@ import {
   type SupplierInput,
 } from "@/lib/leads";
 import { parseLeadForm } from "@/lib/lead-input";
+import { getStatement } from "@/lib/statement";
+import { saveFeeStatus } from "@/lib/fees";
 import { deleteLeadFiles, pickFiles, saveFiles } from "@/lib/uploads";
 
 export type AdminFormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> };
@@ -111,9 +113,16 @@ export async function invoiceMonthAction(_prev: AdminFormState, formData: FormDa
   const invoiceNo = str(formData.get("invoiceNo"), 50);
   const invoiceDate = str(formData.get("invoiceDate"), 10);
   if (!invoiceNo) return { error: "Fatura numarasını yazın." };
+  const st = await getStatement(supplierId, month);
+  if (!st) return { error: "Firma bulunamadı." };
   const res = await markMonthInvoiced(supplierId, monthRange(month), invoiceNo, invoiceDate);
+  let changed = res.changes;
+  if (st.fee?.status === "iletildi") {
+    await saveFeeStatus(st.supplier, month, "faturalandi", { invoiceNo, invoiceDate });
+    changed++;
+  }
   revalidatePath("/admin", "layout");
-  return res.changes > 0 ? { ok: `${res.changes} iletim faturalandı olarak işaretlendi.` } : { error: "Bu ayda faturalanacak iletim yok." };
+  return changed > 0 ? { ok: `${changed} kalem faturalandı olarak işaretlendi.` } : { error: "Bu ayda faturalanacak kalem yok." };
 }
 
 export async function payMonthAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
@@ -121,9 +130,28 @@ export async function payMonthAction(_prev: AdminFormState, formData: FormData):
   const supplierId = int(formData.get("supplierId"));
   const month = formData.get("month");
   if (!supplierId || !isMonthKey(month)) return { error: "Geçersiz firma veya ay." };
+  const st = await getStatement(supplierId, month);
+  if (!st) return { error: "Firma bulunamadı." };
   const res = await markMonthPaid(supplierId, monthRange(month));
+  let changed = res.changes;
+  if (st.fee && (st.fee.status === "iletildi" || st.fee.status === "faturalandi")) {
+    await saveFeeStatus(st.supplier, month, "odendi");
+    changed++;
+  }
   revalidatePath("/admin", "layout");
-  return res.changes > 0 ? { ok: `${res.changes} iletim ödendi olarak işaretlendi.` } : { error: "Bu ayda ödenmemiş iletim yok." };
+  return changed > 0 ? { ok: `${changed} kalem ödendi olarak işaretlendi.` } : { error: "Bu ayda ödenmemiş kalem yok." };
+}
+
+export async function setFeeStatusAction(formData: FormData) {
+  await requireAdmin();
+  const supplierId = int(formData.get("supplierId"));
+  const month = formData.get("month");
+  const status = formData.get("status");
+  if (!supplierId || !isMonthKey(month) || !isSaleStatus(status)) return;
+  const supplier = await getSupplier(supplierId);
+  if (!supplier) return;
+  await saveFeeStatus(supplier, month, status);
+  revalidatePath("/admin", "layout");
 }
 
 export async function createManualLeadAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
@@ -193,6 +221,8 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
     billing_address: str(formData.get("billing_address"), 500),
     agreement_date: /^\d{4}-\d{2}-\d{2}$/.test(str(formData.get("agreement_date"), 10)) ? str(formData.get("agreement_date"), 10) : "",
     payment_days: Math.min(Math.max(int(formData.get("payment_days")) || 15, 0), 180),
+    monthly_fee: money(formData.get("monthly_fee")),
+    fee_waive_if_no_leads: formData.get("fee_waive_if_no_leads") === "on",
   };
 }
 
