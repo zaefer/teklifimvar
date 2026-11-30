@@ -35,6 +35,7 @@ Node.js desteği **Business Web Hosting** ve **Cloud** paketlerinde var (Premium
    - `DATA_DIR` · 1. adımdaki tam yol, ör. `/home/u123456789/teklifimvar-data`
    - `NEXT_PUBLIC_SITE_URL=https://sanateklifimvar.com`, `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`
    - İsteğe bağlı: Telegram ve SMTP ayarları (bkz. `.env.example`)
+   - Hostinger boş değer kabul etmez: kullanmadığınız değişkenleri silin ya da değerine `.` (nokta) yazın; nokta "boş" sayılır.
 5. **Deploy** edin, ardından `sanateklifimvar.com` alan adını siteye bağlayın ve ücretsiz SSL'i açın.
 6. **Kontrol:** Siteden test talebi gönderin → `/admin`'de görün → hPanel'den **yeniden deploy** edin → talep hâlâ duruyorsa `DATA_DIR` doğru ayarlanmıştır. Test talebini panelden silin.
 

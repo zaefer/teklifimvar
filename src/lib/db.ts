@@ -2,13 +2,14 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { envValue } from "@/config/env-value";
 
 /**
  * Veritabanı dosyası ve yüklenen dosyalar bu klasörde tutulur.
  * Sunucuda (ör. Hostinger) uygulama klasörünün DIŞINDA kalıcı bir klasör verin;
  * aksi hâlde her yeniden yüklemede (deploy) veriler silinir.
  */
-const DATA_DIR_ENV = process.env.DATA_DIR?.trim() ?? "";
+const DATA_DIR_ENV = envValue(process.env.DATA_DIR);
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ DATA_DIR_ENV || path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
 
 /** Canlıda veri klasörü uygulama klasörünün içindeyse (veya ayarlanmamışsa) yeniden yüklemede veriler silinir. */

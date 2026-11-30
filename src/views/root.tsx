@@ -6,6 +6,7 @@ import { Analytics } from "@/components/analytics";
 import { JsonLd, organizationLd, websiteLd } from "@/components/seo";
 import { LangProvider } from "@/i18n/client";
 import { getDict, HTML_LANG, OG_LOCALE, type Lang } from "@/i18n";
+import { envValue } from "@/config/env-value";
 
 /** Her dilin kök belgesi için ortak üst bilgiler. */
 export function rootMetadata(lang: Lang): Metadata {
@@ -22,8 +23,8 @@ export function rootMetadata(lang: Lang): Metadata {
       description: t.meta.description,
     },
     formatDetection: { telephone: false },
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    ...(envValue(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION)
+      ? { verification: { google: envValue(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) } }
       : {}),
   };
 }

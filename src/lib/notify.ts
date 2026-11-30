@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { envValue } from "@/config/env-value";
 
 /**
  * Yeni talep / başvuru bildirimleri. Ayarlanmamış kanallar sessizce atlanır.
@@ -14,8 +15,8 @@ export async function notifyAdmin({ subject, full, brief }: { subject: string; f
 }
 
 async function sendTelegram(text: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const token = envValue(process.env.TELEGRAM_BOT_TOKEN);
+  const chatId = envValue(process.env.TELEGRAM_CHAT_ID);
   if (!token || !chatId) return;
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
@@ -26,9 +27,12 @@ async function sendTelegram(text: string) {
 }
 
 async function sendEmail(subject: string, text: string) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO, SMTP_FROM } = process.env;
+  const [SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO, SMTP_FROM] = [
+    process.env.SMTP_HOST, process.env.SMTP_PORT, process.env.SMTP_USER,
+    process.env.SMTP_PASS, process.env.NOTIFY_EMAIL_TO, process.env.SMTP_FROM,
+  ].map(envValue);
   if (!SMTP_HOST || !NOTIFY_EMAIL_TO) return;
-  const port = Number(SMTP_PORT || 587);
+  const port = Number(SMTP_PORT) || 587;
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
     port,

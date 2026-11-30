@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { envValue } from "@/config/env-value";
 
 /** Oturum belirteci yardımcıları (proxy ve sunucu kodu ortak kullanır). */
 
@@ -6,12 +7,12 @@ export const SESSION_COOKIE = "tv_admin";
 export const SESSION_DAYS = 14;
 
 function secret(): string | null {
-  const s = process.env.SESSION_SECRET?.trim() ?? "";
+  const s = envValue(process.env.SESSION_SECRET);
   return s.length >= 32 ? s : null;
 }
 
 export function adminConfigured(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD?.trim()) && Boolean(secret());
+  return Boolean(envValue(process.env.ADMIN_PASSWORD)) && Boolean(secret());
 }
 
 function sign(payload: string, key: string) {
@@ -26,7 +27,7 @@ function safeEqual(a: string, b: string) {
 
 export function checkPassword(input: string): boolean {
   // Hostinger panelinden kopyalanırken eklenen baştaki/sondaki boşluklar giriş yapmayı engellemesin.
-  const expected = process.env.ADMIN_PASSWORD?.trim();
+  const expected = envValue(process.env.ADMIN_PASSWORD);
   if (!expected) return false;
   return safeEqual(input.trim(), expected);
 }
