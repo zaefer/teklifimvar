@@ -1,6 +1,5 @@
 import "server-only";
-import type { InValue } from "@libsql/client";
-import { all, one, run, nowIso, getDb } from "./db";
+import { all, one, run, nowIso, batch, type Arg } from "./db";
 import { CATEGORIES, DETAIL_FIELDS, ZAMAN_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type LeadStatus } from "./catalog";
 import { formatPhone, leadCode, formatDate } from "./format";
 import { site } from "@/config/site";
@@ -125,14 +124,12 @@ export async function createLead(input: NewLead, files: { originalName: string; 
 
 export async function addAttachments(leadId: number, files: { originalName: string; storedName: string; size: number }[]) {
   if (files.length === 0) return;
-  const db = await getDb();
   const now = nowIso();
-  await db.batch(
+  await batch(
     files.map((f) => ({
       sql: "INSERT INTO attachments (lead_id, original_name, stored_name, size, created_at) VALUES (?, ?, ?, ?, ?)",
       args: [leadId, f.originalName, f.storedName, f.size, now],
     })),
-    "write",
   );
 }
 
@@ -145,7 +142,7 @@ export type LeadListItem = Lead & { sale_count: number };
 
 export async function listLeads(filter: { status?: string; category?: string; q?: string; limit?: number } = {}): Promise<LeadListItem[]> {
   const where: string[] = [];
-  const args: InValue[] = [];
+  const args: Arg[] = [];
   if (filter.status) {
     where.push("l.status = ?");
     args.push(filter.status);
@@ -194,15 +191,11 @@ export async function updateLeadNote(id: number, note: string) {
 }
 
 export async function deleteLead(id: number) {
-  const db = await getDb();
-  await db.batch(
-    [
-      { sql: "DELETE FROM attachments WHERE lead_id = ?", args: [id] },
-      { sql: "DELETE FROM lead_sales WHERE lead_id = ?", args: [id] },
-      { sql: "DELETE FROM leads WHERE id = ?", args: [id] },
-    ],
-    "write",
-  );
+  await batch([
+    { sql: "DELETE FROM attachments WHERE lead_id = ?", args: [id] },
+    { sql: "DELETE FROM lead_sales WHERE lead_id = ?", args: [id] },
+    { sql: "DELETE FROM leads WHERE id = ?", args: [id] },
+  ]);
 }
 
 export async function listAttachments(leadId: number): Promise<Attachment[]> {

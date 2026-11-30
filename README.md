@@ -7,6 +7,10 @@ Depo rafı ve otomasyon/elektrik için **talep toplama ve talep satış** sitesi
 - **Bildirim:** Yeni talep gelince Telegram ve/veya e-posta.
 - **Reklam ölçümü:** Google Ads dönüşümü ve GA4 (çerez onayı alınırsa), utm/gclid kaydı.
 
+## Gereksinim
+
+Node.js **22.13 veya üzeri** (veritabanı için Node'un yerleşik SQLite modülü kullanılır; ek kurulum gerekmez).
+
 ## Yerelde çalıştırma
 
 ```bash
@@ -17,9 +21,29 @@ npm run dev                  # http://localhost:3000  ·  panel: /admin
 
 Veriler `./data` klasöründe tutulur (SQLite veritabanı + yüklenen dosyalar).
 
-## Yayına alma
+## Hostinger'a kurulum (Node.js Web App)
 
-Uygulama tek bir Node.js sunucusudur ve kalıcı bir diske ihtiyaç duyar (`DATA_DIR`).
+Node.js desteği **Business Web Hosting** ve **Cloud** paketlerinde var (Premium/Single paketlerde yok).
+
+1. **Kalıcı veri klasörü oluşturun.** hPanel → Dosya Yöneticisi'nde ana dizininizde (genelde `/home/u123456789/`) `teklifimvar-data` adında bir klasör açın ve **tam yolunu** not edin.
+   Hostinger her yeniden yüklemede uygulama klasörünü yeniler; veritabanı uygulama klasöründe kalırsa talepler silinir.
+2. hPanel → **Websites → Add website → Node.js Web App → Import Git repository**, GitHub'ı yetkilendirin ve `zaefer/teklifimvar` deposunu, `main` dalını seçin.
+3. **Build ayarları:** Framework `Next.js`, Node sürümü **22.x veya 24.x**, build komutu `npm run build`, çıktı klasörü `.next` (varsayılan).
+4. **Environment variables** bölümüne en az şunları girin:
+   - `ADMIN_PASSWORD` · güçlü bir şifre
+   - `SESSION_SECRET` · 64 karakterlik rastgele metin
+   - `DATA_DIR` · 1. adımdaki tam yol, ör. `/home/u123456789/teklifimvar-data`
+   - `NEXT_PUBLIC_SITE_URL=https://teklifimvar.com`, `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`
+   - İsteğe bağlı: Telegram ve SMTP ayarları (bkz. `.env.example`)
+5. **Deploy** edin, ardından `teklifimvar.com` alan adını siteye bağlayın ve ücretsiz SSL'i açın.
+6. **Kontrol:** Siteden test talebi gönderin → `/admin`'de görün → hPanel'den **yeniden deploy** edin → talep hâlâ duruyorsa `DATA_DIR` doğru ayarlanmıştır. Test talebini panelden silin.
+
+`NEXT_PUBLIC_*` değerlerini değiştirdiğinizde yeniden deploy gerekir (bu değerler derleme sırasında sayfalara yazılır).
+`main` dalına yapılan her güncelleme Hostinger'da otomatik olarak yeniden yayınlanır.
+
+## Diğer sunucular
+
+Uygulama tek bir Node.js sunucusudur ve kalıcı bir klasöre ihtiyaç duyar (`DATA_DIR`).
 
 **Docker ile (her VPS'te çalışır):**
 
@@ -39,7 +63,7 @@ docker run -d --name teklifimvar -p 3000:3000 \
 
 **Railway / Render gibi platformlar:** Depoyu bağlayın, Dockerfile otomatik algılanır. `/data` yoluna kalıcı bir disk (volume) ekleyin ve ortam değişkenlerini girin.
 
-> KVKK notu: Sunucu yurt dışındaysa kişisel veriler yurt dışına aktarılmış olur (KVKK m.9). En sade yol, Türkiye'deki bir sunucu kullanmaktır.
+> KVKK notu: Sunucu yurt dışındaysa kişisel veriler yurt dışına aktarılmış olur (KVKK m.9). Bu konuyu aydınlatma metniyle birlikte hukukçunuza danışın.
 
 ## Yayına almadan önce kontrol listesi
 
@@ -74,7 +98,7 @@ src/app/                 sayfalar (/, /depo-rafi, /otomasyon, /firma-ol, /kvkk, 
 src/app/actions/lead.ts  form gönderimi (doğrulama, bot/spam koruması, dosya kaydı, bildirim)
 src/app/admin/           yönetim paneli ve işlemleri
 src/lib/catalog.ts       kategoriler, form seçenekleri, durumlar (yeni kategori buradan eklenir)
-src/lib/db.ts            SQLite bağlantısı ve şema (göç adımları)
+src/lib/db.ts            SQLite (node:sqlite) bağlantısı ve şema (göç adımları)
 src/lib/leads.ts         veri erişimi ve özet metinleri
 src/config/site.ts       site ayarları
 ```

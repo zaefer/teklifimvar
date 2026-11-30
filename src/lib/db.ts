@@ -1,10 +1,17 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { createClient, type Client, type InValue } from "@libsql/client";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 
-/** Veritabanı dosyası ve yüklenen dosyalar bu klasörde tutulur. Sunucuda kalıcı diske bağlayın. */
+/**
+ * Veritabanı dosyası ve yüklenen dosyalar bu klasörde tutulur.
+ * Sunucuda (ör. Hostinger) uygulama klasörünün DIŞINDA kalıcı bir klasör verin;
+ * aksi hâlde her yeniden yüklemede (deploy) veriler silinir.
+ */
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
+
+export type Arg = SQLInputValue;
+type Statement = { sql: string; args?: Arg[] };
 
 /**
  * Şema değişiklikleri sırayla eklenir; daha önce uygulanmış adımlar tekrar çalışmaz.
@@ -88,66 +95,66 @@ const MIGRATIONS: string[][] = [
   ],
 ];
 
-function createDbClient(): Client {
-  const url = process.env.DATABASE_URL;
-  if (url) {
-    // Ör. Turso: libsql://... (DATABASE_AUTH_TOKEN ile)
-    return createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+function inTransaction<T>(db: DatabaseSync, fn: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
   }
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  return createClient({ url: "file:" + path.join(DATA_DIR, "teklifimvar.db") });
 }
 
-async function migrate(db: Client) {
-  if (!process.env.DATABASE_URL) {
-    await db.execute("PRAGMA journal_mode = WAL");
-    await db.execute("PRAGMA busy_timeout = 5000");
-  }
-  await db.execute("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)");
-  const res = await db.execute("SELECT COALESCE(MAX(version), 0) AS v FROM _migrations");
-  const current = Number(res.rows[0]?.v ?? 0);
-  for (let v = current; v < MIGRATIONS.length; v++) {
-    await db.batch(
-      [
-        ...MIGRATIONS[v],
-        { sql: "INSERT INTO _migrations (version, applied_at) VALUES (?, ?)", args: [v + 1, new Date().toISOString()] },
-      ],
-      "write",
+function open(): DatabaseSync {
+  if (process.env.NODE_ENV === "production" && !process.env.DATA_DIR) {
+    console.warn(
+      "[teklifimvar] UYARI: DATA_DIR ayarlanmamış. Veriler uygulama klasörüne yazılıyor ve yeniden yüklemede (deploy) silinebilir.",
     );
   }
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const db = new DatabaseSync(path.join(DATA_DIR, "teklifimvar.db"));
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
+  db.exec("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)");
+  const row = db.prepare("SELECT COALESCE(MAX(version), 0) AS v FROM _migrations").get() as { v: number } | undefined;
+  for (let v = Number(row?.v ?? 0); v < MIGRATIONS.length; v++) {
+    inTransaction(db, () => {
+      for (const sql of MIGRATIONS[v]) db.exec(sql);
+      db.prepare("INSERT INTO _migrations (version, applied_at) VALUES (?, ?)").run(v + 1, new Date().toISOString());
+    });
+  }
+  return db;
 }
 
-const globalForDb = globalThis as unknown as { __tvDb?: Promise<Client> };
+const globalForDb = globalThis as unknown as { __tvDb?: DatabaseSync };
 
-export function getDb(): Promise<Client> {
-  if (!globalForDb.__tvDb) {
-    const client = createDbClient();
-    globalForDb.__tvDb = migrate(client)
-      .then(() => client)
-      .catch((err) => {
-        globalForDb.__tvDb = undefined;
-        throw err;
-      });
-  }
+export function getDb(): DatabaseSync {
+  if (!globalForDb.__tvDb) globalForDb.__tvDb = open();
   return globalForDb.__tvDb;
 }
 
 export type Row = Record<string, unknown>;
 
-export async function all<T = Row>(sql: string, args: InValue[] = []): Promise<T[]> {
-  const db = await getDb();
-  const res = await db.execute({ sql, args });
-  return res.rows.map((r) => ({ ...r }) as T);
+export async function all<T = Row>(sql: string, args: Arg[] = []): Promise<T[]> {
+  return getDb().prepare(sql).all(...args) as T[];
 }
 
-export async function one<T = Row>(sql: string, args: InValue[] = []): Promise<T | null> {
-  const rows = await all<T>(sql, args);
-  return rows[0] ?? null;
+export async function one<T = Row>(sql: string, args: Arg[] = []): Promise<T | null> {
+  return (getDb().prepare(sql).get(...args) as T | undefined) ?? null;
 }
 
-export async function run(sql: string, args: InValue[] = []) {
-  const db = await getDb();
-  return db.execute({ sql, args });
+export async function run(sql: string, args: Arg[] = []) {
+  const res = getDb().prepare(sql).run(...args);
+  return { changes: Number(res.changes), lastInsertRowid: Number(res.lastInsertRowid) };
+}
+
+/** Birden fazla yazma işlemini tek seferde (hepsi ya da hiçbiri) uygular. */
+export async function batch(statements: Statement[]) {
+  const db = getDb();
+  inTransaction(db, () => {
+    for (const s of statements) db.prepare(s.sql).run(...(s.args ?? []));
+  });
 }
 
 export function nowIso() {
