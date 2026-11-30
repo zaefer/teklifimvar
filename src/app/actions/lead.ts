@@ -3,13 +3,10 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import * as z from "zod";
-import {
-  BUTCE_SECENEKLERI, FORKLIFT_TIPLERI, ILLER, MARKALAR, MONTAJ_SECENEKLERI, MUADIL_SECENEKLERI,
-  OTOMASYON_TALEP_TURLERI, PALET_TIPLERI, RAF_TIPLERI, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
-  CATEGORIES, CATEGORY_KEYS, isCategory, type Option,
-} from "@/lib/catalog";
-import { normalizePhone, leadCode } from "@/lib/format";
+import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory } from "@/lib/catalog";
+import { leadCode } from "@/lib/format";
 import { createLead, getLead, leadSummaryText, createApplication, addAttachments } from "@/lib/leads";
+import { emailSchema, fieldErrorsOf, parseLeadForm, phoneSchema, readForm } from "@/lib/lead-input";
 import { pickFiles, saveFiles } from "@/lib/uploads";
 import { getClientInfo, rateLimit } from "@/lib/request";
 import { notifyAdmin } from "@/lib/notify";
@@ -18,78 +15,6 @@ export type FormState = {
   error?: string;
   fieldErrors?: Record<string, string>;
 };
-
-const values = (opts: Option[]) => opts.map((o) => o.value).filter(Boolean) as [string, ...string[]];
-const optionalEnum = (opts: Option[]) => z.union([z.literal(""), z.enum(values(opts))]).default("");
-const optionalNumber = z
-  .string()
-  .trim()
-  .default("")
-  .refine((v) => v === "" || (/^\d+([.,]\d+)?$/.test(v) && Number(v.replace(",", ".")) < 1_000_000), "Geçerli bir sayı girin");
-
-const contactSchema = z.object({
-  name: z.string().trim().min(3, "Adınızı ve soyadınızı yazın").max(100),
-  company: z.string().trim().max(150).default(""),
-  phone: z
-    .string()
-    .trim()
-    .transform((v, ctx) => {
-      const p = normalizePhone(v);
-      if (!p) {
-        ctx.addIssue({ code: "custom", message: "Geçerli bir telefon numarası girin (ör. 0532 123 45 67)" });
-        return z.NEVER;
-      }
-      return p;
-    }),
-  email: z.union([z.literal(""), z.email("Geçerli bir e-posta adresi girin")]).default(""),
-  city: z.enum(ILLER, { error: "İl seçin" }),
-  district: z.string().trim().max(80).default(""),
-  description: z.string().trim().max(3000, "Açıklama en fazla 3000 karakter olabilir").default(""),
-  consent: z.literal("on", { error: "Devam etmek için onay kutusunu işaretleyin" }),
-});
-
-const rafSchema = contactSchema.extend({
-  timeline: z.enum(values(ZAMAN_SECENEKLERI), { error: "Ne zaman ihtiyacınız olduğunu seçin" }),
-  budget: optionalEnum(BUTCE_SECENEKLERI),
-  rafTipi: z.enum(values(RAF_TIPLERI), { error: "Raf tipini seçin (emin değilseniz \"Emin değilim\")" }),
-  depoEn: optionalNumber,
-  depoBoy: optionalNumber,
-  tavan: optionalNumber,
-  paletTipi: optionalEnum(PALET_TIPLERI),
-  paletAgirligi: optionalNumber,
-  kapasite: z.string().trim().max(60).default(""),
-  forklift: optionalEnum(FORKLIFT_TIPLERI),
-  montaj: optionalEnum(MONTAJ_SECENEKLERI),
-  ikinciEl: z.union([z.literal("evet"), z.literal("")]).default(""),
-});
-
-const otomasyonSchema = contactSchema.extend({
-  talepTuru: z.enum(values(OTOMASYON_TALEP_TURLERI), { error: "Talep türünü seçin" }),
-  markalar: z.array(z.enum(values(MARKALAR))).max(MARKALAR.length).default([]),
-  muadil: optionalEnum(MUADIL_SECENEKLERI),
-  teslim: z.enum(values(TESLIM_SECENEKLERI), { error: "Teslim beklentinizi seçin" }),
-  urunListesi: z.string().trim().max(8000, "Ürün listesi çok uzun; dosya olarak yükleyin").default(""),
-});
-
-function readForm(formData: FormData, multi: string[] = []) {
-  const obj: Record<string, unknown> = {};
-  for (const [k, v] of formData.entries()) {
-    if (typeof v !== "string") continue;
-    if (multi.includes(k)) continue;
-    obj[k] = v;
-  }
-  for (const k of multi) obj[k] = formData.getAll(k).filter((v) => typeof v === "string" && v !== "");
-  return obj;
-}
-
-function fieldErrorsOf(err: z.ZodError): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of err.issues) {
-    const key = String(issue.path[0] ?? "_");
-    if (!out[key]) out[key] = issue.message;
-  }
-  return out;
-}
 
 function readSource(raw: FormDataEntryValue | null): Record<string, string> {
   if (typeof raw !== "string" || !raw) return {};
@@ -121,11 +46,8 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
 
   if (looksLikeBot(formData)) redirect(`/tesekkurler?k=${category}`);
 
-  const schema = category === "raf" ? rafSchema : otomasyonSchema;
-  const parsed = schema.safeParse(readForm(formData, ["markalar"]));
-  if (!parsed.success) {
-    return { error: "Lütfen işaretli alanları kontrol edin.", fieldErrors: fieldErrorsOf(parsed.error) };
-  }
+  const parsed = parseLeadForm(category, formData);
+  if (!parsed.ok) return { error: "Lütfen işaretli alanları kontrol edin.", fieldErrors: parsed.fieldErrors };
 
   const { files, error: fileError } = pickFiles(formData);
   if (fileError) return { error: fileError, fieldErrors: { dosyalar: fileError } };
@@ -136,31 +58,10 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
     return { error: "Kısa sürede çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin veya bizi arayın." };
   }
 
-  const d = parsed.data as z.infer<typeof rafSchema> & z.infer<typeof otomasyonSchema>;
-  const details: Record<string, unknown> =
-    category === "raf"
-      ? {
-          rafTipi: d.rafTipi, depoEn: d.depoEn, depoBoy: d.depoBoy, tavan: d.tavan, paletTipi: d.paletTipi,
-          paletAgirligi: d.paletAgirligi, kapasite: d.kapasite, forklift: d.forklift, montaj: d.montaj, ikinciEl: d.ikinciEl,
-        }
-      : { talepTuru: d.talepTuru, markalar: d.markalar, muadil: d.muadil, teslim: d.teslim, urunListesi: d.urunListesi };
-  for (const k of Object.keys(details)) {
-    const v = details[k];
-    if (v === "" || (Array.isArray(v) && v.length === 0)) delete details[k];
-  }
-
   const id = await createLead({
+    ...parsed.lead,
     category,
-    name: d.name,
-    company: d.company,
-    phone: d.phone,
-    email: d.email,
-    city: d.city,
-    district: d.district,
-    timeline: category === "raf" ? d.timeline : d.teslim,
-    budget: category === "raf" ? d.budget : "",
-    description: d.description,
-    details,
+    channel: "form",
     source: readSource(formData.get("source")),
     ip,
     userAgent,
@@ -183,8 +84,8 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
 const applicationSchema = z.object({
   company: z.string().trim().min(2, "Firma adını yazın").max(150),
   contact_name: z.string().trim().min(3, "Yetkili adını yazın").max(100),
-  phone: contactSchema.shape.phone,
-  email: z.union([z.literal(""), z.email("Geçerli bir e-posta adresi girin")]).default(""),
+  phone: phoneSchema,
+  email: emailSchema,
   city: z.union([z.literal(""), z.enum(ILLER)]).default(""),
   categories: z.array(z.enum(CATEGORY_KEYS as [string, ...string[]])).min(1, "En az bir kategori seçin"),
   message: z.string().trim().max(2000).default(""),

@@ -58,3 +58,48 @@ export function formatBytes(n: number): string {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
+
+const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+/** "2026-11" biçiminde ay anahtarı (Türkiye saatine göre). */
+export function monthKey(date = new Date()): string {
+  const d = new Date(date.getTime() + 3 * 3600_000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+export function isMonthKey(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+}
+
+export function monthLabel(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return `${MONTHS_TR[m - 1]} ${y}`;
+}
+
+/** Ayın başlangıç ve bitişi (bitiş hariç), ISO formatında. */
+export function monthRange(key: string): { from: string; to: string } {
+  const [y, m] = key.split("-").map(Number);
+  const from = new Date(Date.UTC(y, m - 1, 1) - 3 * 3600_000).toISOString();
+  const to = new Date(Date.UTC(y, m, 1) - 3 * 3600_000).toISOString();
+  return { from, to };
+}
+
+export function recentMonths(count = 12, date = new Date()): string[] {
+  const [y, m] = monthKey(date).split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+  });
+}
+
+/** "2026-11-30" biçimindeki tarihi gösterim için "30.11.2026" yapar. */
+export function formatDay(v: string | null | undefined): string {
+  if (!v) return "";
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : v;
+}
+
+export function todayKey(date = new Date()): string {
+  const d = new Date(date.getTime() + 3 * 3600_000);
+  return d.toISOString().slice(0, 10);
+}

@@ -14,8 +14,8 @@ export default function KvkkPage() {
   return (
     <PublicShell>
       <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Kişisel Verilerin Korunması Aydınlatma Metni</h1>
-        <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-slate-700 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_li]:ml-5 [&_li]:list-disc">
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink-900">Kişisel Verilerin Korunması Aydınlatma Metni</h1>
+        <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-slate-700 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-ink-900 [&_li]:ml-5 [&_li]:list-disc">
           <p>
             Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (&ldquo;KVKK&rdquo;) uyarınca, {site.name} ({site.url})
             üzerinden talep veya başvuru oluşturan kişilerin kişisel verilerinin işlenmesine ilişkin olarak veri sorumlusu sıfatıyla{" "}
@@ -61,7 +61,7 @@ export default function KvkkPage() {
           <h2>6. Haklarınız</h2>
           <p>KVKK m.11 uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK m.7 çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi nedeniyle aleyhinize bir sonuç doğmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
           <p>
-            Başvurularınızı <a className="font-semibold text-slate-900 underline" href={`mailto:${site.email}`}>{site.email}</a> adresine
+            Başvurularınızı <a className="font-semibold text-ink-900 underline" href={`mailto:${site.email}`}>{site.email}</a> adresine
             veya {site.address} adresine yazılı olarak iletebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
           </p>
           <p>Açık rızanızı dilediğiniz zaman geri alabilirsiniz; geri alma, öncesinde yapılan işlemleri etkilemez.</p>

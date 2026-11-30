@@ -4,15 +4,17 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminConfigured, checkPassword, clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth";
 import { getClientInfo, rateLimit } from "@/lib/request";
-import { CATEGORY_KEYS, isCategory, isLeadStatus, type CategoryKey } from "@/lib/catalog";
-import { normalizePhone } from "@/lib/format";
+import { CATEGORY_KEYS, isCategory, isChannel, isLeadStatus, isSaleStatus, type CategoryKey } from "@/lib/catalog";
+import { isMonthKey, monthRange, normalizePhone } from "@/lib/format";
 import {
-  addSale, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier, setApplicationStatus,
-  setSalePaid, updateLeadNote, updateLeadStatus, updateSupplier, type SupplierInput,
+  addAttachments, addSale, createLead, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier,
+  markMonthInvoiced, markMonthPaid, setApplicationStatus, setSaleStatus, updateLeadNote, updateLeadStatus, updateSupplier,
+  type SupplierInput,
 } from "@/lib/leads";
-import { deleteLeadFiles } from "@/lib/uploads";
+import { parseLeadForm } from "@/lib/lead-input";
+import { deleteLeadFiles, pickFiles, saveFiles } from "@/lib/uploads";
 
-export type AdminFormState = { error?: string; ok?: string };
+export type AdminFormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> };
 
 function int(v: FormDataEntryValue | null): number {
   const n = Number(v);
@@ -92,12 +94,66 @@ export async function addSaleAction(_prev: AdminFormState, formData: FormData): 
   return { ok: `${supplier.name} eklendi.` };
 }
 
-export async function toggleSalePaidAction(formData: FormData) {
+export async function setSaleStatusAction(formData: FormData) {
   await requireAdmin();
   const id = int(formData.get("id"));
-  if (!id) return;
-  await setSalePaid(id, formData.get("paid") === "1");
+  const status = formData.get("status");
+  if (!id || !isSaleStatus(status)) return;
+  await setSaleStatus(id, status);
   revalidatePath("/admin", "layout");
+}
+
+export async function invoiceMonthAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin();
+  const supplierId = int(formData.get("supplierId"));
+  const month = formData.get("month");
+  if (!supplierId || !isMonthKey(month)) return { error: "Geçersiz firma veya ay." };
+  const invoiceNo = str(formData.get("invoiceNo"), 50);
+  const invoiceDate = str(formData.get("invoiceDate"), 10);
+  if (!invoiceNo) return { error: "Fatura numarasını yazın." };
+  const res = await markMonthInvoiced(supplierId, monthRange(month), invoiceNo, invoiceDate);
+  revalidatePath("/admin", "layout");
+  return res.changes > 0 ? { ok: `${res.changes} iletim faturalandı olarak işaretlendi.` } : { error: "Bu ayda faturalanacak iletim yok." };
+}
+
+export async function payMonthAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin();
+  const supplierId = int(formData.get("supplierId"));
+  const month = formData.get("month");
+  if (!supplierId || !isMonthKey(month)) return { error: "Geçersiz firma veya ay." };
+  const res = await markMonthPaid(supplierId, monthRange(month));
+  revalidatePath("/admin", "layout");
+  return res.changes > 0 ? { ok: `${res.changes} iletim ödendi olarak işaretlendi.` } : { error: "Bu ayda ödenmemiş iletim yok." };
+}
+
+export async function createManualLeadAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin();
+  const category = formData.get("category");
+  const channel = formData.get("channel");
+  if (!isCategory(category)) return { error: "Kategori seçin.", fieldErrors: { category: "Kategori seçin" } };
+  const channelOk = isChannel(channel) && channel !== "form";
+  const parsed = parseLeadForm(category, formData);
+  if (!parsed.ok || !channelOk) {
+    return {
+      error: "Lütfen işaretli alanları kontrol edin.",
+      fieldErrors: { ...(channelOk ? {} : { channel: "Talebin nereden geldiğini seçin" }), ...(parsed.ok ? {} : parsed.fieldErrors) },
+    };
+  }
+  const { files, error: fileError } = pickFiles(formData);
+  if (fileError) return { error: fileError, fieldErrors: { dosyalar: fileError } };
+  const id = await createLead({
+    ...parsed.lead,
+    category,
+    channel,
+    consentNote: str(formData.get("consentNote"), 300),
+    status: "dogrulandi",
+    source: {},
+    ip: "panel",
+    userAgent: "",
+  });
+  if (files.length) await addAttachments(id, await saveFiles(id, files));
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/talepler/${id}`);
 }
 
 export async function deleteSaleAction(formData: FormData) {
@@ -131,6 +187,12 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
     categories,
     prices,
     notes: str(formData.get("notes"), 3000),
+    legal_name: str(formData.get("legal_name"), 200),
+    tax_office: str(formData.get("tax_office"), 100),
+    tax_no: str(formData.get("tax_no"), 20).replace(/\s/g, ""),
+    billing_address: str(formData.get("billing_address"), 500),
+    agreement_date: /^\d{4}-\d{2}-\d{2}$/.test(str(formData.get("agreement_date"), 10)) ? str(formData.get("agreement_date"), 10) : "",
+    payment_days: Math.min(Math.max(int(formData.get("payment_days")) || 15, 0), 180),
   };
 }
 

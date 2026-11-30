@@ -14,14 +14,23 @@ export function RafForm() {
       descriptionLabel="Eklemek istedikleriniz"
       descriptionPlaceholder="Ör. Depoda 2 ayrı bölüm var, yükleme rampası tarafına raf istemiyoruz…"
     >
-      <FormSection step={1} title="Ne tür bir raf istiyorsunuz?">
+      <RafFields />
+    </LeadForm>
+  );
+}
+
+/** Depo rafı talebine özel alanlar (sitede ve panelde ortak). */
+export function RafFields({ startStep = 1 }: { startStep?: number }) {
+  return (
+    <>
+      <FormSection step={startStep} title="Ne tür bir raf istiyorsunuz?">
         <ChoiceCards name="rafTipi" label="Raf tipi" options={RAF_TIPLERI} />
         <SelectField name="timeline" label="Ne zaman ihtiyacınız var?" options={ZAMAN_SECENEKLERI} placeholder="Seçin" />
         <SelectField name="budget" label="Tahmini bütçe" options={BUTCE_SECENEKLERI} optional />
       </FormSection>
 
       <FormSection
-        step={2}
+        step={startStep + 1}
         title="Depo bilgileri"
         hint="Bilmediğiniz alanları boş bırakabilirsiniz; fotoğraf veya plan yüklemeniz yeterli."
       >
@@ -38,7 +47,7 @@ export function RafForm() {
         </CheckboxLine>
         <FileField name="dosyalar" label="Depo fotoğrafı, yerleşim planı veya teknik çizim" accept={ACCEPT_ATTR} help="Fotoğraf, PDF, DWG/DXF, Excel · en fazla 5 dosya, her biri 10 MB" />
       </FormSection>
-    </LeadForm>
+    </>
   );
 }
 
@@ -50,14 +59,23 @@ export function OtomasyonForm() {
       descriptionLabel="Proje / ihtiyaç açıklaması"
       descriptionPlaceholder="Ör. Mevcut hattımıza 2 adet sürücü ve PLC genişletme modülü eklenecek, devreye alma da gerekli…"
     >
-      <FormSection step={1} title="Ne için teklif istiyorsunuz?">
+      <OtomasyonFields />
+    </LeadForm>
+  );
+}
+
+/** Otomasyon / elektrik talebine özel alanlar (sitede ve panelde ortak). */
+export function OtomasyonFields({ startStep = 1 }: { startStep?: number }) {
+  return (
+    <>
+      <FormSection step={startStep} title="Ne için teklif istiyorsunuz?">
         <ChoiceCards name="talepTuru" label="Talep türü" options={OTOMASYON_TALEP_TURLERI} />
         <ChoiceCards name="markalar" label="Marka tercihi" type="checkbox" options={MARKALAR} optional columns={3} help="Birden fazla seçebilirsiniz." />
         <SelectField name="muadil" label="Muadil ürün" options={MUADIL_SECENEKLERI} optional placeholder="Seçin" />
         <SelectField name="teslim" label="Teslim beklentisi" options={TESLIM_SECENEKLERI} placeholder="Seçin" />
       </FormSection>
 
-      <FormSection step={2} title="Ürün listesi" hint="Listeyi buraya yazabilir veya Excel / PDF olarak yükleyebilirsiniz.">
+      <FormSection step={startStep + 1} title="Ürün listesi" hint="Listeyi buraya yazabilir veya Excel / PDF olarak yükleyebilirsiniz.">
         <TextArea
           name="urunListesi"
           label="Ürün kodu ve adet"
@@ -69,6 +87,6 @@ export function OtomasyonForm() {
         />
         <FileField name="dosyalar" label="Malzeme listesi, proje veya fotoğraf" accept={ACCEPT_ATTR} help="Excel, PDF, fotoğraf, DWG · en fazla 5 dosya, her biri 10 MB" />
       </FormSection>
-    </LeadForm>
+    </>
   );
 }

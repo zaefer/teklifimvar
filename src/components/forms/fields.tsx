@@ -25,8 +25,8 @@ export function FormSection({ step, title, hint, children }: { step: number; tit
   return (
     <fieldset className="border-t border-slate-200 pt-6 first:border-t-0 first:pt-0">
       <legend className="flex items-center gap-3">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-amber-300">{step}</span>
-        <span className="text-base font-bold text-slate-900">{title}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink-900 text-sm font-bold text-brand-300">{step}</span>
+        <span className="text-base font-bold text-ink-900">{title}</span>
       </legend>
       {hint && <p className="mt-1 ml-10 text-sm text-slate-500">{hint}</p>}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
@@ -35,12 +35,12 @@ export function FormSection({ step, title, hint, children }: { step: number; tit
 }
 
 const inputBase =
-  "block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-400/40 focus:outline-none";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-ink-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/40 focus:outline-none";
 const inputError = "border-rose-400 focus:border-rose-500 focus:ring-rose-300/40";
 
 export function Label({ htmlFor, children, optional }: { htmlFor?: string; children: React.ReactNode; optional?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-slate-800">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-ink-800">
       {children}
       {optional && <span className="ml-1 font-normal text-slate-400">(isteğe bağlı)</span>}
     </label>
@@ -166,6 +166,8 @@ export function ChoiceCards({
   optional,
   columns = 2,
   help,
+  defaultValue,
+  onValueChange,
 }: {
   name: string;
   label: string;
@@ -174,11 +176,13 @@ export function ChoiceCards({
   optional?: boolean;
   columns?: 2 | 3;
   help?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
 }) {
   const error = useFieldError(name);
   return (
     <div className="sm:col-span-2" role="group" aria-labelledby={`${name}-label`}>
-      <p id={`${name}-label`} className="mb-1.5 block text-sm font-semibold text-slate-800">
+      <p id={`${name}-label`} className="mb-1.5 block text-sm font-semibold text-ink-800">
         {label}
         {optional && <span className="ml-1 font-normal text-slate-400">(isteğe bağlı)</span>}
       </p>
@@ -187,13 +191,20 @@ export function ChoiceCards({
         {options.map((o) => (
           <label
             key={o.value}
-            className={`group relative flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-3.5 shadow-sm transition hover:border-slate-400 has-checked:border-amber-500 has-checked:bg-amber-50 has-checked:ring-2 has-checked:ring-amber-400/40 ${
+            className={`group relative flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-3.5 shadow-sm transition hover:border-slate-400 has-checked:border-brand-500 has-checked:bg-brand-50 has-checked:ring-2 has-checked:ring-brand-500/40 ${
               error ? "border-rose-300" : "border-slate-300"
             }`}
           >
-            <input type={type} name={name} value={o.value} className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500" />
+            <input
+              type={type}
+              name={name}
+              value={o.value}
+              defaultChecked={defaultValue === o.value}
+              onChange={onValueChange ? (e) => e.target.checked && onValueChange(o.value) : undefined}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"
+            />
             <span>
-              <span className="block text-sm font-semibold text-slate-900">{o.label}</span>
+              <span className="block text-sm font-semibold text-ink-900">{o.label}</span>
               {o.hint && <span className="mt-0.5 block text-xs text-slate-500">{o.hint}</span>}
             </span>
           </label>
@@ -209,7 +220,7 @@ export function CheckboxLine({ name, value = "on", children, required }: { name:
   return (
     <div className="sm:col-span-2">
       <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
-        <input type="checkbox" name={name} value={value} required={required} className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-amber-500" />
+        <input type="checkbox" name={name} value={value} required={required} className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-brand-500" />
         <span>{children}</span>
       </label>
       <ErrorText name={name} />
@@ -245,10 +256,10 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
       </Label>
       <label
         htmlFor={name}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-amber-400 hover:bg-amber-50/50"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-brand-500 hover:bg-brand-50/50"
       >
         <Paperclip className="h-6 w-6 text-slate-400" aria-hidden />
-        <span className="mt-2 text-sm font-semibold text-slate-800">Dosya seçin veya fotoğraf çekin</span>
+        <span className="mt-2 text-sm font-semibold text-ink-800">Dosya seçin veya fotoğraf çekin</span>
         <span className="mt-1 text-xs text-slate-500">{help}</span>
         <input id={name} name={name} type="file" multiple accept={accept} onChange={onChange} className="sr-only" />
       </label>
@@ -269,7 +280,7 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
                 if (input) input.value = "";
                 setFiles([]);
               }}
-              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink-800"
             >
               <X className="h-3 w-3" aria-hidden /> Seçimi temizle
             </button>

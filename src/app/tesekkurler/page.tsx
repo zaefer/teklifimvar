@@ -21,19 +21,19 @@ export default async function TesekkurlerPage({ searchParams }: PageProps<"/tese
     <PublicShell>
       {no && k && <ConversionPing leadNo={no} category={k} />}
       <section className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-900/5 sm:p-12">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-ink-900/5 sm:p-12">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
             <CircleCheck className="h-9 w-9 text-emerald-600" aria-hidden />
           </span>
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900">Talebiniz alındı, teşekkürler!</h1>
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-ink-900">Talebiniz alındı, teşekkürler!</h1>
           {no && (
             <p className="mt-3 text-slate-600">
-              Talep numaranız: <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono font-bold text-slate-900">{no}</span>
+              Talep numaranız: <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono font-bold text-ink-900">{no}</span>
             </p>
           )}
-          <div className="mt-8 rounded-2xl bg-amber-50 p-5 text-left ring-1 ring-amber-200">
-            <p className="flex items-start gap-3 text-[15px] text-slate-800">
-              <PhoneCall className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden />
+          <div className="mt-8 rounded-2xl bg-brand-50 p-5 text-left ring-1 ring-brand-200">
+            <p className="flex items-start gap-3 text-[15px] text-ink-800">
+              <PhoneCall className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden />
               <span>
                 Uzmanımız <strong>{site.callbackPromise}</strong> sizi arayacak. Telefonunuzun açık olduğundan emin olun; bilinmeyen
                 numaradan gelen aramayı kaçırmayın.
@@ -51,7 +51,7 @@ export default async function TesekkurlerPage({ searchParams }: PageProps<"/tese
                 <MessageCircle className="h-5 w-5" aria-hidden /> WhatsApp ile ekleme yap
               </a>
             )}
-            <Link href={other.path} className="inline-flex items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-800 hover:bg-slate-50">
+            <Link href={other.path} className="inline-flex items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-semibold text-ink-800 hover:bg-slate-50">
               {other.label} için de teklif al
             </Link>
           </div>

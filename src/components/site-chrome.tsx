@@ -6,12 +6,12 @@ import { CATEGORIES } from "@/lib/catalog";
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#fbbf24" />
+      <rect width="32" height="32" rx="8" fill="#ff7a1f" />
       <path
         d="M8 10.5A2.5 2.5 0 0 1 10.5 8h11A2.5 2.5 0 0 1 24 10.5v7a2.5 2.5 0 0 1-2.5 2.5H15l-4.6 3.6c-.5.4-1.4.1-1.4-.6V20h0a2.5 2.5 0 0 1-1-2v-7.5Z"
-        fill="#0b1220"
+        fill="#0d1838"
       />
-      <path d="m12.5 14 2.4 2.4 4.6-4.8" stroke="#fbbf24" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m12.5 14 2.4 2.4 4.6-4.8" stroke="#ff7a1f" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -20,8 +20,8 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label={`${site.name} ana sayfa`}>
       <LogoMark />
-      <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-slate-900"}`}>
-        Teklifim<span className="text-amber-500">Var</span>
+      <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink-900"}`}>
+        Teklifim<span className="text-brand-500">Var</span>
       </span>
     </Link>
   );
@@ -32,23 +32,23 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Logo />
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-          <Link href={CATEGORIES.raf.path} className="hover:text-slate-900">
+        <nav className="hidden items-center gap-7 text-[15px] font-semibold text-slate-600 md:flex">
+          <Link href={CATEGORIES.raf.path} className="hover:text-ink-900">
             Depo Rafı
           </Link>
-          <Link href={CATEGORIES.otomasyon.path} className="hover:text-slate-900">
+          <Link href={CATEGORIES.otomasyon.path} className="hover:text-ink-900">
             Otomasyon & Elektrik
           </Link>
-          <Link href="/#nasil-calisir" className="hover:text-slate-900">
+          <Link href="/#nasil-calisir" className="hover:text-ink-900">
             Nasıl çalışır?
           </Link>
-          <Link href="/firma-ol" className="hover:text-slate-900">
+          <Link href="/firma-ol" className="hover:text-ink-900">
             Firmalar için
           </Link>
         </nav>
         <Link
           href="/#teklif-al"
-          className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-sm ring-1 ring-amber-500/50 hover:bg-amber-300"
+          className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-extrabold text-ink-950 shadow-sm shadow-brand-500/30 hover:bg-brand-400"
         >
           Ücretsiz teklif al
         </Link>
@@ -59,8 +59,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-[#0b1220] text-slate-400">
-      <div className="hazard-stripe h-1.5 opacity-80" />
+    <footer className="mt-auto bg-ink-950 text-ink-300">
+      <div className="brand-stripe h-1" />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <Logo light />
@@ -131,15 +131,16 @@ export function SiteFooter() {
   );
 }
 
-export function WhatsAppFloat() {
+const waText = encodeURIComponent("Merhaba, teklif almak istiyorum.");
+
+export function WhatsAppFloat({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
   if (!site.whatsapp) return null;
-  const text = encodeURIComponent("Merhaba, teklif almak istiyorum.");
   return (
     <a
-      href={`https://wa.me/${site.whatsapp}?text=${text}`}
+      href={`https://wa.me/${site.whatsapp}?text=${waText}`}
       target="_blank"
       rel="noopener"
-      className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:brightness-95"
+      className={`fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:brightness-95 ${hideOnMobile ? "hidden md:flex" : "flex"}`}
       aria-label="WhatsApp ile yazın"
     >
       <MessageCircle className="h-5 w-5" aria-hidden />
@@ -148,13 +149,38 @@ export function WhatsAppFloat() {
   );
 }
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+/** Telefonda ekranın altında sabit duran "teklif al" çubuğu. */
+function MobileCtaBar() {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="flex gap-2">
+        <Link href="/#teklif-al" className="flex flex-1 items-center justify-center rounded-xl bg-brand-500 py-3.5 text-base font-extrabold text-ink-950">
+          Ücretsiz teklif al
+        </Link>
+        {site.whatsapp && (
+          <a
+            href={`https://wa.me/${site.whatsapp}?text=${waText}`}
+            target="_blank"
+            rel="noopener"
+            className="flex w-14 items-center justify-center rounded-xl bg-[#25D366] text-white"
+            aria-label="WhatsApp ile yazın"
+          >
+            <MessageCircle className="h-6 w-6" aria-hidden />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function PublicShell({ children, stickyCta = false }: { children: React.ReactNode; stickyCta?: boolean }) {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1 ${stickyCta ? "pb-20 md:pb-0" : ""}`}>{children}</main>
       <SiteFooter />
-      <WhatsAppFloat />
+      <WhatsAppFloat hideOnMobile={stickyCta} />
+      {stickyCta && <MobileCtaBar />}
     </>
   );
 }

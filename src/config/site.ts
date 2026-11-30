@@ -27,3 +27,18 @@ export const analytics = {
   adsId: process.env.NEXT_PUBLIC_GADS_ID ?? "",
   adsConversionLabel: process.env.NEXT_PUBLIC_GADS_CONVERSION_LABEL ?? "",
 };
+
+/**
+ * Firmalara gönderilen aylık ekstrede görünen fatura bilgileri (yalnızca panelde kullanılır,
+ * sunucu çalışırken okunur; değiştirince yeniden derleme gerekmez).
+ */
+export function billing() {
+  return {
+    legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME || site.legalName,
+    address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS || site.address,
+    taxOffice: process.env.BILLING_TAX_OFFICE ?? "",
+    taxNo: process.env.BILLING_TAX_NO ?? "",
+    iban: process.env.BILLING_IBAN ?? "",
+    vatRate: Number(process.env.KDV_ORANI ?? 20),
+  };
+}

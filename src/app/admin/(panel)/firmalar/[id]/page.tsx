@@ -1,49 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
-import { Card, CategoryBadge, btnSecondary } from "@/components/admin/ui";
+import { ArrowLeft, MessageCircle, Phone, Printer } from "lucide-react";
+import { Card, CategoryBadge, btnSecondary, inputCls } from "@/components/admin/ui";
 import { SupplierForm } from "@/components/admin/supplier-form";
 import { CopyButton } from "@/components/admin/client-bits";
+import { MonthActions } from "@/components/admin/month-actions";
+import { SaleStatusControl } from "@/components/admin/sale-status";
 import { requireAdmin } from "@/lib/auth";
-import { CATEGORIES } from "@/lib/catalog";
-import { formatDate, formatMoney, formatPhone, leadCode, whatsappLink } from "@/lib/format";
-import { getSupplier, listSalesForSupplier } from "@/lib/leads";
-import { toggleSalePaidAction } from "@/app/admin/actions";
-import { site } from "@/config/site";
+import { formatDate, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthLabel, recentMonths, todayKey, whatsappLink } from "@/lib/format";
+import { listSuppliers } from "@/lib/leads";
+import { getStatement, statementText } from "@/lib/statement";
 
 export const metadata: Metadata = { title: "Firma" };
 
-export default async function SupplierDetailPage({ params }: PageProps<"/admin/firmalar/[id]">) {
+export default async function SupplierDetailPage({ params, searchParams }: PageProps<"/admin/firmalar/[id]">) {
   await requireAdmin();
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const supplier = await getSupplier(id);
-  if (!supplier) notFound();
-  const sales = await listSalesForSupplier(id);
-  const unpaid = sales.filter((s) => !s.paid);
-  const unpaidTotal = unpaid.reduce((a, s) => a + s.price, 0);
-  const billed = sales.reduce((a, s) => a + s.price, 0);
-
-  const statement = [
-    `${site.name} · ${supplier.name} talep ekstresi`,
-    "",
-    ...unpaid.map((s) => `${formatDate(s.sent_at, false)} · ${leadCode(s.lead_id)} · ${CATEGORIES[s.lead_category]?.label} (${s.lead_city}) · ${formatMoney(s.price)}`),
-    "",
-    `Toplam ödenmemiş: ${formatMoney(unpaidTotal)}`,
-  ].join("\n");
+  const sp = await searchParams;
+  const month = isMonthKey(sp.ay) ? sp.ay : monthKey();
+  const [st, totals] = await Promise.all([getStatement(id, month), listSuppliers()]);
+  if (!st) notFound();
+  const { supplier } = st;
+  const t = totals.find((x) => x.id === id);
+  const months = recentMonths(12);
+  if (!months.includes(month)) months.push(month);
 
   return (
     <>
-      <Link href="/admin/firmalar" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
+      <Link href="/admin/firmalar" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-ink-900">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Firmalar
       </Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{supplier.name}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{supplier.name}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {sales.length} talep iletildi · toplam {formatMoney(billed)} ·{" "}
-            <span className={unpaidTotal > 0 ? "font-bold text-rose-600" : "text-emerald-700"}>ödenmemiş {formatMoney(unpaidTotal)}</span>
+            Toplam {t?.sale_count ?? 0} ücretli iletim · faturalanacak{" "}
+            <strong className="text-brand-700">{formatMoney(t?.to_invoice)}</strong> · tahsil edilecek{" "}
+            <strong className="text-sky-700">{formatMoney(t?.receivable)}</strong>
           </p>
         </div>
         {supplier.phone && (
@@ -58,53 +53,105 @@ export default async function SupplierDetailPage({ params }: PageProps<"/admin/f
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Card
-          title="İletilen talepler"
-          actions={unpaid.length > 0 ? <CopyButton text={statement} label="Ekstreyi kopyala" /> : null}
-          className="overflow-hidden [&>div]:p-0"
-        >
-          {sales.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500">Bu firmaya henüz talep iletilmedi.</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {sales.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                  <CategoryBadge category={s.lead_category} />
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/admin/talepler/${s.lead_id}`} className="text-sm font-semibold text-slate-900 hover:underline">
-                      {leadCode(s.lead_id)} · {s.lead_company || s.lead_name}
-                    </Link>
-                    <p className="text-xs text-slate-500">
-                      {s.lead_city} · {formatDate(s.sent_at)}
-                      {s.note ? ` · ${s.note}` : ""}
-                    </p>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <Card
+            title={`Aylık ekstre · ${st.label}`}
+            actions={
+              <form className="flex items-center gap-2">
+                <select name="ay" defaultValue={month} className={`${inputCls} w-auto py-1.5`} aria-label="Ay seçin">
+                  {months.map((m) => (
+                    <option key={m} value={m}>
+                      {monthLabel(m)}
+                    </option>
+                  ))}
+                </select>
+                <button className={`${btnSecondary} py-1.5`}>Göster</button>
+              </form>
+            }
+            className="overflow-hidden [&>div]:p-0"
+          >
+            {st.sales.length === 0 ? (
+              <p className="p-5 text-sm text-slate-500">{st.label} ayında bu firmaya talep iletilmedi.</p>
+            ) : (
+              <>
+                <ul className="divide-y divide-slate-100">
+                  {st.sales.map((s) => (
+                    <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                      <CategoryBadge category={s.lead_category} />
+                      <div className="min-w-0 flex-1">
+                        <Link href={`/admin/talepler/${s.lead_id}`} className="text-sm font-semibold text-ink-900 hover:underline">
+                          {leadCode(s.lead_id)} · {s.lead_company || s.lead_name}
+                        </Link>
+                        <p className="text-xs text-slate-500">
+                          {s.lead_city} · {formatDate(s.sent_at)}
+                          {s.invoice_no ? ` · Fatura ${s.invoice_no}` : ""}
+                          {s.note ? ` · ${s.note}` : ""}
+                        </p>
+                      </div>
+                      <span className={`text-sm font-bold tabular-nums ${s.status === "iptal" ? "text-slate-400 line-through" : "text-ink-900"}`}>
+                        {formatMoney(s.price)}
+                      </span>
+                      <SaleStatusControl id={s.id} status={s.status} />
+                    </li>
+                  ))}
+                </ul>
+                <dl className="space-y-1.5 border-t border-slate-200 bg-slate-50 px-5 py-4 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">Ara toplam ({st.counts.billable} talep)</dt>
+                    <dd className="font-semibold tabular-nums">{formatMoney(st.subtotal)}</dd>
                   </div>
-                  <span className="text-sm font-semibold tabular-nums">{formatMoney(s.price)}</span>
-                  <form action={toggleSalePaidAction}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <input type="hidden" name="paid" value={s.paid ? "0" : "1"} />
-                    <button
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${
-                        s.paid ? "bg-emerald-100 text-emerald-800 ring-emerald-300" : "bg-rose-50 text-rose-700 ring-rose-200"
-                      }`}
-                      title="Değiştirmek için tıklayın"
-                    >
-                      {s.paid ? "Ödendi" : "Ödenmedi"}
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-600">KDV (%{st.vatRate})</dt>
+                    <dd className="font-semibold tabular-nums">{formatMoney(st.vat)}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-slate-200 pt-2 text-base">
+                    <dt className="font-bold text-ink-900">Genel toplam</dt>
+                    <dd className="font-extrabold text-ink-900 tabular-nums">{formatMoney(st.total)}</dd>
+                  </div>
+                  {st.counts.void > 0 && <p className="pt-1 text-xs text-slate-500">{st.counts.void} talep geçersiz sayıldı, ücretlendirilmedi.</p>}
+                </dl>
+              </>
+            )}
+          </Card>
 
-        <Card title="Firma bilgileri">
-          <SupplierForm
-            submitLabel="Kaydet"
-            values={{ ...supplier, phone: supplier.phone ? formatPhone(supplier.phone) : "" }}
-          />
-        </Card>
+          <Card title="Firma ve anlaşma bilgileri">
+            <SupplierForm submitLabel="Kaydet" values={{ ...supplier, phone: supplier.phone ? formatPhone(supplier.phone) : "" }} />
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card title={`${st.label} işlemleri`}>
+            <div className="mb-5 grid grid-cols-3 gap-2 text-center">
+              {[
+                { n: st.counts.toInvoice, l: "Faturalanacak", c: "text-brand-700" },
+                { n: st.counts.invoiced, l: "Faturalandı", c: "text-sky-700" },
+                { n: st.counts.paid, l: "Ödendi", c: "text-emerald-700" },
+              ].map((x) => (
+                <div key={x.l} className="rounded-lg bg-slate-50 px-2 py-2.5">
+                  <p className={`text-xl font-extrabold tabular-nums ${x.c}`}>{x.n}</p>
+                  <p className="text-xs text-slate-500">{x.l}</p>
+                </div>
+              ))}
+            </div>
+            <MonthActions
+              supplierId={supplier.id}
+              month={month}
+              today={todayKey()}
+              canInvoice={st.counts.toInvoice > 0}
+              canPay={st.counts.toInvoice + st.counts.invoiced > 0}
+            />
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+              <Link href={`/admin/ekstre/${supplier.id}?ay=${month}`} target="_blank" className={btnSecondary}>
+                <Printer className="h-4 w-4" aria-hidden /> Yazdır / PDF
+              </Link>
+              {st.sales.length > 0 && <CopyButton text={statementText(st)} label="Metni kopyala" />}
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+              Ekstreyi faturanın ekine koyabilir ya da WhatsApp&apos;tan gönderebilirsiniz. Vade: fatura tarihinden itibaren {supplier.payment_days} gün.
+            </p>
+          </Card>
+        </div>
       </div>
     </>
   );

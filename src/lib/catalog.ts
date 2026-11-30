@@ -13,7 +13,7 @@ export function isCategory(v: unknown): v is CategoryKey {
 }
 
 export const LEAD_STATUSES = {
-  yeni: { label: "Yeni", className: "bg-amber-100 text-amber-900 ring-amber-300" },
+  yeni: { label: "Yeni", className: "bg-brand-100 text-brand-900 ring-brand-300" },
   dogrulandi: { label: "Doğrulandı", className: "bg-sky-100 text-sky-900 ring-sky-300" },
   gonderildi: { label: "Firmalara iletildi", className: "bg-violet-100 text-violet-900 ring-violet-300" },
   kazanildi: { label: "İş kapandı", className: "bg-emerald-100 text-emerald-900 ring-emerald-300" },
@@ -151,4 +151,32 @@ export function formatDetailValue(field: DetailField, raw: unknown): string {
   const v = String(raw);
   if (field.options) return optionLabel(field.options, v);
   return v + (field.suffix ?? "");
+}
+
+/** Talebin geliş kanalı (site formu veya panelden elle girilen). */
+export const CHANNELS = {
+  form: "Site formu",
+  telefon: "Telefon",
+  whatsapp: "WhatsApp",
+  referans: "Referans / tanıdık",
+  fuar: "Fuar / ziyaret",
+  diger: "Diğer",
+} as const;
+export type Channel = keyof typeof CHANNELS;
+export const MANUAL_CHANNELS = (Object.keys(CHANNELS) as Channel[]).filter((c) => c !== "form");
+export function isChannel(v: unknown): v is Channel {
+  return typeof v === "string" && v in CHANNELS;
+}
+
+/** Firmaya iletilen bir talebin ücret durumu. "iptal" olanlar faturalanmaz. */
+export const SALE_STATUSES = {
+  iletildi: { label: "Faturalanacak", className: "bg-brand-50 text-brand-800 ring-brand-200" },
+  faturalandi: { label: "Faturalandı", className: "bg-sky-50 text-sky-800 ring-sky-200" },
+  odendi: { label: "Ödendi", className: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+  iptal: { label: "Ücretsiz / geçersiz", className: "bg-slate-100 text-slate-500 ring-slate-200 line-through" },
+} as const;
+export type SaleStatus = keyof typeof SALE_STATUSES;
+export const SALE_STATUS_KEYS = Object.keys(SALE_STATUSES) as SaleStatus[];
+export function isSaleStatus(v: unknown): v is SaleStatus {
+  return typeof v === "string" && v in SALE_STATUSES;
 }

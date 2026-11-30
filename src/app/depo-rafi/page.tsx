@@ -15,7 +15,7 @@ export default function DepoRafiPage() {
       eyebrow="Depo rafı teklifi"
       title={
         <>
-          Depo rafı için tek formla <span className="text-amber-400">birden fazla teklif</span> alın
+          Depo rafı için tek formla <span className="text-brand-400">birden fazla teklif</span> alın
         </>
       }
       subtitle="Palet rafından mezanine, yeni depodan mevcut depoya eklemeye kadar. Ölçüleri bilmiyorsanız sorun değil: fotoğraf yükleyin, gerisini birlikte netleştirelim."

@@ -1,6 +1,6 @@
 import "server-only";
 import { all, one, run, nowIso, batch, type Arg } from "./db";
-import { CATEGORIES, DETAIL_FIELDS, ZAMAN_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type LeadStatus } from "./catalog";
+import { CATEGORIES, CHANNELS, DETAIL_FIELDS, ZAMAN_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type Channel, type LeadStatus, type SaleStatus } from "./catalog";
 import { formatPhone, leadCode, formatDate } from "./format";
 import { site } from "@/config/site";
 
@@ -21,6 +21,8 @@ export type Lead = {
   details: Record<string, unknown>;
   source: Record<string, string>;
   admin_note: string | null;
+  channel: Channel;
+  consent_note: string | null;
   consent_at: string;
   ip: string | null;
   user_agent: string | null;
@@ -41,6 +43,12 @@ export type Supplier = {
   prices: Partial<Record<CategoryKey, number>>;
   notes: string | null;
   active: boolean;
+  legal_name: string | null;
+  tax_office: string | null;
+  tax_no: string | null;
+  billing_address: string | null;
+  agreement_date: string | null;
+  payment_days: number;
   created_at: string;
   updated_at: string;
 };
@@ -54,7 +62,9 @@ export type LeadSale = {
   price: number;
   note: string | null;
   sent_at: string;
-  paid: boolean;
+  status: SaleStatus;
+  invoice_no: string | null;
+  invoiced_at: string | null;
   paid_at: string | null;
 };
 
@@ -84,6 +94,7 @@ function toSupplier(r: Record<string, unknown>): Supplier {
     categories: String(r.categories ?? "").split(",").filter(Boolean) as CategoryKey[],
     prices: parseJson(r.prices, {}),
     active: Number(r.active) === 1,
+    payment_days: Number(r.payment_days ?? 15),
   };
 }
 
@@ -102,6 +113,9 @@ export type NewLead = {
   description: string;
   details: Record<string, unknown>;
   source: Record<string, string>;
+  channel: Channel;
+  consentNote?: string;
+  status?: LeadStatus;
   ip: string;
   userAgent: string;
 };
@@ -109,10 +123,10 @@ export type NewLead = {
 export async function createLead(input: NewLead, files: { originalName: string; storedName: string; size: number }[] = []) {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO leads (category, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO leads (category, status, channel, consent_note, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      input.category, input.name, input.company || null, input.phone, input.email || null, input.city,
+      input.category, input.status ?? "yeni", input.channel, input.consentNote || null, input.name, input.company || null, input.phone, input.email || null, input.city,
       input.district || null, input.timeline || null, input.budget || null, input.description || null,
       JSON.stringify(input.details), JSON.stringify(input.source), now, input.ip, input.userAgent, now, now,
     ],
@@ -219,18 +233,33 @@ export type SupplierInput = {
   categories: CategoryKey[];
   prices: Partial<Record<CategoryKey, number>>;
   notes: string;
+  legal_name: string;
+  tax_office: string;
+  tax_no: string;
+  billing_address: string;
+  agreement_date: string;
+  payment_days: number;
 };
 
-export async function listSuppliers(opts: { activeOnly?: boolean } = {}): Promise<(Supplier & { sale_count: number; billed: number; unpaid: number })[]> {
+export type SupplierWithTotals = Supplier & { sale_count: number; billed: number; to_invoice: number; receivable: number };
+
+export async function listSuppliers(opts: { activeOnly?: boolean } = {}): Promise<SupplierWithTotals[]> {
   const rows = await all(
     `SELECT s.*,
-       (SELECT COUNT(*) FROM lead_sales x WHERE x.supplier_id = s.id) AS sale_count,
-       (SELECT COALESCE(SUM(price), 0) FROM lead_sales x WHERE x.supplier_id = s.id) AS billed,
-       (SELECT COALESCE(SUM(price), 0) FROM lead_sales x WHERE x.supplier_id = s.id AND x.paid = 0) AS unpaid
+       (SELECT COUNT(*) FROM lead_sales x WHERE x.supplier_id = s.id AND x.status != 'iptal') AS sale_count,
+       (SELECT COALESCE(SUM(price), 0) FROM lead_sales x WHERE x.supplier_id = s.id AND x.status != 'iptal') AS billed,
+       (SELECT COALESCE(SUM(price), 0) FROM lead_sales x WHERE x.supplier_id = s.id AND x.status = 'iletildi') AS to_invoice,
+       (SELECT COALESCE(SUM(price), 0) FROM lead_sales x WHERE x.supplier_id = s.id AND x.status = 'faturalandi') AS receivable
      FROM suppliers s ${opts.activeOnly ? "WHERE s.active = 1" : ""}
      ORDER BY s.active DESC, s.name COLLATE NOCASE`,
   );
-  return rows.map((r) => ({ ...toSupplier(r), sale_count: Number(r.sale_count), billed: Number(r.billed), unpaid: Number(r.unpaid) }));
+  return rows.map((r) => ({
+    ...toSupplier(r),
+    sale_count: Number(r.sale_count),
+    billed: Number(r.billed),
+    to_invoice: Number(r.to_invoice),
+    receivable: Number(r.receivable),
+  }));
 }
 
 export async function getSupplier(id: number): Promise<Supplier | null> {
@@ -241,11 +270,13 @@ export async function getSupplier(id: number): Promise<Supplier | null> {
 export async function createSupplier(input: SupplierInput): Promise<number> {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
-      input.categories.join(","), JSON.stringify(input.prices), input.notes || null, now, now,
+      input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
+      input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
+      input.agreement_date || null, input.payment_days, now, now,
     ],
   );
   return Number(res.lastInsertRowid);
@@ -253,11 +284,14 @@ export async function createSupplier(input: SupplierInput): Promise<number> {
 
 export async function updateSupplier(id: number, input: SupplierInput & { active: boolean }) {
   await run(
-    `UPDATE suppliers SET name = ?, contact_name = ?, phone = ?, email = ?, city = ?, categories = ?, prices = ?, notes = ?, active = ?, updated_at = ?
+    `UPDATE suppliers SET name = ?, contact_name = ?, phone = ?, email = ?, city = ?, categories = ?, prices = ?, notes = ?,
+       legal_name = ?, tax_office = ?, tax_no = ?, billing_address = ?, agreement_date = ?, payment_days = ?, active = ?, updated_at = ?
      WHERE id = ?`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
-      input.categories.join(","), JSON.stringify(input.prices), input.notes || null, input.active ? 1 : 0, nowIso(), id,
+      input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
+      input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
+      input.agreement_date || null, input.payment_days, input.active ? 1 : 0, nowIso(), id,
     ],
   );
 }
@@ -274,7 +308,7 @@ function toSale(r: Record<string, unknown>): LeadSale {
     lead_id: Number(r.lead_id),
     supplier_id: Number(r.supplier_id),
     price: Number(r.price),
-    paid: Number(r.paid) === 1,
+    status: (r.status as SaleStatus) ?? "iletildi",
   };
 }
 
@@ -283,12 +317,14 @@ export async function listSalesForLead(leadId: number): Promise<LeadSale[]> {
   return rows.map(toSale);
 }
 
-export async function listSalesForSupplier(supplierId: number): Promise<(LeadSale & { lead_category: CategoryKey; lead_city: string; lead_company: string | null; lead_name: string })[]> {
+export type SupplierSale = LeadSale & { lead_category: CategoryKey; lead_city: string; lead_company: string | null; lead_name: string };
+
+export async function listSalesForSupplier(supplierId: number, range?: { from: string; to: string }): Promise<SupplierSale[]> {
   const rows = await all(
     `SELECT ls.*, s.name AS supplier_name, s.phone AS supplier_phone, l.category AS lead_category, l.city AS lead_city, l.company AS lead_company, l.name AS lead_name
      FROM lead_sales ls JOIN suppliers s ON s.id = ls.supplier_id JOIN leads l ON l.id = ls.lead_id
-     WHERE ls.supplier_id = ? ORDER BY ls.sent_at DESC`,
-    [supplierId],
+     WHERE ls.supplier_id = ? ${range ? "AND ls.sent_at >= ? AND ls.sent_at < ?" : ""} ORDER BY ls.sent_at ASC`,
+    range ? [supplierId, range.from, range.to] : [supplierId],
   );
   return rows.map((r) => ({ ...toSale(r), lead_category: r.lead_category as CategoryKey, lead_city: String(r.lead_city), lead_company: (r.lead_company as string) ?? null, lead_name: String(r.lead_name) }));
 }
@@ -301,8 +337,31 @@ export async function addSale(leadId: number, supplierId: number, price: number,
   );
 }
 
-export async function setSalePaid(id: number, paid: boolean) {
-  await run("UPDATE lead_sales SET paid = ?, paid_at = ? WHERE id = ?", [paid ? 1 : 0, paid ? nowIso() : null, id]);
+export async function setSaleStatus(id: number, status: SaleStatus) {
+  await run(
+    `UPDATE lead_sales SET status = ?,
+       paid_at = CASE WHEN ? = 'odendi' THEN COALESCE(paid_at, ?) ELSE NULL END
+     WHERE id = ?`,
+    [status, status, nowIso(), id],
+  );
+}
+
+/** Bir firmanın belirli aydaki faturalanmamış iletimlerini faturalandı yapar. */
+export async function markMonthInvoiced(supplierId: number, range: { from: string; to: string }, invoiceNo: string, invoiceDate: string) {
+  return run(
+    `UPDATE lead_sales SET status = 'faturalandi', invoice_no = ?, invoiced_at = ?
+     WHERE supplier_id = ? AND status = 'iletildi' AND sent_at >= ? AND sent_at < ?`,
+    [invoiceNo || null, invoiceDate || null, supplierId, range.from, range.to],
+  );
+}
+
+/** Bir firmanın belirli aydaki ücretli iletimlerini ödendi yapar. */
+export async function markMonthPaid(supplierId: number, range: { from: string; to: string }) {
+  return run(
+    `UPDATE lead_sales SET status = 'odendi', paid_at = ?
+     WHERE supplier_id = ? AND status IN ('iletildi', 'faturalandi') AND sent_at >= ? AND sent_at < ?`,
+    [nowIso(), supplierId, range.from, range.to],
+  );
 }
 
 export async function deleteSale(id: number) {
@@ -359,18 +418,25 @@ export async function setApplicationStatus(id: number, status: "eklendi" | "arsi
 /* ---------- Özet (dashboard) ---------- */
 
 export async function getStats(monthStart: string) {
-  const [monthLeads, byCategory, newCount, monthSales, unpaid, sources] = await Promise.all([
+  const [monthLeads, byCategory, newCount, monthSales, open, sources] = await Promise.all([
     one<{ n: number }>("SELECT COUNT(*) AS n FROM leads WHERE created_at >= ? AND status != 'gecersiz'", [monthStart]),
     all<{ category: string; n: number }>("SELECT category, COUNT(*) AS n FROM leads WHERE created_at >= ? AND status != 'gecersiz' GROUP BY category", [monthStart]),
     one<{ n: number }>("SELECT COUNT(*) AS n FROM leads WHERE status = 'yeni'"),
-    one<{ n: number; total: number; paid: number }>(
-      "SELECT COUNT(*) AS n, COALESCE(SUM(price), 0) AS total, COALESCE(SUM(CASE WHEN paid = 1 THEN price ELSE 0 END), 0) AS paid FROM lead_sales WHERE sent_at >= ?",
+    one<{ n: number; total: number }>(
+      "SELECT COUNT(*) AS n, COALESCE(SUM(price), 0) AS total FROM lead_sales WHERE sent_at >= ? AND status != 'iptal'",
       [monthStart],
     ),
-    one<{ total: number }>("SELECT COALESCE(SUM(price), 0) AS total FROM lead_sales WHERE paid = 0"),
+    one<{ to_invoice: number; receivable: number }>(
+      `SELECT COALESCE(SUM(CASE WHEN status = 'iletildi' THEN price ELSE 0 END), 0) AS to_invoice,
+              COALESCE(SUM(CASE WHEN status = 'faturalandi' THEN price ELSE 0 END), 0) AS receivable
+       FROM lead_sales`,
+    ),
     all<{ src: string; campaign: string; n: number }>(
-      `SELECT COALESCE(NULLIF(json_extract(source, '$.utm_source'), ''), CASE WHEN json_extract(source, '$.gclid') IS NOT NULL THEN 'google (gclid)' ELSE 'doğrudan / organik' END) AS src,
-              COALESCE(json_extract(source, '$.utm_campaign'), '') AS campaign,
+      `SELECT CASE
+                WHEN channel != 'form' THEN 'elle:' || channel
+                ELSE COALESCE(NULLIF(json_extract(source, '$.utm_source'), ''), CASE WHEN json_extract(source, '$.gclid') IS NOT NULL THEN 'google (gclid)' ELSE 'doğrudan / organik' END)
+              END AS src,
+              CASE WHEN channel != 'form' THEN '' ELSE COALESCE(json_extract(source, '$.utm_campaign'), '') END AS campaign,
               COUNT(*) AS n
        FROM leads WHERE created_at >= ? AND status != 'gecersiz'
        GROUP BY src, campaign ORDER BY n DESC LIMIT 10`,
@@ -383,9 +449,13 @@ export async function getStats(monthStart: string) {
     newCount: Number(newCount?.n ?? 0),
     monthSalesCount: Number(monthSales?.n ?? 0),
     monthSalesTotal: Number(monthSales?.total ?? 0),
-    monthSalesPaid: Number(monthSales?.paid ?? 0),
-    unpaidTotal: Number(unpaid?.total ?? 0),
-    sources: sources.map((s) => ({ src: String(s.src), campaign: String(s.campaign), n: Number(s.n) })),
+    toInvoiceTotal: Number(open?.to_invoice ?? 0),
+    receivableTotal: Number(open?.receivable ?? 0),
+    sources: sources.map((x) => {
+      const src = String(x.src);
+      const label = src.startsWith("elle:") ? `Elle · ${CHANNELS[src.slice(5) as Channel] ?? src.slice(5)}` : src;
+      return { src: label, campaign: String(x.campaign), n: Number(x.n) };
+    }),
   };
 }
 

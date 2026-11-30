@@ -19,8 +19,13 @@ export default async function AdminHome() {
       sub: CATEGORY_KEYS.map((k) => `${CATEGORIES[k].short}: ${stats.byCategory[k] ?? 0}`).join(" · "),
     },
     { label: "Aranmayı bekleyen", value: String(stats.newCount), sub: "Durumu “Yeni” olan talepler", href: "/admin/talepler?durum=yeni", highlight: stats.newCount > 0 },
-    { label: `${monthName} talep satışı`, value: formatMoney(stats.monthSalesTotal), sub: `${stats.monthSalesCount} firmaya iletim · tahsil edilen ${formatMoney(stats.monthSalesPaid)}` },
-    { label: "Toplam bekleyen alacak", value: formatMoney(stats.unpaidTotal), sub: "Ödenmedi olarak işaretli iletimler", href: "/admin/firmalar" },
+    { label: `${monthName} iletim geliri`, value: formatMoney(stats.monthSalesTotal), sub: `${stats.monthSalesCount} ücretli iletim · KDV hariç` },
+    {
+      label: "Açık bakiye",
+      value: formatMoney(stats.toInvoiceTotal + stats.receivableTotal),
+      sub: `Faturalanacak ${formatMoney(stats.toInvoiceTotal)} · tahsil edilecek ${formatMoney(stats.receivableTotal)}`,
+      href: "/admin/firmalar",
+    },
   ];
 
   return (
@@ -32,11 +37,11 @@ export default async function AdminHome() {
           const body = (
             <>
               <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{t.label}</p>
-              <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">{t.value}</p>
+              <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 tabular-nums">{t.value}</p>
               <p className="mt-1 text-xs text-slate-500">{t.sub}</p>
             </>
           );
-          const cls = `block rounded-xl border bg-white p-5 shadow-sm ${t.highlight ? "border-amber-300 ring-2 ring-amber-200" : "border-slate-200"}`;
+          const cls = `block rounded-xl border bg-white p-5 shadow-sm ${t.highlight ? "border-brand-300 ring-2 ring-brand-200" : "border-slate-200"}`;
           return t.href ? (
             <Link key={t.label} href={t.href} className={`${cls} hover:border-slate-300`}>
               {body}
@@ -53,7 +58,7 @@ export default async function AdminHome() {
         <Card
           title="Son talepler"
           actions={
-            <Link href="/admin/talepler" className="flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900">
+            <Link href="/admin/talepler" className="flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-ink-900">
               Tümü <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           }
@@ -68,7 +73,7 @@ export default async function AdminHome() {
                   <Link href={`/admin/talepler/${l.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
                     <CategoryBadge category={l.category} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">{l.company || l.name}</p>
+                      <p className="truncate text-sm font-semibold text-ink-900">{l.company || l.name}</p>
                       <p className="text-xs text-slate-500">
                         {l.code} · {l.city} · {formatDate(l.created_at)}
                       </p>
@@ -96,7 +101,7 @@ export default async function AdminHome() {
                 {stats.sources.map((s) => (
                   <tr key={s.src + s.campaign}>
                     <td className="py-2">
-                      <span className="font-medium text-slate-900">{s.src}</span>
+                      <span className="font-medium text-ink-900">{s.src}</span>
                       {s.campaign && <span className="block text-xs text-slate-500">{s.campaign}</span>}
                     </td>
                     <td className="py-2 text-right font-semibold tabular-nums">{s.n}</td>

@@ -46,7 +46,7 @@ export function ApplicationForm() {
           />
           <TextArea name="message" label="Hizmet bölgeniz ve uzmanlığınız" optional placeholder="Ör. Marmara bölgesinde palet rafı ve mezanin; montaj ekibimiz var…" maxLength={2000} />
           <CheckboxLine name="consent">
-            <Link href="/kvkk" target="_blank" className="font-semibold text-slate-900 underline">
+            <Link href="/kvkk" target="_blank" className="font-semibold text-ink-900 underline">
               KVKK Aydınlatma Metni
             </Link>
             &apos;ni okudum, başvurumun değerlendirilmesi için bilgilerimin işlenmesini kabul ediyorum.
@@ -60,7 +60,7 @@ export function ApplicationForm() {
         <button
           type="submit"
           disabled={pending}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-4 text-base font-bold text-white hover:bg-slate-800 disabled:opacity-70"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink-950 px-6 py-4 text-base font-bold text-white hover:bg-ink-800 disabled:opacity-70"
         >
           {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
           {pending ? "Gönderiliyor…" : "Başvuruyu gönder"}

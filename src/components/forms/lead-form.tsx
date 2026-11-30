@@ -71,7 +71,7 @@ export function LeadForm({
           <SelectField name="city" label="İl" options={ILLER} placeholder="İl seçin" />
           <TextField name="district" label="İlçe / OSB" optional placeholder="Ör. Gebze OSB" />
           <CheckboxLine name="consent">
-            <Link href="/kvkk" target="_blank" className="font-semibold text-slate-900 underline">
+            <Link href="/kvkk" target="_blank" className="font-semibold text-ink-900 underline">
               KVKK Aydınlatma Metni
             </Link>
             &apos;ni okudum. Talebimin değerlendirilmesi ve teklif verebilecek en fazla 3 firmayla paylaşılması için kişisel
@@ -89,7 +89,7 @@ export function LeadForm({
           <button
             type="submit"
             disabled={pending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-4 text-base font-extrabold text-slate-950 shadow-sm ring-1 ring-amber-500/60 transition hover:bg-amber-300 disabled:cursor-wait disabled:opacity-70"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-4 text-base font-extrabold text-ink-950 shadow-sm ring-1 ring-brand-500/60 transition hover:bg-brand-400 disabled:cursor-wait disabled:opacity-70"
           >
             {pending ? (
               <>

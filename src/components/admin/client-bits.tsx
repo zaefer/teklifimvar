@@ -68,7 +68,7 @@ export function AddSaleForm({ leadId, suppliers, currentCount, max }: { leadId: 
   if (suppliers.length === 0) {
     return (
       <p className="text-sm text-slate-500">
-        Henüz firma eklenmemiş. Önce <a href="/admin/firmalar" className="font-semibold text-slate-900 underline">Firmalar</a> sayfasından firma ekleyin.
+        Henüz firma eklenmemiş. Önce <a href="/admin/firmalar" className="font-semibold text-ink-900 underline">Firmalar</a> sayfasından firma ekleyin.
       </p>
     );
   }
@@ -77,7 +77,7 @@ export function AddSaleForm({ leadId, suppliers, currentCount, max }: { leadId: 
     <form action={action} className="space-y-3">
       <input type="hidden" name="leadId" value={leadId} />
       {currentCount >= max && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+        <p className="rounded-lg bg-brand-50 p-3 text-sm text-brand-900 ring-1 ring-brand-200">
           Bu talep zaten {currentCount} firmaya iletildi. Sitede müşteriye en fazla {max} firma sözü veriliyor.
         </p>
       )}

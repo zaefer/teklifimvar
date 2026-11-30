@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/urbanist";
 import "./globals.css";
 import { site } from "@/config/site";
 import { SourceTracker } from "@/components/source-tracker";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1220",
+  themeColor: "#070e24",
   width: "device-width",
   initialScale: 1,
 };

@@ -23,7 +23,7 @@ export function AdminNav({ newCount }: { newCount: number }) {
           >
             {i.label}
             {i.href === "/admin/talepler" && newCount > 0 && (
-              <span className="rounded-full bg-amber-400 px-1.5 text-xs leading-5 font-bold text-slate-950">{newCount}</span>
+              <span className="rounded-full bg-brand-500 px-1.5 text-xs leading-5 font-bold text-ink-950">{newCount}</span>
             )}
           </Link>
         );

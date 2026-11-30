@@ -1,10 +1,36 @@
 @import "tailwindcss";
 
+/*
+ * Teklifim Var renk paleti
+ *  - ink   : gece mavisi (güven, kurumsal) — koyu bölümler ve metin
+ *  - brand : mandalina turuncusu (enerji, harekete geçirme) — butonlar ve vurgular
+ * Paleti değiştirmek için yalnızca bu değerleri güncellemek yeterli.
+ */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-brand: #fbbf24;
-  --color-brand-strong: #f59e0b;
-  --color-ink: #0b1220;
+  --font-sans: "Urbanist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-ink-50: #f3f6fc;
+  --color-ink-100: #e4eaf6;
+  --color-ink-200: #c7d2ea;
+  --color-ink-300: #9badd4;
+  --color-ink-400: #6b80b5;
+  --color-ink-500: #47598f;
+  --color-ink-600: #334473;
+  --color-ink-700: #24335c;
+  --color-ink-800: #172449;
+  --color-ink-900: #0d1838;
+  --color-ink-950: #070e24;
+
+  --color-brand-50: #fff5ed;
+  --color-brand-100: #ffe8d4;
+  --color-brand-200: #ffcda8;
+  --color-brand-300: #ffab70;
+  --color-brand-400: #ff8a3d;
+  --color-brand-500: #ff7a1f;
+  --color-brand-600: #e85d04;
+  --color-brand-700: #c04a06;
+  --color-brand-800: #983b0d;
+  --color-brand-900: #7b330f;
 }
 
 :root {
@@ -17,23 +43,24 @@ html {
 }
 
 body {
-  background: #f6f7f9;
-  color: #0f172a;
-  font-feature-settings: "cv11", "ss01";
+  background: #f5f7fc;
+  color: var(--color-ink-950);
 }
 
-/* Endüstriyel "teknik çizim" ızgarası (koyu bölümlerde) */
-.bg-blueprint {
-  background-color: #0b1220;
+/* Koyu bölümlerin arka planı: gece mavisi + yumuşak ışık lekeleri + ince teknik çizim ızgarası */
+.bg-hero {
+  background-color: var(--color-ink-950);
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(60rem 30rem at 85% -10%, rgba(255, 122, 31, 0.22), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 110%, rgba(59, 130, 246, 0.22), transparent 60%),
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 36px 36px, 36px 36px;
 }
 
-/* Sarı-siyah uyarı şeridi (dekoratif) */
-.hazard-stripe {
-  background-image: repeating-linear-gradient(-45deg, #fbbf24 0 12px, #0b1220 12px 24px);
+/* Turuncu vurgu çizgisi (dekoratif) */
+.brand-stripe {
+  background: linear-gradient(90deg, var(--color-brand-500), #ffb067 50%, var(--color-brand-500));
 }
 
 details > summary {
@@ -44,6 +71,15 @@ details > summary::-webkit-details-marker {
 }
 
 :focus-visible {
-  outline: 2px solid #f59e0b;
+  outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
 }

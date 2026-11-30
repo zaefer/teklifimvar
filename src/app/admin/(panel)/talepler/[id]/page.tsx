@@ -6,14 +6,15 @@ import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } f
 import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
 import {
-  BUTCE_SECENEKLERI, CATEGORIES, DETAIL_FIELDS, LEAD_STATUSES, LEAD_STATUS_KEYS, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
+  BUTCE_SECENEKLERI, CATEGORIES, CHANNELS, DETAIL_FIELDS, LEAD_STATUSES, LEAD_STATUS_KEYS, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
   formatDetailValue, optionLabel,
 } from "@/lib/catalog";
 import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLink } from "@/lib/format";
 import { getLead, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
 import { extOf } from "@/lib/upload-rules";
 import { site } from "@/config/site";
-import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction, toggleSalePaidAction } from "@/app/admin/actions";
+import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/app/admin/actions";
+import { SaleStatusControl } from "@/components/admin/sale-status";
 
 export async function generateMetadata({ params }: PageProps<"/admin/talepler/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -39,7 +40,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
 
   return (
     <>
-      <Link href="/admin/talepler" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
+      <Link href="/admin/talepler" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-ink-900">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Talepler
       </Link>
 
@@ -50,7 +51,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
             <span className="font-mono text-sm font-bold text-slate-500">{lead.code}</span>
             <StatusBadge status={lead.status} />
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{lead.company || lead.name}</h1>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">{lead.company || lead.name}</h1>
           <p className="mt-1 text-sm text-slate-500">
             {CATEGORIES[lead.category].label} · {lead.city}
             {lead.district ? ` / ${lead.district}` : ""} · {formatDate(lead.created_at)}
@@ -108,10 +109,10 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                       )}
                       <div className="flex items-center gap-2 p-2.5">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-slate-900">{a.original_name}</p>
+                          <p className="truncate text-sm font-medium text-ink-900">{a.original_name}</p>
                           <p className="text-xs text-slate-500">{formatBytes(a.size)}</p>
                         </div>
-                        <a href={`/admin/dosya/${a.id}`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="İndir">
+                        <a href={`/admin/dosya/${a.id}`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-ink-900" title="İndir">
                           <Download className="h-4 w-4" aria-hidden />
                         </a>
                       </div>
@@ -128,26 +129,16 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                 {sales.map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center gap-3 p-3">
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/firmalar/${s.supplier_id}`} className="font-semibold text-slate-900 hover:underline">
+                      <Link href={`/admin/firmalar/${s.supplier_id}`} className="font-semibold text-ink-900 hover:underline">
                         {s.supplier_name}
                       </Link>
-                      <p className="text-xs text-slate-500">
+                      <p className={`text-xs text-slate-500 ${s.status === "iptal" ? "line-through" : ""}`}>
                         {formatDate(s.sent_at)} · {formatMoney(s.price)}
+                        {s.invoice_no ? ` · Fatura ${s.invoice_no}` : ""}
                         {s.note ? ` · ${s.note}` : ""}
                       </p>
                     </div>
-                    <form action={toggleSalePaidAction}>
-                      <input type="hidden" name="id" value={s.id} />
-                      <input type="hidden" name="paid" value={s.paid ? "0" : "1"} />
-                      <button
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${
-                          s.paid ? "bg-emerald-100 text-emerald-800 ring-emerald-300" : "bg-rose-50 text-rose-700 ring-rose-200"
-                        }`}
-                        title="Değiştirmek için tıklayın"
-                      >
-                        {s.paid ? "Ödendi" : "Ödenmedi"}
-                      </button>
-                    </form>
+                    <SaleStatusControl id={s.id} status={s.status} />
                     {s.supplier_phone && (
                       <a
                         href={whatsappLink(s.supplier_phone, fullText)}
@@ -196,10 +187,10 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
 
         <div className="space-y-6">
           <Card title="Müşteri">
-            <p className="font-semibold text-slate-900">{lead.name}</p>
+            <p className="font-semibold text-ink-900">{lead.name}</p>
             {lead.company && <p className="text-sm text-slate-600">{lead.company}</p>}
             <div className="mt-4 space-y-2 text-sm">
-              <a href={`tel:+90${lead.phone}`} className="flex items-center gap-2 font-medium text-slate-900 hover:underline">
+              <a href={`tel:+90${lead.phone}`} className="flex items-center gap-2 font-medium text-ink-900 hover:underline">
                 <Phone className="h-4 w-4 text-slate-400" aria-hidden /> {formatPhone(lead.phone)}
               </a>
               {lead.email && (
@@ -239,7 +230,11 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
 
           <Card title="Kaynak">
             <dl className="space-y-2 text-sm">
-              <SourceRow label="Kaynak" value={source.utm_source || (source.gclid ? "google (gclid)" : "doğrudan / organik")} />
+              <SourceRow label="Kanal" value={CHANNELS[lead.channel] ?? lead.channel} />
+              {lead.channel === "form" && (
+                <SourceRow label="Kaynak" value={source.utm_source || (source.gclid ? "google (gclid)" : "doğrudan / organik")} />
+              )}
+              <SourceRow label="Paylaşım izni" value={`${formatDate(lead.consent_at)}${lead.consent_note ? ` · ${lead.consent_note}` : lead.channel === "form" ? " · formda onaylandı" : ""}`} />
               <SourceRow label="Kampanya" value={source.utm_campaign} />
               <SourceRow label="Anahtar kelime" value={source.utm_term} />
               <SourceRow label="İlk sayfa" value={source.landing} />
@@ -266,7 +261,7 @@ function Detail({ label, value, wide, mono }: { label: string; value: string; wi
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
       <dt className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</dt>
-      <dd className={`mt-1 text-sm whitespace-pre-line text-slate-900 ${mono ? "rounded-lg bg-slate-50 p-3 font-mono text-[13px]" : ""}`}>{value}</dd>
+      <dd className={`mt-1 text-sm whitespace-pre-line text-ink-900 ${mono ? "rounded-lg bg-slate-50 p-3 font-mono text-[13px]" : ""}`}>{value}</dd>
     </div>
   );
 }
@@ -276,7 +271,7 @@ function SourceRow({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex gap-3">
       <dt className="w-28 shrink-0 text-slate-500">{label}</dt>
-      <dd className="min-w-0 break-words text-slate-900">{value}</dd>
+      <dd className="min-w-0 break-words text-ink-900">{value}</dd>
     </div>
   );
 }

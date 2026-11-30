@@ -1,4 +1,4 @@
-import { CircleCheck, PhoneCall, Handshake, ClipboardList } from "lucide-react";
+import { CircleCheck, PhoneCall, Handshake, ClipboardList, ShieldCheck, Timer, Users, Lock } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
 import { site } from "@/config/site";
 
@@ -19,15 +19,17 @@ export function CategoryLanding({
 }) {
   return (
     <PublicShell>
-      <section className="bg-blueprint text-white">
+      <section className="bg-hero text-white">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:pt-14">
-          <p className="text-xs font-bold tracking-wider text-amber-400 uppercase">{eyebrow}</p>
-          <h1 className="mt-3 max-w-3xl text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{subtitle}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-wide text-brand-200 ring-1 ring-white/15">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-400" /> {eyebrow}
+          </p>
+          <h1 className="mt-4 max-w-3xl text-[2.1rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-200 sm:text-lg">{subtitle}</p>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ink-200">
             {bullets.map((b) => (
               <li key={b} className="flex items-center gap-1.5">
-                <CircleCheck className="h-4 w-4 text-amber-400" aria-hidden /> {b}
+                <CircleCheck className="h-4 w-4 text-brand-400" aria-hidden /> {b}
               </li>
             ))}
           </ul>
@@ -35,10 +37,32 @@ export function CategoryLanding({
       </section>
 
       <div className="mx-auto -mt-16 grid max-w-6xl gap-8 px-4 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8">{form}</div>
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-ink-900/10 sm:p-8">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ink-50 px-4 py-3">
+            <p className="font-extrabold text-ink-900">Ücretsiz teklif formu</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-600">
+              <Timer className="h-4 w-4" aria-hidden /> Yaklaşık 2 dakika · 3 adım
+            </p>
+          </div>
+          {form}
+        </div>
         <aside className="space-y-6 lg:pt-20">
+          <div className="rounded-2xl bg-ink-950 p-6 text-white">
+            <h2 className="font-extrabold">Güvenceleriniz</h2>
+            <ul className="mt-4 space-y-3 text-sm text-ink-100">
+              {[
+                { icon: ShieldCheck, t: "Ücretsiz ve bağlayıcı değil" },
+                { icon: Users, t: `Bilgileriniz en fazla ${site.maxSuppliersPerLead} firmayla paylaşılır` },
+                { icon: Lock, t: "Verileriniz KVKK kapsamında korunur" },
+              ].map((g) => (
+                <li key={g.t} className="flex items-center gap-2.5">
+                  <g.icon className="h-4.5 w-4.5 shrink-0 text-brand-400" aria-hidden /> {g.t}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-bold text-slate-900">Formu gönderdikten sonra</h2>
+            <h2 className="font-bold text-ink-900">Formu gönderdikten sonra</h2>
             <ol className="mt-4 space-y-4">
               {[
                 { icon: ClipboardList, t: "Talebiniz bize ulaşır", d: "Bilgilerinizi kontrol ederiz." },
@@ -46,11 +70,11 @@ export function CategoryLanding({
                 { icon: Handshake, t: "Teklifler gelir", d: `En fazla ${site.maxSuppliersPerLead} uygun firma size teklif sunar.` },
               ].map((s) => (
                 <li key={s.t} className="flex gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                     <s.icon className="h-4.5 w-4.5" aria-hidden />
                   </span>
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900">{s.t}</span>
+                    <span className="block text-sm font-semibold text-ink-900">{s.t}</span>
                     <span className="block text-sm text-slate-600">{s.d}</span>
                   </span>
                 </li>
@@ -67,11 +91,11 @@ export function CategoryLanding({
 export function AsideList({ title, items }: { title: string; items: { t: string; d: string }[] }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="font-bold text-slate-900">{title}</h2>
+      <h2 className="font-bold text-ink-900">{title}</h2>
       <dl className="mt-4 space-y-3">
         {items.map((i) => (
           <div key={i.t}>
-            <dt className="text-sm font-semibold text-slate-900">{i.t}</dt>
+            <dt className="text-sm font-semibold text-ink-900">{i.t}</dt>
             <dd className="text-sm text-slate-600">{i.d}</dd>
           </div>
         ))}

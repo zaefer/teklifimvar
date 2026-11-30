@@ -9,15 +9,15 @@ export const metadata: Metadata = { title: "Yönetici girişi", robots: { index:
 export default async function LoginPage() {
   if (await isAdmin()) redirect("/admin");
   return (
-    <main className="bg-blueprint flex min-h-screen items-center justify-center px-4">
+    <main className="bg-hero flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
         <div className="flex items-center gap-2.5">
           <LogoMark />
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            Teklifim<span className="text-amber-500">Var</span>
+          <span className="text-lg font-extrabold tracking-tight text-ink-900">
+            Teklifim<span className="text-brand-500">Var</span>
           </span>
         </div>
-        <h1 className="mt-6 text-xl font-bold text-slate-900">Yönetim paneli</h1>
+        <h1 className="mt-6 text-xl font-bold text-ink-900">Yönetim paneli</h1>
         <p className="mt-1 text-sm text-slate-500">Devam etmek için şifrenizi girin.</p>
         <LoginForm />
       </div>

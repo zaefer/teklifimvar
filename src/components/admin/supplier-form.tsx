@@ -17,6 +17,12 @@ export type SupplierFormValues = {
   prices?: Partial<Record<CategoryKey, number>>;
   notes?: string | null;
   active?: boolean;
+  legal_name?: string | null;
+  tax_office?: string | null;
+  tax_no?: string | null;
+  billing_address?: string | null;
+  agreement_date?: string | null;
+  payment_days?: number;
 };
 
 export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFormValues; submitLabel: string }) {
@@ -54,8 +60,8 @@ export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFo
         <div className="grid gap-2 sm:grid-cols-2">
           {CATEGORY_KEYS.map((k) => (
             <div key={k} className="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5">
-              <label className="flex flex-1 items-center gap-2 text-sm font-semibold text-slate-800">
-                <input type="checkbox" name="categories" value={k} defaultChecked={values.categories?.includes(k)} className="h-4 w-4 accent-amber-500" />
+              <label className="flex flex-1 items-center gap-2 text-sm font-semibold text-ink-800">
+                <input type="checkbox" name="categories" value={k} defaultChecked={values.categories?.includes(k)} className="h-4 w-4 accent-brand-500" />
                 {CATEGORIES[k].label}
               </label>
               <div className="relative w-28">
@@ -73,13 +79,44 @@ export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFo
           ))}
         </div>
       </div>
+      <details className="group rounded-lg border border-slate-200 p-3" open={Boolean(values.legal_name || values.tax_no)}>
+        <summary className="cursor-pointer text-sm font-semibold text-ink-800">
+          Fatura ve anlaşma bilgileri <span className="font-normal text-slate-400">(ekstrede görünür)</span>
+        </summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className={field} htmlFor="s-legal">Ticari unvan</label>
+            <input id="s-legal" name="legal_name" defaultValue={values.legal_name ?? ""} placeholder="Ör. Raftürk Depo Sistemleri San. Tic. Ltd. Şti." className={inputCls} />
+          </div>
+          <div>
+            <label className={field} htmlFor="s-taxoffice">Vergi dairesi</label>
+            <input id="s-taxoffice" name="tax_office" defaultValue={values.tax_office ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={field} htmlFor="s-taxno">Vergi no / TCKN</label>
+            <input id="s-taxno" name="tax_no" inputMode="numeric" defaultValue={values.tax_no ?? ""} className={inputCls} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className={field} htmlFor="s-billaddr">Fatura adresi</label>
+            <textarea id="s-billaddr" name="billing_address" rows={2} defaultValue={values.billing_address ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={field} htmlFor="s-agree">Anlaşma tarihi</label>
+            <input id="s-agree" name="agreement_date" type="date" defaultValue={values.agreement_date ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={field} htmlFor="s-days">Ödeme vadesi (gün)</label>
+            <input id="s-days" name="payment_days" inputMode="numeric" defaultValue={values.payment_days ?? 15} className={inputCls} />
+          </div>
+        </div>
+      </details>
       <div>
         <label className={field} htmlFor="s-notes">Notlar (anlaşma koşulları, hizmet bölgesi…)</label>
         <textarea id="s-notes" name="notes" rows={3} defaultValue={values.notes ?? ""} className={inputCls} />
       </div>
       {isEdit && (
         <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-          <input type="checkbox" name="active" defaultChecked={values.active} className="h-4 w-4 accent-amber-500" />
+          <input type="checkbox" name="active" defaultChecked={values.active} className="h-4 w-4 accent-brand-500" />
           Aktif (talep iletilebilir)
         </label>
       )}

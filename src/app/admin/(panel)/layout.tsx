@@ -14,12 +14,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const counts = await countLeadsByStatus();
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="sticky top-0 z-30 bg-[#0b1220] text-white">
+      <header className="sticky top-0 z-30 bg-ink-950 text-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
           <Link href="/admin" className="flex items-center gap-2">
             <LogoMark className="h-7 w-7" />
             <span className="hidden font-extrabold tracking-tight sm:inline">
-              Teklifim<span className="text-amber-400">Var</span> <span className="font-medium text-slate-400">· Yönetim</span>
+              Teklifim<span className="text-brand-400">Var</span> <span className="font-medium text-slate-400">· Yönetim</span>
             </span>
           </Link>
           <AdminNav newCount={counts.yeni ?? 0} />

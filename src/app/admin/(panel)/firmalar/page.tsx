@@ -24,12 +24,12 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
       <PageTitle sub="Talep ilettiğiniz tedarikçiler, ücretleri ve alacaklarınız">Firmalar</PageTitle>
 
       {applications.length > 0 && (
-        <Card title={`Yeni firma başvuruları (${applications.length})`} className="mb-6 border-amber-300">
+        <Card title={`Yeni firma başvuruları (${applications.length})`} className="mb-6 border-brand-300">
           <ul className="divide-y divide-slate-100">
             {applications.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-slate-900">{a.company}</p>
+                  <p className="font-semibold text-ink-900">{a.company}</p>
                   <p className="text-xs text-slate-500">
                     {a.contact_name} · <a href={`tel:+90${a.phone}`} className="underline">{formatPhone(a.phone)}</a>
                     {a.city ? ` · ${a.city}` : ""} · {a.categories.map((c) => CATEGORIES[c]?.short).join(", ")} · {formatDate(a.created_at)}
@@ -61,7 +61,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                 <li key={s.id}>
                   <Link href={`/admin/firmalar/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-slate-50">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-ink-900">
                         {s.name}
                         {!s.active && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">pasif</span>}
                       </p>
@@ -71,10 +71,12 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                       </p>
                     </div>
                     <div className="text-right text-xs">
-                      <p className="text-slate-500">{s.sale_count} talep · {formatMoney(s.billed)}</p>
-                      <p className={s.unpaid > 0 ? "font-bold text-rose-600" : "text-emerald-700"}>
-                        {s.unpaid > 0 ? `Alacak ${formatMoney(s.unpaid)}` : "Borcu yok"}
+                      <p className="text-slate-500">
+                        {s.sale_count} talep · {formatMoney(s.billed)}
                       </p>
+                      {s.to_invoice > 0 && <p className="font-bold text-brand-700">Faturalanacak {formatMoney(s.to_invoice)}</p>}
+                      {s.receivable > 0 && <p className="font-bold text-sky-700">Tahsil edilecek {formatMoney(s.receivable)}</p>}
+                      {s.to_invoice === 0 && s.receivable === 0 && <p className="text-emerald-700">Açık bakiye yok</p>}
                     </div>
                   </Link>
                 </li>

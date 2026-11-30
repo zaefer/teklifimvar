@@ -15,7 +15,7 @@ export default function OtomasyonPage() {
       eyebrow="Otomasyon & elektrik teklifi"
       title={
         <>
-          Malzeme listenizi yükleyin, <span className="text-amber-400">teklifler gelsin</span>
+          Malzeme listenizi yükleyin, <span className="text-brand-400">teklifler gelsin</span>
         </>
       }
       subtitle="PLC, HMI, sürücü, kontaktör ve şalt malzemeleri; elektrik panosu imalatı ve otomasyon projeleri için birden fazla firmadan karşılaştırmalı teklif alın."

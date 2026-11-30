@@ -3,7 +3,7 @@
 Depo rafı ve otomasyon/elektrik için **talep toplama ve talep satış** sitesi (teklifimvar.com).
 
 - **Müşteri tarafı:** Ana sayfa, `/depo-rafi` ve `/otomasyon` talep formları (dosya yükleme dahil), `/firma-ol` tedarikçi başvurusu, KVKK metni.
-- **Yönetim paneli (`/admin`):** Gelen talepler, durum takibi, notlar, talebi firmaya iletme ve ücretini yazma, ödendi/ödenmedi takibi, firma ekstresi, talep kaynağı (hangi reklamdan geldiği).
+- **Yönetim paneli (`/admin`):** Gelen talepler, durum takibi, notlar, telefon/WhatsApp'tan gelen talepleri **elle ekleme**, talebi anlaşmalı firmaya iletme ve ücretini yazma, **aylık ekstre** (KDV'li toplam, yazdırılabilir/PDF), fatura durumu takibi (Faturalanacak → Faturalandı → Ödendi, geçersiz talep = ücretsiz), talep kaynağı (hangi reklamdan geldiği).
 - **Bildirim:** Yeni talep gelince Telegram ve/veya e-posta.
 - **Reklam ölçümü:** Google Ads dönüşümü ve GA4 (çerez onayı alınırsa), utm/gclid kaydı.
 
@@ -74,6 +74,16 @@ docker run -d --name teklifimvar -p 3000:3000 \
 - [ ] Telegram bildirimi: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
 - [ ] Google Ads dönüşümü: `NEXT_PUBLIC_GADS_ID` + `NEXT_PUBLIC_GADS_CONVERSION_LABEL` (teşekkür sayfasında tetiklenir)
 - [ ] `DATA_DIR` klasörünün düzenli yedeği
+
+## Aylık faturalama akışı
+
+1. Talep gelir (site formu ya da **Talepler → Elle talep ekle**). Müşteriyi arayıp doğrulayın.
+2. Talep sayfasında anlaşmalı firmayı seçip **Firmaya iletildi olarak kaydet**; ücret firmanın kategori fiyatından otomatik gelir.
+3. Ay sonunda **Firmalar → firma → Aylık ekstre**: ayı seçin, toplamı (KDV dahil) görün, **Yazdır / PDF** ile ekstreyi alın.
+4. Faturayı kestikten sonra fatura numarasını girip **Faturalandı olarak işaretle**; ödeme gelince **Bu ayın tamamını ödendi yap**.
+5. Firma bir talebe itiraz ederse (yanlış numara vb.) o iletimin durumunu **Ücretsiz / geçersiz** yapın; toplamdan düşer.
+
+Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`, `BILLING_TAX_OFFICE`, `BILLING_TAX_NO`, `BILLING_IBAN` değerlerini girin.
 
 ## Telegram bildirimi kurulumu
 

@@ -93,6 +93,23 @@ const MIGRATIONS: string[][] = [
       created_at TEXT NOT NULL
     )`,
   ],
+  // 2: elle girilen talepler, faturalama durumu, firma fatura bilgileri
+  [
+    `ALTER TABLE leads ADD COLUMN channel TEXT NOT NULL DEFAULT 'form'`,
+    `ALTER TABLE leads ADD COLUMN consent_note TEXT`,
+    `ALTER TABLE lead_sales ADD COLUMN status TEXT NOT NULL DEFAULT 'iletildi'`,
+    `ALTER TABLE lead_sales ADD COLUMN invoice_no TEXT`,
+    `ALTER TABLE lead_sales ADD COLUMN invoiced_at TEXT`,
+    `UPDATE lead_sales SET status = 'odendi' WHERE paid = 1`,
+    `ALTER TABLE lead_sales DROP COLUMN paid`,
+    `CREATE INDEX idx_sales_sent ON lead_sales(sent_at)`,
+    `ALTER TABLE suppliers ADD COLUMN legal_name TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN tax_office TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN tax_no TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN billing_address TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN agreement_date TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN payment_days INTEGER NOT NULL DEFAULT 15`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {
