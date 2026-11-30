@@ -26,23 +26,37 @@ async function sendTelegram(text: string) {
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);
 }
 
-async function sendEmail(subject: string, text: string) {
-  const [SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO, SMTP_FROM] = [
+function smtpSettings() {
+  const [host, port, user, pass, from, notifyTo] = [
     process.env.SMTP_HOST, process.env.SMTP_PORT, process.env.SMTP_USER,
-    process.env.SMTP_PASS, process.env.NOTIFY_EMAIL_TO, process.env.SMTP_FROM,
+    process.env.SMTP_PASS, process.env.SMTP_FROM, process.env.NOTIFY_EMAIL_TO,
   ].map(envValue);
-  if (!SMTP_HOST || !NOTIFY_EMAIL_TO) return;
-  const port = Number(SMTP_PORT) || 587;
+  return { host, port: Number(port) || 587, user, pass, from: from || user, notifyTo };
+}
+
+/** E-posta gönderilebilir mi (SMTP sunucusu ve gönderen adresi ayarlı mı)? */
+export function smtpConfigured(): boolean {
+  const s = smtpSettings();
+  return Boolean(s.host && s.from);
+}
+
+export type MailAttachment = { filename: string; path: string };
+
+/** Genel e-posta gönderimi (firmalara iletilen talepler ve yönetici bildirimleri). */
+export async function sendMail(msg: { to: string; subject: string; text: string; replyTo?: string; attachments?: MailAttachment[] }) {
+  const s = smtpSettings();
+  if (!s.host || !s.from) throw new Error("SMTP ayarlı değil (SMTP_HOST, SMTP_FROM / SMTP_USER).");
   const transport = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
+    host: s.host,
+    port: s.port,
+    secure: s.port === 465,
+    auth: s.user ? { user: s.user, pass: s.pass } : undefined,
   });
-  await transport.sendMail({
-    from: SMTP_FROM || SMTP_USER,
-    to: NOTIFY_EMAIL_TO,
-    subject,
-    text,
-  });
+  await transport.sendMail({ from: s.from, to: msg.to, subject: msg.subject, text: msg.text, replyTo: msg.replyTo, attachments: msg.attachments });
+}
+
+async function sendEmail(subject: string, text: string) {
+  const s = smtpSettings();
+  if (!s.host || !s.notifyTo) return;
+  await sendMail({ to: s.notifyTo, subject, text });
 }

@@ -57,6 +57,12 @@ function PrivacyTr() {
           firma), sitenin barındırma, e-posta ve bildirim hizmetlerini sağlayan iş ortaklarımıza ve talep hâlinde yetkili kamu
           kurumlarına, yukarıdaki amaçlarla sınırlı olarak aktarılabilir.
         </p>
+        <p>
+          Sahte ve kapsam dışı talepleri ayıklamak için talebinizin içeriği (ihtiyaç bilgileri, açıklama, firma adı ve il), adınız,
+          telefonunuz ve e-posta adresiniz <strong>hariç</strong> olmak üzere, yapay zekâ hizmet sağlayıcımız Anthropic PBC&apos;ye (ABD)
+          iletilerek otomatik ön kontrolden geçirilebilir. Bu aktarım KVKK m.9 kapsamındaki güvencelerle yapılır; Anthropic bu verileri
+          yalnızca hizmeti sunmak için işler.
+        </p>
 
         <h2>5. Toplama yöntemi</h2>
         <p>Kişisel verileriniz, sitemizdeki formlar, çerezler ve sizinle yapılan telefon / e-posta görüşmeleri aracılığıyla elektronik ortamda toplanır.</p>
@@ -121,6 +127,12 @@ function PrivacyEn() {
             Your personal data may be transferred, limited to the purposes above, to suppliers in Türkiye that may quote for your request
             (up to {site.maxSuppliersPerLead} suppliers), to our business partners providing hosting, email and notification services for the
             site, and to authorised public authorities upon request.
+          </p>
+          <p>
+            To filter out fake and out-of-scope requests, the content of your request (your requirements, description, company name and
+            province), <strong>excluding</strong> your name, phone number and email address, may be sent to our AI service provider
+            Anthropic PBC (USA) for an automated pre-check. This transfer is made with the safeguards required by Article 9 of the KVKK;
+            Anthropic processes this data only to provide the service.
           </p>
 
           <h2>5. Method of collection</h2>

@@ -28,6 +28,10 @@ export type Lead = {
   terms_version: string | null;
   verified_at: string | null;
   verify_note: string | null;
+  /** Yapay zekâ ön kontrolü: ok | review | reject | error (null: yapılmadı). */
+  ai_status: AiStatus | null;
+  ai_reasons: string[];
+  ai_checked_at: string | null;
   consent_note: string | null;
   consent_at: string;
   ip: string | null;
@@ -35,6 +39,8 @@ export type Lead = {
   created_at: string;
   updated_at: string;
 };
+
+export type AiStatus = "ok" | "review" | "reject" | "error";
 
 export type Attachment = { id: number; lead_id: number; original_name: string; stored_name: string; size: number; created_at: string };
 
@@ -58,6 +64,8 @@ export type Supplier = {
   monthly_fee: number;
   fee_waive_if_no_leads: boolean;
   application_id: number | null;
+  /** Yapay zekâ onaylı talepler bu firmaya otomatik e-postayla gönderilsin mi? */
+  auto_forward: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -75,6 +83,9 @@ export type LeadSale = {
   invoice_no: string | null;
   invoiced_at: string | null;
   paid_at: string | null;
+  /** Otomatik iletildi mi ve e-posta ne zaman gönderildi? */
+  auto: boolean;
+  email_sent_at: string | null;
 };
 
 function parseJson<T>(v: unknown, fallback: T): T {
@@ -93,6 +104,8 @@ function toLead(r: Record<string, unknown>): Lead {
     code: leadCode(Number(r.id)),
     details: parseJson(r.details, {}),
     source: parseJson(r.source, {}),
+    ai_status: (r.ai_status as AiStatus | null) ?? null,
+    ai_reasons: parseJson<string[]>(r.ai_reasons, []),
   };
 }
 
@@ -107,6 +120,7 @@ function toSupplier(r: Record<string, unknown>): Supplier {
     monthly_fee: Number(r.monthly_fee ?? 0),
     fee_waive_if_no_leads: Number(r.fee_waive_if_no_leads ?? 1) === 1,
     application_id: r.application_id == null ? null : Number(r.application_id),
+    auto_forward: Number(r.auto_forward ?? 0) === 1,
   };
 }
 
@@ -251,6 +265,23 @@ export async function leadRiskSignals(lead: Lead): Promise<RiskSignal[]> {
   if (!lead.company) out.push({ level: "info", text: "Firma adı verilmemiş" });
   if (lead.tax_no) out.push({ level: "ok", text: `Vergi no verilmiş ve biçimi geçerli (${lead.tax_no}); GİB'den unvanla eşleşmesini kontrol edin` });
   if (lead.phone.startsWith("+")) out.push({ level: "info", text: "Yurt dışı telefon numarası" });
+
+  // Yapay zekâ ad ve telefonu görmez; bariz deneme / uydurma değerleri burada yakalanır.
+  const fake = /\b(test|deneme|asd+f*|qwe+r*t*y*|xxx+|aaa+|sahte|fake)\b/i;
+  if (fake.test(lead.name) || (lead.company && fake.test(lead.company))) out.push({ level: "warn", text: "Ad veya firma adı deneme / uydurma gibi görünüyor" });
+  const digits = lead.phone.replace(/\D/g, "");
+  if (digits.endsWith("5321234567") || /^(\d)\1{6,}/.test(digits.slice(-7)) || /(0123456|1234567|9876543)$/.test(digits)) {
+    out.push({ level: "warn", text: "Telefon numarası örnek / uydurma gibi görünüyor" });
+  }
+
+  // Yapay zekâ ön kontrolü
+  if (lead.ai_status) {
+    const why = lead.ai_reasons.length ? `: ${lead.ai_reasons.join(" ")}` : "";
+    if (lead.ai_status === "reject") out.push({ level: "warn", text: `Yapay zekâ şüpheli buldu${why}` });
+    else if (lead.ai_status === "review") out.push({ level: "info", text: `Yapay zekâ incelenmesini öneriyor${why}` });
+    else if (lead.ai_status === "ok") out.push({ level: "ok", text: `Yapay zekâ uygun buldu${why}` });
+    else out.push({ level: "info", text: lead.ai_reasons[0] ?? "Yapay zekâ kontrolü yapılamadı" });
+  }
   return out;
 }
 
@@ -295,6 +326,7 @@ export type SupplierInput = {
   payment_days: number;
   monthly_fee: number;
   fee_waive_if_no_leads: boolean;
+  auto_forward: boolean;
   application_id?: number | null;
 };
 
@@ -327,13 +359,14 @@ export async function getSupplier(id: number): Promise<Supplier | null> {
 export async function createSupplier(input: SupplierInput): Promise<number> {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, application_id, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, auto_forward, application_id, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
-      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, input.application_id ?? null, now, now,
+      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, input.auto_forward ? 1 : 0,
+      input.application_id ?? null, now, now,
     ],
   );
   return Number(res.lastInsertRowid);
@@ -343,14 +376,14 @@ export async function updateSupplier(id: number, input: SupplierInput & { active
   await run(
     `UPDATE suppliers SET name = ?, contact_name = ?, phone = ?, email = ?, city = ?, categories = ?, prices = ?, notes = ?,
        legal_name = ?, tax_office = ?, tax_no = ?, billing_address = ?, agreement_date = ?, payment_days = ?,
-       monthly_fee = ?, fee_waive_if_no_leads = ?, active = ?, updated_at = ?
+       monthly_fee = ?, fee_waive_if_no_leads = ?, auto_forward = ?, active = ?, updated_at = ?
      WHERE id = ?`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
       input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0,
-      input.active ? 1 : 0, nowIso(), id,
+      input.auto_forward ? 1 : 0, input.active ? 1 : 0, nowIso(), id,
     ],
   );
 }
@@ -368,6 +401,8 @@ function toSale(r: Record<string, unknown>): LeadSale {
     supplier_id: Number(r.supplier_id),
     price: Number(r.price),
     status: (r.status as SaleStatus) ?? "iletildi",
+    auto: Number(r.auto ?? 0) === 1,
+    email_sent_at: (r.email_sent_at as string | null) ?? null,
   };
 }
 
@@ -388,12 +423,37 @@ export async function listSalesForSupplier(supplierId: number, range?: { from: s
   return rows.map((r) => ({ ...toSale(r), lead_category: r.lead_category as CategoryKey, lead_city: String(r.lead_city), lead_company: (r.lead_company as string) ?? null, lead_name: String(r.lead_name) }));
 }
 
-export async function addSale(leadId: number, supplierId: number, price: number, note: string) {
+export async function addSale(leadId: number, supplierId: number, price: number, note: string, opts: { auto?: boolean; emailSentAt?: string } = {}) {
   await run(
-    `INSERT INTO lead_sales (lead_id, supplier_id, price, note, sent_at) VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO lead_sales (lead_id, supplier_id, price, note, sent_at, auto, email_sent_at) VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(lead_id, supplier_id) DO UPDATE SET price = excluded.price, note = excluded.note`,
-    [leadId, supplierId, price, note || null, nowIso()],
+    [leadId, supplierId, price, note || null, nowIso(), opts.auto ? 1 : 0, opts.emailSentAt ?? null],
   );
+}
+
+/** Yapay zekâ ön kontrolünün sonucunu kaydeder. */
+export async function saveAiVerdict(leadId: number, status: AiStatus, reasons: string[]) {
+  await run("UPDATE leads SET ai_status = ?, ai_reasons = ?, ai_checked_at = ?, updated_at = ? WHERE id = ?", [
+    status, JSON.stringify(reasons.slice(0, 5)), nowIso(), nowIso(), leadId,
+  ]);
+}
+
+/**
+ * Otomatik iletim için uygun firmalar: aktif, otomatik iletimi açık, e-postası olan ve kategoriye hizmet veren.
+ * İşler adil dağılsın diye bu ay en az talep almış olanlar önce gelir.
+ */
+export async function autoForwardSuppliers(category: CategoryKey, limit: number): Promise<Supplier[]> {
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const rows = await all(
+    `SELECT s.*, (SELECT COUNT(*) FROM lead_sales x WHERE x.supplier_id = s.id AND x.sent_at >= ?) AS month_count
+     FROM suppliers s
+     WHERE s.active = 1 AND s.auto_forward = 1 AND COALESCE(s.email, '') != ''
+     ORDER BY month_count ASC, s.id ASC`,
+    [monthStart.toISOString()],
+  );
+  return rows.map(toSupplier).filter((s) => s.categories.includes(category)).slice(0, limit);
 }
 
 export async function setSaleStatus(id: number, status: SaleStatus) {
@@ -580,7 +640,8 @@ export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adm
   lines.push(`${site.name} · ${CATEGORIES[lead.category].label} talebi (${lead.code})`);
   if (lead.lang === "en") lines.push("Dil: İngilizce (müşteri İngilizce iletişim bekliyor olabilir)");
   lines.push(`Konum: ${lead.city}${lead.district ? " / " + lead.district : ""}`);
-  if (lead.timeline) lines.push(`Zaman: ${optionLabel(ZAMAN_SECENEKLERI, lead.timeline)}`);
+  // Otomasyon taleplerinde zaman, ayrıntılardaki "Teslim beklentisi" satırında yer alır.
+  if (lead.timeline && lead.category === "raf") lines.push(`Zaman: ${optionLabel(ZAMAN_SECENEKLERI, lead.timeline)}`);
   if (lead.budget) lines.push(`Bütçe: ${optionLabel(BUTCE_SECENEKLERI, lead.budget)}`);
   for (const f of DETAIL_FIELDS[lead.category]) {
     const v = formatDetailValue(f, lead.details[f.key]);

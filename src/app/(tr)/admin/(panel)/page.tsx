@@ -6,6 +6,9 @@ import { CATEGORIES, CATEGORY_KEYS } from "@/lib/catalog";
 import { formatDate, formatMoney, monthStartIso } from "@/lib/format";
 import { getStats, listLeads, listSuppliers } from "@/lib/leads";
 import { feeBalances } from "@/lib/fees";
+import { aiReviewEnabled } from "@/lib/ai-review";
+import { smtpConfigured } from "@/lib/notify";
+import { envValue } from "@/config/env-value";
 
 export default async function AdminHome() {
   await requireAdmin();
@@ -25,7 +28,7 @@ export default async function AdminHome() {
       value: String(stats.monthLeads),
       sub: CATEGORY_KEYS.map((k) => `${CATEGORIES[k].short}: ${stats.byCategory[k] ?? 0}`).join(" · "),
     },
-    { label: "Aranmayı bekleyen", value: String(stats.newCount), sub: "Durumu “Yeni” olan talepler", href: "/admin/talepler?durum=yeni", highlight: stats.newCount > 0 },
+    { label: "İletilmeyi bekleyen", value: String(stats.newCount), sub: "Durumu “Yeni” olan talepler", href: "/admin/talepler?durum=yeni", highlight: stats.newCount > 0 },
     {
       label: `${monthName} geliri`,
       value: formatMoney(stats.monthSalesTotal + fees.thisMonth),
@@ -38,6 +41,13 @@ export default async function AdminHome() {
       href: "/admin/firmalar",
     },
   ];
+
+  const automation = [
+    { label: "Yapay zekâ kontrolü", on: aiReviewEnabled(), off: "ANTHROPIC_API_KEY girilmemiş" },
+    { label: "E-posta (SMTP)", on: smtpConfigured(), off: "SMTP ayarları girilmemiş" },
+    { label: "Otomatik iletim", on: envValue(process.env.AUTO_FORWARD) === "1", off: "AUTO_FORWARD=1 değil" },
+  ];
+  const autoSuppliers = suppliers.filter((s) => s.active && s.auto_forward && s.email).length;
 
   return (
     <>
@@ -63,6 +73,19 @@ export default async function AdminHome() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm">
+        <span className="font-semibold text-ink-900">Otomasyon</span>
+        {automation.map((a) => (
+          <span key={a.label} className="flex items-center gap-1.5" title={a.on ? "Açık" : a.off}>
+            <span className={`h-2 w-2 rounded-full ${a.on ? "bg-emerald-500" : "bg-slate-300"}`} aria-hidden />
+            <span className={a.on ? "text-ink-900" : "text-slate-500"}>
+              {a.label}: {a.on ? "açık" : "kapalı"}
+            </span>
+          </span>
+        ))}
+        <span className="text-slate-500">· {autoSuppliers} firmada otomatik iletim seçili</span>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">

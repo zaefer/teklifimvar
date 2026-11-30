@@ -175,6 +175,15 @@ const MIGRATIONS: string[][] = [
     `CREATE INDEX idx_leads_phone ON leads(phone)`,
     `CREATE INDEX idx_leads_ip ON leads(ip)`,
   ],
+  // 7: yapay zekâ ön kontrolü ve otomatik iletim
+  [
+    `ALTER TABLE leads ADD COLUMN ai_status TEXT`,
+    `ALTER TABLE leads ADD COLUMN ai_reasons TEXT`,
+    `ALTER TABLE leads ADD COLUMN ai_checked_at TEXT`,
+    `ALTER TABLE suppliers ADD COLUMN auto_forward INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE lead_sales ADD COLUMN auto INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE lead_sales ADD COLUMN email_sent_at TEXT`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {

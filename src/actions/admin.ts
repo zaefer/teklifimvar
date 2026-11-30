@@ -7,11 +7,12 @@ import { getClientInfo, rateLimit } from "@/lib/request";
 import { CATEGORY_KEYS, isCategory, isChannel, isLeadStatus, isSaleStatus, type CategoryKey } from "@/lib/catalog";
 import { isMonthKey, monthRange, normalizePhone } from "@/lib/format";
 import {
-  addAttachments, leadRiskSignals, addSale, createLead, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier,
+  addAttachments, leadRiskSignals, listAttachments, saveAiVerdict, addSale, createLead, createSupplier, deleteLead, deleteSale, getApplication, getLead, getSupplier,
   markMonthInvoiced, markMonthPaid, setApplicationStatus, setSaleStatus, updateLeadNote, updateLeadStatus, updateSupplier,
   type SupplierInput,
 } from "@/lib/leads";
 import { parseLeadForm } from "@/lib/lead-input";
+import { aiReviewEnabled, reviewLead } from "@/lib/ai-review";
 import { getStatement } from "@/lib/statement";
 import { saveFeeStatus } from "@/lib/fees";
 import { deleteLeadFiles, pickFiles, saveFiles } from "@/lib/uploads";
@@ -63,6 +64,17 @@ export async function setLeadStatusAction(formData: FormData) {
   if (!id || !isLeadStatus(status)) return;
   await updateLeadStatus(id, status);
   revalidatePath("/admin", "layout");
+}
+
+export async function aiReviewLeadAction(formData: FormData) {
+  await requireAdmin();
+  const id = int(formData.get("id"));
+  const lead = id ? await getLead(id) : null;
+  if (!lead || !aiReviewEnabled()) return;
+  const files = await listAttachments(id);
+  const verdict = await reviewLead(lead, files.length);
+  await saveAiVerdict(id, verdict.status, verdict.reasons);
+  revalidatePath(`/admin/talepler/${id}`);
 }
 
 export async function saveLeadNoteAction(formData: FormData) {
@@ -207,6 +219,10 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
   const phone = phoneRaw ? normalizePhone(phoneRaw) : "";
   if (phoneRaw && !phone) return { error: "Telefon numarası geçersiz." };
   const categories = formData.getAll("categories").filter(isCategory) as CategoryKey[];
+  const autoForward = formData.get("auto_forward") === "on";
+  const emailRaw = str(formData.get("email"), 150);
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) return { error: "E-posta adresi geçersiz." };
+  if (autoForward && !emailRaw) return { error: "Otomatik iletim için firmanın e-posta adresini girin." };
   const prices: Partial<Record<CategoryKey, number>> = {};
   for (const k of CATEGORY_KEYS) {
     const p = money(formData.get(`price_${k}`));
@@ -229,6 +245,7 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
     payment_days: Math.min(Math.max(int(formData.get("payment_days")) || 15, 0), 180),
     monthly_fee: money(formData.get("monthly_fee")),
     fee_waive_if_no_leads: formData.get("fee_waive_if_no_leads") === "on",
+    auto_forward: autoForward,
   };
 }
 

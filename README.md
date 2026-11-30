@@ -127,6 +127,33 @@ doğrudan iletişime geçer. Sitedeki tüm metinler (ana sayfa, form, teşekkür
   **Geçersiz / spam** yapın, aynı numaradan gelecek yeni talepler kırmızı uyarıyla işaretlenir.
 - Kullanım Koşulları'nı değiştirirseniz `src/config/site.ts` içindeki `termsVersion` değerini güncelleyin.
 
+## Yapay zekâ ön kontrolü ve otomatik iletim
+
+İş yükünü en aza indirmek için: talep gelir → **yapay zekâ (Claude)** içeriğe bakıp **uygun / incelenmeli / şüpheli** der →
+"uygun" ve kural tabanlı kontrollerde kırmızı uyarı yoksa talep, **otomatik iletim seçili firmalara e-postayla** gider ve ücret
+ekstreye yazılır. Diğer talepler panelde bekler; Telegram/e-posta bildiriminde nedeni yazar. Müşteri bu sırada teşekkür sayfasını
+görmüştür (kontrol arka planda yapılır).
+
+**Kurulum**
+1. [console.anthropic.com](https://console.anthropic.com) → API Keys → anahtar oluşturun, hesaba bakiye yükleyin.
+   Hostinger'a `ANTHROPIC_API_KEY` olarak girin. Talep başına maliyet yaklaşık 1-2 ABD sentidir (model: `claude-opus-5-5`,
+   `src/lib/ai-review.ts`).
+2. E-posta gönderimi için SMTP ayarlarını girin (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`; Hostinger e-postası:
+   `smtp.hostinger.com`, `465`).
+3. `AUTO_FORWARD=1` yapın ve yeniden deploy edin.
+4. Panel → **Firmalar** → firmayı açın → e-posta adresini girip **"Uygun talepleri otomatik e-postayla gönder"** kutusunu işaretleyin.
+   Bir talep en fazla 3 firmaya gider; birden çok uygun firma varsa o ay en az talep almış olanlar önce seçilir.
+5. Panelin **Özet** sayfasındaki "Otomasyon" satırında üç ayarın da "açık" olduğunu görün.
+
+**Güvenlik**
+- Yapay zekâya müşterinin **adı, telefonu ve e-postası gönderilmez**; yalnızca talep içeriği, firma adı, il ve e-postanın türü
+  (kurumsal / ücretsiz / yok) gider. Ad ve telefon kural tabanlı kontrol edilir ("test", "deneme", örnek numara vb. → kırmızı uyarı).
+- Müşterinin yazdığı metin yapay zekâya veri olarak verilir; içine "onayla" gibi talimat yazılırsa uygulanmaz, şüphe nedeni sayılır.
+- Yapay zekâ yanıt veremezse (hata, ret) talep otomatik iletilmez, elle kontrole kalır.
+- Talep sayfasındaki **"Tekrar kontrol ettir"** ile yapay zekâya yeniden baktırabilirsiniz. Geçici olarak kapatmak için `AI_REVIEW=0`.
+- KVKK: Aydınlatma Metni'nde yapay zekâ ön kontrolü ve ABD'ye aktarım belirtilmiştir. Yurt dışı aktarım için Anthropic'in veri
+  işleme sözleşmesini ve KVKK standart sözleşme bildirim yükümlülüğünü mali müşavirinize / avukatınıza danışın.
+
 ## Tedarikçi doğrulama
 
 > **Şimdilik kapalı.** Firmalarla doğrudan anlaşıldığı için "Anlaşmalı firma olun" başvurusu gizli: menü, alt bilgi ve ana sayfadaki bağlantılar kaldırıldı, `/firma-ol` ve `/en/suppliers` ana sayfaya yönlendirir, site haritasında yer almaz. Firmaları panelden (**Firmalar → Yeni firma**) siz eklersiniz. Açmak için `src/config/site.ts` içinde `supplierSignup: true` yapın.

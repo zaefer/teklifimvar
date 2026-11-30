@@ -13,6 +13,7 @@ import { pickFiles, saveApplicationFiles, saveFiles } from "@/lib/uploads";
 import { isValidTaxId } from "@/lib/tax-id";
 import { getClientInfo, rateLimit } from "@/lib/request";
 import { notifyAdmin } from "@/lib/notify";
+import { processNewLead, processSummary } from "@/lib/auto-forward";
 
 export type FormState = {
   error?: string;
@@ -78,15 +79,25 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
     await addAttachments(id, await saveFiles(id, files));
   }
 
+  // Müşteri teşekkür sayfasına hemen geçer; kontrol ve iletim arka planda yapılır.
   after(async () => {
+    let auto = "";
+    try {
+      auto = processSummary(await processNewLead(id));
+    } catch (err) {
+      console.error("[talep] otomatik işlem hatası:", err);
+      auto = "Otomatik kontrol hata verdi; elle kontrol edin.";
+    }
     const lead = await getLead(id);
     if (!lead) return;
     const fileNote = files.length ? `\nEk dosya: ${files.length} adet` : "";
+    const autoNote = auto ? `\n\n${auto}` : "";
     const langNote = lang === "en" ? " (İngilizce)" : "";
+    const sentNote = lead.status === "gonderildi" ? " · otomatik iletildi" : "";
     await notifyAdmin({
-      subject: `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}`,
-      full: leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote,
-      brief: leadBriefText(lead) + fileNote,
+      subject: `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}${sentNote}`,
+      full: leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote + autoNote,
+      brief: leadBriefText(lead) + fileNote + autoNote,
     });
   });
 

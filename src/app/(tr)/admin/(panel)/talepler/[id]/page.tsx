@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Bot, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } from "@/components/admin/ui";
 import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
@@ -13,7 +13,8 @@ import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLi
 import { getLead, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
 import { extOf } from "@/lib/upload-rules";
 import { site } from "@/config/site";
-import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
+import { aiReviewLeadAction, deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
+import { aiReviewEnabled } from "@/lib/ai-review";
 import { SaleStatusControl } from "@/components/admin/sale-status";
 
 export async function generateMetadata({ params }: PageProps<"/admin/talepler/[id]">): Promise<Metadata> {
@@ -149,6 +150,12 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                         {s.invoice_no ? ` · Fatura ${s.invoice_no}` : ""}
                         {s.note ? ` · ${s.note}` : ""}
                       </p>
+                      {s.auto && (
+                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
+                          <Bot className="h-3 w-3" aria-hidden /> Otomatik
+                          {s.email_sent_at ? ` · e-posta ${formatDate(s.email_sent_at)}` : ""}
+                        </p>
+                      )}
                     </div>
                     <SaleStatusControl id={s.id} status={s.status} />
                     {s.supplier_phone && (
@@ -229,6 +236,20 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                 {lead.user_agent ? ` · ${lead.user_agent.slice(0, 80)}` : ""}
               </p>
             </div>
+            {aiReviewEnabled() ? (
+              <form action={aiReviewLeadAction} className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <input type="hidden" name="id" value={lead.id} />
+                <Bot className="h-4 w-4 text-slate-400" aria-hidden />
+                {lead.ai_checked_at ? `Yapay zekâ kontrolü: ${formatDate(lead.ai_checked_at)}` : "Yapay zekâ henüz kontrol etmedi."}
+                <button className="rounded-md px-2 py-1 font-semibold text-ink-900 ring-1 ring-slate-300 hover:bg-slate-50">
+                  {lead.ai_checked_at ? "Tekrar kontrol ettir" : "Kontrol ettir"}
+                </button>
+              </form>
+            ) : (
+              <p className="mb-4 flex items-center gap-2 text-xs text-slate-500">
+                <Bot className="h-4 w-4 text-slate-400" aria-hidden /> Yapay zekâ kontrolü kapalı (ANTHROPIC_API_KEY girilmemiş).
+              </p>
+            )}
             {risks.every((r) => r.level !== "warn") && (
               <p className="mb-3 flex items-start gap-2 text-sm text-emerald-800">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />

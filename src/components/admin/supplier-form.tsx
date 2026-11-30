@@ -27,6 +27,7 @@ export type SupplierFormValues = {
   payment_days?: number;
   monthly_fee?: number;
   fee_waive_if_no_leads?: boolean;
+  auto_forward?: boolean;
 };
 
 export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFormValues; submitLabel: string }) {
@@ -81,6 +82,16 @@ export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFo
           Talep iletilmeyen ay üyelik ücreti alınmaz
         </label>
       </div>
+      <label className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-sm text-slate-700">
+        <input type="checkbox" name="auto_forward" defaultChecked={values.auto_forward ?? false} className="mt-0.5 h-4 w-4 accent-sky-600" />
+        <span>
+          <span className="font-semibold text-ink-800">Uygun talepleri otomatik e-postayla gönder</span>
+          <span className="mt-0.5 block text-xs text-slate-500">
+            Yapay zekâ ve otomatik kontrollerden geçen talepler bu firmaya kendiliğinden e-postayla gider ve talep ücreti yazılır.
+            E-posta adresi gerekli.
+          </span>
+        </span>
+      </label>
       <div>
         <p className={field}>Kategoriler ve talep başı ücret</p>
         <div className="grid gap-2 sm:grid-cols-2">
