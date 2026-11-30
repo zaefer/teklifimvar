@@ -1,6 +1,6 @@
-# Teklifim Var
+# Sana Teklifim Var
 
-Depo rafı ve otomasyon/elektrik için **talep toplama ve talep satış** sitesi (teklifimvar.com).
+Depo rafı ve otomasyon/elektrik için **talep toplama ve talep satış** sitesi (sanateklifimvar.com).
 
 - **Müşteri tarafı:** Ana sayfa, `/depo-rafi` ve `/otomasyon` talep formları (dosya yükleme dahil), `/firma-ol` tedarikçi başvurusu, KVKK metni.
 - **Yönetim paneli (`/admin`):** Gelen talepler, durum takibi, notlar, telefon/WhatsApp'tan gelen talepleri **elle ekleme**, talebi anlaşmalı firmaya iletme ve ücretini yazma, **aylık ekstre** (KDV'li toplam, yazdırılabilir/PDF), fatura durumu takibi (Faturalanacak → Faturalandı → Ödendi, geçersiz talep = ücretsiz), talep kaynağı (hangi reklamdan geldiği).
@@ -33,9 +33,9 @@ Node.js desteği **Business Web Hosting** ve **Cloud** paketlerinde var (Premium
    - `ADMIN_PASSWORD` · güçlü bir şifre
    - `SESSION_SECRET` · 64 karakterlik rastgele metin
    - `DATA_DIR` · 1. adımdaki tam yol, ör. `/home/u123456789/teklifimvar-data`
-   - `NEXT_PUBLIC_SITE_URL=https://teklifimvar.com`, `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`
+   - `NEXT_PUBLIC_SITE_URL=https://sanateklifimvar.com`, `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`
    - İsteğe bağlı: Telegram ve SMTP ayarları (bkz. `.env.example`)
-5. **Deploy** edin, ardından `teklifimvar.com` alan adını siteye bağlayın ve ücretsiz SSL'i açın.
+5. **Deploy** edin, ardından `sanateklifimvar.com` alan adını siteye bağlayın ve ücretsiz SSL'i açın.
 6. **Kontrol:** Siteden test talebi gönderin → `/admin`'de görün → hPanel'den **yeniden deploy** edin → talep hâlâ duruyorsa `DATA_DIR` doğru ayarlanmıştır. Test talebini panelden silin.
 
 `NEXT_PUBLIC_*` değerlerini değiştirdiğinizde yeniden deploy gerekir (bu değerler derleme sırasında sayfalara yazılır).
@@ -49,7 +49,7 @@ Uygulama tek bir Node.js sunucusudur ve kalıcı bir klasöre ihtiyaç duyar (`D
 
 ```bash
 docker build -t teklifimvar \
-  --build-arg NEXT_PUBLIC_SITE_URL=https://teklifimvar.com \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://sanateklifimvar.com \
   --build-arg NEXT_PUBLIC_WHATSAPP=905xxxxxxxxx \
   --build-arg NEXT_PUBLIC_COMPANY_LEGAL_NAME="Şirket Unvanı" \
   --build-arg NEXT_PUBLIC_COMPANY_ADDRESS="Adres" .
@@ -113,7 +113,7 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 - Yazı tipi siteyle birlikte sunulur ve önceden yüklenir; yükleme sırasında sayfa kaymaz.
 
 **Yayından sonra:** Google Search Console'a siteyi ekleyin (doğrulama kodu için `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`),
-`https://teklifimvar.com/sitemap.xml` adresini gönderin. Google İşletme Profili açmak yerel aramalarda görünürlüğü artırır.
+`https://sanateklifimvar.com/sitemap.xml` adresini gönderin. Google İşletme Profili açmak yerel aramalarda görünürlüğü artırır.
 
 ## Reklam açılış sayfaları
 
@@ -140,7 +140,7 @@ Her reklam grubunu kendi sayfasına yönlendirin; sayfa başlığı reklamla eş
 Google Ads'te otomatik etiketleme (gclid) açıksa kaynak kendiliğinden kaydedilir. Diğer kanallarda bağlantılara utm ekleyin:
 
 ```
-https://teklifimvar.com/depo-rafi?utm_source=google&utm_medium=cpc&utm_campaign=raf-arama
+https://sanateklifimvar.com/depo-rafi?utm_source=google&utm_medium=cpc&utm_campaign=raf-arama
 ```
 
 Panelde **Özet → Talepler nereden geldi?** tablosunda kampanya bazında talep sayısını görürsünüz.

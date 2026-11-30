@@ -1,7 +1,7 @@
 import { ogSize, renderOg } from "@/lib/og";
 import { RAF_PAGES, findRafPage } from "@/lib/content";
 
-export const alt = "Teklifim Var";
+export const alt = "Sana Teklifim Var";
 export const size = ogSize;
 export const contentType = "image/png";
 
@@ -11,5 +11,5 @@ export function generateStaticParams() {
 
 export default async function Image({ params }: { params: Promise<{ tip: string }> }) {
   const page = findRafPage((await params).tip);
-  return renderOg({ eyebrow: page?.eyebrow ?? "Teklifim Var", title: page?.h1 ?? "Tek formla", highlight: page?.h1Highlight ?? "birden fazla teklif" });
+  return renderOg({ eyebrow: page?.eyebrow ?? "Sana Teklifim Var", title: page?.h1 ?? "Tek formla", highlight: page?.h1Highlight ?? "birden fazla teklif" });
 }

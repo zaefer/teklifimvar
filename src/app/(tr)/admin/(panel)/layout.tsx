@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
-import { LogoMark } from "@/components/site-chrome";
+import { LogoMark, Wordmark } from "@/components/site-chrome";
 import { AdminNav } from "@/components/admin/nav";
 import { requireAdmin } from "@/lib/auth";
 import { countLeadsByStatus } from "@/lib/leads";
@@ -19,7 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/admin" className="flex items-center gap-2">
             <LogoMark className="h-7 w-7" />
             <span className="hidden font-extrabold tracking-tight sm:inline">
-              Teklifim<span className="text-brand-400">Var</span> <span className="font-medium text-slate-400">· Yönetim</span>
+              <Wordmark accent="text-brand-400" /> <span className="font-medium text-slate-400">· Yönetim</span>
             </span>
           </Link>
           <AdminNav newCount={counts.yeni ?? 0} />

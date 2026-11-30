@@ -57,7 +57,7 @@ export async function renderOg({ eyebrow, title, highlight, lang = "tr" }: { eye
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <Mark size={64} />
           <div style={{ display: "flex", fontSize: 40, fontWeight: 800 }}>
-            Teklifim<span style={{ color: "#ff8a3d" }}>Var</span>
+            Sana Teklifim<span style={{ color: "#ff8a3d" }}>Var</span>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

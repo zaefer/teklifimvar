@@ -1,4 +1,4 @@
-# Teklifim Var · üretim imajı
+# Sana Teklifim Var · üretim imajı
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

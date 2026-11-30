@@ -23,12 +23,21 @@ export function homeAnchor(lang: Lang, id: string) {
   return home === "/" ? `/#${id}` : `${home}#${id}`;
 }
 
+/** Marka yazısı: "Sana Teklifim Var" ("Var" vurgulu). */
+export function Wordmark({ accent = "text-brand-600" }: { accent?: string }) {
+  return (
+    <>
+      Sana Teklifim <span className={accent}>Var</span>
+    </>
+  );
+}
+
 export function Logo({ light = false, lang = "tr" }: { light?: boolean; lang?: Lang }) {
   return (
     <Link href={pagePath(lang, "home")} className="flex items-center gap-2.5">
       <LogoMark />
-      <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-ink-900"}`}>
-        Teklifim<span className={light ? "text-brand-400" : "text-brand-600"}>Var</span>
+      <span className={`text-lg font-extrabold tracking-tight whitespace-nowrap ${light ? "text-white" : "text-ink-900"}`}>
+        <Wordmark accent={light ? "text-brand-400" : "text-brand-600"} />
         <span className="sr-only">{getDict(lang).nav.homeSr}</span>
       </span>
     </Link>

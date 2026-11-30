@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LogoMark } from "@/components/site-chrome";
+import { LogoMark, Wordmark } from "@/components/site-chrome";
 import { LoginForm } from "@/components/admin/login-form";
 import { isAdmin } from "@/lib/auth";
 
@@ -14,7 +14,7 @@ export default async function LoginPage() {
         <div className="flex items-center gap-2.5">
           <LogoMark />
           <span className="text-lg font-extrabold tracking-tight text-ink-900">
-            Teklifim<span className="text-brand-500">Var</span>
+            <Wordmark />
           </span>
         </div>
         <h1 className="mt-6 text-xl font-bold text-ink-900">Yönetim paneli</h1>

@@ -1,6 +1,6 @@
 import { ogSize, renderOg } from "@/lib/og";
 
-export const alt = "Teklifim Var: one form, multiple quotes for warehouse racking and automation in Türkiye";
+export const alt = "Sana Teklifim Var: one form, multiple quotes for warehouse racking and automation in Türkiye";
 export const size = ogSize;
 export const contentType = "image/png";
 

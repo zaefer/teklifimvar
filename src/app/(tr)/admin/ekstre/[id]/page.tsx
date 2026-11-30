@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LogoMark } from "@/components/site-chrome";
+import { LogoMark, Wordmark } from "@/components/site-chrome";
 import { PrintButton } from "@/components/admin/print-button";
 import { requireAdmin } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/catalog";
@@ -31,7 +31,7 @@ export default async function StatementPrintPage({ params, searchParams }: PageP
             <LogoMark className="h-10 w-10" />
             <div>
               <p className="text-xl font-extrabold tracking-tight">
-                Teklifim<span className="text-brand-600">Var</span>
+                <Wordmark />
               </p>
               <p className="text-xs text-slate-500">{site.url.replace(/^https?:\/\//, "")}</p>
             </div>
