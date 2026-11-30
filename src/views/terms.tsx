@@ -111,7 +111,7 @@ function TermsTr() {
             Talep formundaki beyan ve onaylarınız; tarih, saat, IP adresi, tarayıcı bilgisi ve bu koşulların sürümüyle birlikte kayıt altına
             alınır ve uyuşmazlıklarda delil olarak kullanılabilir.
           </li>
-          <li>Talepler tedarikçilere iletilmeden önce telefonla doğrulanabilir; doğrulanamayan talepler iletilmez.</li>
+          <li>Talepler tedarikçilere iletilmeden önce kontrol edilir; şüpheli görülen talepler iletilmeyebilir.</li>
           <li>
             Sahte, yanıltıcı veya dolandırıcılık amaçlı talep tespit edildiğinde talep paylaşılmaz; {site.name} ve tedarikçilerin uğradığı zararlar
             için yasal yollara başvurulabilir ve gerektiğinde yetkili makamlara bilgi verilebilir.
@@ -216,7 +216,7 @@ function TermsEn() {
             Your declarations and confirmations in the request form are recorded with the date, time, IP address, browser information and the
             version of these terms, and may be used as evidence in disputes.
           </li>
-          <li>Requests may be verified by phone before being forwarded to suppliers; requests that cannot be verified are not forwarded.</li>
+          <li>Requests are reviewed before being forwarded to suppliers; requests that appear suspicious may not be forwarded.</li>
           <li>
             If a fake, misleading or fraudulent request is detected, it is not shared; legal action may be taken for damages suffered by {site.name}{" "}
             and suppliers, and the competent authorities may be informed where necessary.

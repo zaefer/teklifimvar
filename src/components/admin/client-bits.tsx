@@ -63,12 +63,15 @@ export function AddSaleForm({
   currentCount,
   max,
   blockedReason,
+  warnCount = 0,
 }: {
   leadId: number;
   suppliers: SupplierOption[];
   currentCount: number;
   max: number;
   blockedReason?: string;
+  /** Otomatik kontrollerdeki kırmızı uyarı sayısı: varsa iletmeden önce onay kutusu istenir. */
+  warnCount?: number;
 }) {
   const [state, action, pending] = useActionState<AdminFormState, FormData>(addSaleAction, {});
   const [price, setPrice] = useState("");
@@ -133,6 +136,12 @@ export function AddSaleForm({
         </div>
       </div>
       <input name="note" placeholder="Not (ör. ilk 3 talep ücretsiz deneme)" maxLength={300} className={inputCls} />
+      {warnCount > 0 && (
+        <label className="flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">
+          <input type="checkbox" name="ack" required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600" />
+          Bu talepte {warnCount} kırmızı uyarı var. Uyarıları gördüm, talebin gerçek olduğunu düşünüyorum.
+        </label>
+      )}
       <div className="flex items-center gap-3">
         <button disabled={pending} className={btnPrimary}>
           {pending ? "Ekleniyor…" : "Firmaya iletildi olarak kaydet"}

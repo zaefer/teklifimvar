@@ -7,7 +7,7 @@ import { getDict } from "@/i18n";
 /** Site açılana kadar ziyaretçilerin gördüğü "Çok yakında" ekranı. */
 export function ComingSoonView() {
   const t = getDict("tr");
-  const promises = ["Ücretsiz ve bağlayıcı değil", `En fazla ${site.maxSuppliersPerLead} anlaşmalı firma`, "1 iş günü içinde dönüş"];
+  const promises = ["Ücretsiz ve bağlayıcı değil", `En fazla ${site.maxSuppliersPerLead} anlaşmalı firma`, "24 saat içinde firmalara iletilir"];
   return (
     <div className="bg-hero relative flex min-h-dvh flex-1 flex-col overflow-hidden text-white">
       <header className="mx-auto w-full max-w-6xl px-4 pt-7 sm:pt-9">

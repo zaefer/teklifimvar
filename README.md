@@ -90,7 +90,7 @@ Site şu an varsayılan olarak **"Çok yakında sizlerle"** ekranını gösterir
 
 ## Aylık faturalama akışı
 
-1. Talep gelir (site formu ya da **Talepler → Elle talep ekle**). Müşteriyi arayın, talep gerçekse **Müşteriyle görüştüm, talep gerçek** düğmesine basın (site taleplerinde bu adım zorunlu).
+1. Talep gelir (site formu ya da **Talepler → Elle talep ekle**); Telegram'a bildirim düşer. **Güvenlik kontrolü** kartına bir bakın.
 2. Talep sayfasında anlaşmalı firmayı seçip **Firmaya iletildi olarak kaydet**; ücret firmanın kategori fiyatından otomatik gelir.
 3. Ay sonunda **Firmalar → firma → Aylık ekstre**: ayı seçin, toplamı (KDV dahil) görün, **Yazdır / PDF** ile ekstreyi alın.
 4. Faturayı kestikten sonra fatura numarasını girip **Faturalandı olarak işaretle**; ödeme gelince **Bu ayın tamamını ödendi yap**.
@@ -108,14 +108,23 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 2. Oluşan bota bir mesaj atın.
 3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
 
-## Müşteri doğrulama (sahte talep koruması)
+## Talep akışı ve sahte talep koruması
 
-Firmalara yalnızca gerçek müşterilerin talepleri gitmeli. Bunun için:
-- Sitedeki formda **firma adı zorunlu**, **firma vergi no isteğe bağlıdır** (girilirse kontrol hanesiyle doğrulanır; uydurma numara reddedilir).
-- Müşteri **beyan kutusunu** işaretlemeden talep gönderemez: Kullanım Koşulları'nı kabul eder, bilgilerin doğru olduğunu ve gerçek bir satın alma ihtiyacı için talep oluşturduğunu beyan eder. Beyan zamanı, koşulların sürümü (`site.termsVersion`), KVKK onayı, IP ve tarayıcı bilgisi delil olarak kaydedilir.
-- Panelde her talebin **Güvenlik ve doğrulama** kutusu otomatik uyarılar gösterir: aynı telefonun başka isimle talep bırakması, aynı numaradan daha önce "geçersiz" sayılmış talep, aynı IP'den kısa sürede çok talep, ücretsiz e-posta, e-posta/vergi no eksikliği, yurt dışı numara.
-- **Site formundan gelen talep, müşteri aranıp "Müşteriyle görüştüm, talep gerçek" düğmesine basılmadan firmaya iletilemez** (ücret de yazılamaz). Doğrulama notu ve zamanı kaydedilir, firmaya giden özete eklenir. Panelden elle eklenen talepler (müşteriyle zaten konuşmuşsunuzdur) bu kurala takılmaz.
-- Sahte çıkan talebi **Geçersiz / spam** yapın; aynı numaradan gelecek yeni talepler kırmızı uyarıyla işaretlenir.
+**Müşteriyi biz aramıyoruz.** Talep gelir → en geç 24 saat içinde uygun (en fazla 3) firmaya iletilir → firmalar müşteriyle
+doğrudan iletişime geçer. Sitedeki tüm metinler (ana sayfa, form, teşekkür sayfası, SSS, KVKK, koşullar) bu akışa göre yazılıdır.
+
+İş yükünü düşük tutarken sahte talepleri ayıklamak için:
+- Formda **firma adı zorunlu**; müşteri **beyan kutusunu** (Kullanım Koşulları + bilgilerin doğru, ihtiyacın gerçek olduğu) ve
+  **KVKK açık rıza** kutusunu işaretlemeden gönderemez. Beyan zamanı, koşul sürümü (`site.termsVersion`), IP ve tarayıcı bilgisi
+  arka planda delil olarak kaydedilir (formda ayrıca yazılmaz; KVKK metninde belirtilir).
+- Panelde her talebin **Güvenlik kontrolü** kartı otomatik uyarılar gösterir. **Kırmızı uyarılar:** aynı telefonun başka isimle talep
+  bırakması, aynı numaradan daha önce "geçersiz" sayılmış talep, aynı IP'den ±24 saatte 3+ talep. Diğerleri (ücretsiz e-posta,
+  e-posta yok, aynı IP'den 1-2 talep — mobil hatlarda normal, yurt dışı numara) yalnızca bilgi notudur.
+- **Kırmızı uyarı yoksa** talep tek tıkla firmaya iletilir. **Varsa** "Uyarıları gördüm" kutusu işaretlenmeden iletilemez.
+- Firmaya giden tam metnin sonunda "müşteriyle en kısa sürede iletişime geçin ve Sana Teklifim Var aracılığıyla ulaştığınızı belirtin"
+  notu bulunur (müşteri aramayı tanısın).
+- Firma sahte / ulaşılamayan talebe itiraz ederse o iletimi **Ücretsiz / geçersiz** yapın (ücret ekstreden düşer); talebi
+  **Geçersiz / spam** yapın, aynı numaradan gelecek yeni talepler kırmızı uyarıyla işaretlenir.
 - Kullanım Koşulları'nı değiştirirseniz `src/config/site.ts` içindeki `termsVersion` değerini güncelleyin.
 
 ## Tedarikçi doğrulama

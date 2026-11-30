@@ -360,7 +360,7 @@ export const OTOMASYON_PAGES: TopicPage[] = [
     faqs: [
       {
         q: "Projem yok, yine de teklif alabilir miyim?",
-        a: "Evet. İhtiyacınızı anlatın; uzmanımız sizi arayıp gerekli bilgileri netleştirir. Bazı firmalar proje hizmeti de verir.",
+        a: "Evet. İhtiyacınızı anlatın; talebinizi ilettiğimiz firmalar sizi arayıp gerekli bilgileri netleştirir. Bazı firmalar proje hizmeti de verir.",
       },
     ],
   },
@@ -429,7 +429,7 @@ export const CATEGORY_GUIDES = {
     faqs: [
       {
         q: "Depo rafı teklifi ne kadar sürede gelir?",
-        a: "Talebinizi aldıktan sonra uzmanımız en geç 1 iş günü içinde sizi arar. Firmalar genellikle keşif veya ölçü netleştirmesinden sonra teklif verir.",
+        a: "Talebiniz en geç 24 saat içinde uygun firmalara iletilir ve firmalar sizinle doğrudan iletişime geçer. Teklif genellikle keşif veya ölçü netleştirmesinden sonra gelir.",
       },
       {
         q: "Hangi raf tipi bana uygun?",
@@ -766,7 +766,7 @@ export const OTOMASYON_PAGES_EN: TopicPage[] = [
     faqs: [
       {
         q: "I don't have a design yet. Can I still get quotes?",
-        a: "Yes. Describe what you need; our specialist will call you to clarify the details. Some suppliers also offer design services.",
+        a: "Yes. Describe what you need; the suppliers we forward your request to will call you to clarify the details. Some suppliers also offer design services.",
       },
     ],
   },
@@ -834,7 +834,7 @@ export const CATEGORY_GUIDES_EN: typeof CATEGORY_GUIDES = {
     faqs: [
       {
         q: "How quickly will I receive racking quotes?",
-        a: "Our specialist calls you within 1 business day of receiving your request. Suppliers usually send quotes after a site survey or once the dimensions are confirmed.",
+        a: "Your request is forwarded to suitable suppliers within 24 hours and they contact you directly. Quotes usually follow a site survey or once the dimensions are confirmed.",
       },
       {
         q: "Which racking type is right for me?",

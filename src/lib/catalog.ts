@@ -46,7 +46,7 @@ export const RAF_TIPLERI: Option[] = [
   { value: "hafif-orta", label: "Hafif / orta yük rafı", hint: "Elle yükleme, koli ve parça", en: "Light / medium-duty shelving", enHint: "Hand-loaded boxes and parts" },
   { value: "mezanin", label: "Mezanin (asma kat)", hint: "Depo alanını yukarı doğru büyütme", en: "Mezzanine floor", enHint: "Expand your space upwards" },
   { value: "konsol", label: "Konsol (cantilever)", hint: "Profil, boru, uzun malzeme", en: "Cantilever racking", enHint: "Profiles, pipes, long materials" },
-  { value: "emin-degilim", label: "Emin değilim", hint: "Birlikte netleştirelim", en: "Not sure", enHint: "We'll work it out together" },
+  { value: "emin-degilim", label: "Emin değilim", hint: "Firmalar yardımcı olsun", en: "Not sure", enHint: "Suppliers will advise you" },
 ];
 
 export const PALET_TIPLERI: Option[] = [

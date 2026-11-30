@@ -37,8 +37,8 @@ export const site = {
   supplierSignup: false,
   /** Tedarikçi Koşulları'nın sürümü: metin değiştiğinde güncelleyin (onay kayıtlarında saklanır). */
   supplierTermsVersion: "2026-11-30",
-  /** Talep sonrası geri dönüş sözü. */
-  callbackPromise: "en geç 1 iş günü içinde",
+  /** Talebin firmalara iletilme sözü (müşteriyi firmalar arar). */
+  forwardPromise: "en geç 24 saat içinde",
 };
 
 export const analytics = {

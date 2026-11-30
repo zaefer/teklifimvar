@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useState } from "react";
-import { Paperclip, X } from "lucide-react";
+import { ChevronDown, Paperclip, X } from "lucide-react";
 import type { Option } from "@/lib/catalog";
 import { MAX_FILES, MAX_FILE_SIZE as MAX_FILE } from "@/lib/upload-rules";
 import { useDict } from "@/i18n/client";
@@ -213,6 +213,32 @@ export function ChoiceCards({
       </div>
       <ErrorText name={name} />
     </div>
+  );
+}
+
+/**
+ * İsteğe bağlı alanları kapalı bir bölümde toplar (form kısa görünsün).
+ * İçindeki alanlardan birinde hata varsa kendiliğinden açılır. Kapalıyken de alanlar formla gönderilir.
+ */
+export function MoreDetails({ names, label, children }: { names: string[]; label: string; children: React.ReactNode }) {
+  const errors = use(FieldErrorsContext);
+  const hasError = names.some((n) => errors[n]);
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      open={open || hasError}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="group rounded-xl border border-slate-200 bg-slate-50/70 sm:col-span-2"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-sm font-semibold text-ink-800 hover:bg-slate-100/70 [&::-webkit-details-marker]:hidden">
+        <span>
+          {label}
+          <OptionalTag />
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="grid gap-5 border-t border-slate-200 p-4 sm:grid-cols-2">{children}</div>
+    </details>
   );
 }
 

@@ -217,15 +217,6 @@ export async function updateLeadStatus(id: number, status: LeadStatus) {
   await run("UPDATE leads SET status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
 }
 
-/** Müşteriyle görüşülüp talebin gerçek olduğu teyit edildiğinde. */
-export async function verifyLead(id: number, note: string) {
-  const now = nowIso();
-  await run(
-    `UPDATE leads SET verified_at = ?, verify_note = ?, status = CASE WHEN status = 'yeni' THEN 'dogrulandi' ELSE status END, updated_at = ? WHERE id = ?`,
-    [now, note || null, now, id],
-  );
-}
-
 const FREE_MAIL = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "yandex.com", "icloud.com", "mail.ru", "hotmail.com.tr", "live.com", "msn.com", "protonmail.com", "proton.me", "yandex.com.tr", "windowslive.com"];
 
 export type RiskSignal = { level: "warn" | "info" | "ok"; text: string };
@@ -250,13 +241,15 @@ export async function leadRiskSignals(lead: Lead): Promise<RiskSignal[]> {
   const invalidBefore = samePhone.filter((x) => x.status === "gecersiz");
   if (invalidBefore.length) out.push({ level: "warn", text: `Bu numaradan daha önce geçersiz sayılan talep var: ${invalidBefore.map((x) => leadCode(Number(x.id))).join(", ")}` });
   if (samePhone.length && !otherNames.length && !invalidBefore.length) out.push({ level: "info", text: `Aynı müşterinin önceki talepleri: ${samePhone.slice(0, 3).map((x) => leadCode(Number(x.id))).join(", ")}` });
-  if (sameIp && Number(sameIp.n) >= 2) out.push({ level: "warn", text: `Aynı IP adresinden ±24 saat içinde ${sameIp.n} talep daha gelmiş` });
+  // Mobil operatörler çok sayıda kullanıcıyı aynı IP'den çıkarır; birkaç talep normaldir, çok sayıda talep şüphelidir.
+  const ipCount = Number(sameIp?.n ?? 0);
+  if (ipCount >= 3) out.push({ level: "warn", text: `Aynı IP adresinden ±24 saat içinde ${ipCount} talep daha gelmiş` });
+  else if (ipCount > 0) out.push({ level: "info", text: `Aynı IP adresinden ±24 saat içinde ${ipCount} talep daha var (mobil hatlarda normal olabilir)` });
   const domain = (lead.email ?? "").split("@")[1]?.toLowerCase();
   if (!lead.email) out.push({ level: "info", text: "E-posta verilmemiş" });
   else if (domain && FREE_MAIL.includes(domain)) out.push({ level: "info", text: `Kurumsal olmayan e-posta (${domain})` });
   if (!lead.company) out.push({ level: "info", text: "Firma adı verilmemiş" });
   if (lead.tax_no) out.push({ level: "ok", text: `Vergi no verilmiş ve biçimi geçerli (${lead.tax_no}); GİB'den unvanla eşleşmesini kontrol edin` });
-  else out.push({ level: "info", text: "Vergi no verilmemiş" });
   if (lead.phone.startsWith("+")) out.push({ level: "info", text: "Yurt dışı telefon numarası" });
   return out;
 }
@@ -594,7 +587,6 @@ export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adm
     if (v) lines.push(f.multiline ? `${f.label}:\n${v}` : `${f.label}: ${v}`);
   }
   if (lead.description) lines.push(`Açıklama: ${lead.description}`);
-  if (lead.verified_at) lines.push(`Müşteri telefonla doğrulandı: ${formatDate(lead.verified_at)}`);
   if (opts.includeContact) {
     lines.push("");
     lines.push(`Firma: ${lead.company || "-"}`);
@@ -602,6 +594,8 @@ export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adm
     lines.push(`Yetkili: ${lead.name}`);
     lines.push(`Telefon: ${formatPhone(lead.phone)}`);
     if (lead.email) lines.push(`E-posta: ${lead.email}`);
+    lines.push("");
+    lines.push(`Lütfen müşteriyle en kısa sürede iletişime geçin ve ${site.name} aracılığıyla ulaştığınızı belirtin.`);
   } else {
     lines.push("");
     lines.push("İletişim bilgileri onayınızdan sonra paylaşılacaktır.");

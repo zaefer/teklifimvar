@@ -82,7 +82,7 @@ export const tr = {
     chips: ["Ücretsiz", "Bağlayıcı değil", "2 dakikada talep"],
     sample: {
       tag: "Örnek talep",
-      status: "● Doğrulandı",
+      status: `● ${MAX} firmaya iletildi`,
       title: "Palet rafı · 800 palet",
       meta: "Kocaeli / Gebze OSB · Montaj dahil · 1 ay içinde",
       firm: (x: string) => `Raf firması ${x}`,
@@ -94,7 +94,7 @@ export const tr = {
     promises: [
       { t: "Ücretsiz, bağlayıcı değil", d: "Teklif almak için hiçbir ücret ödemezsiniz." },
       { t: `En fazla ${MAX} firma`, d: "Bilgileriniz herkese dağıtılmaz." },
-      { t: "1 iş günü içinde dönüş", d: "Uzmanımız sizi arayıp ihtiyacı netleştirir." },
+      { t: "24 saat içinde iletilir", d: "Talebiniz uygun firmalara iletilir; firmalar sizi doğrudan arar." },
       { t: "Anlaşmalı firmalar", d: "Tanıdığımız ve anlaştığımız firmalarla çalışırız." },
     ],
     whyEyebrow: "Neden Sana Teklifim Var?",
@@ -109,8 +109,8 @@ export const tr = {
     ],
     withUsTitle: "Sana Teklifim Var ile",
     withUs: [
-      "Tek form, 2 dakika; gerisini biz takip ederiz",
-      "İhtiyacınızı uzmanımız netleştirir, firmalara eksiksiz iletir",
+      "Tek form, 2 dakika; uygun firmaları biz buluruz",
+      "İhtiyacınız firmalara düzenli ve eksiksiz bir özet olarak iletilir",
       "Aynı bilgiyle hazırlanmış, karşılaştırılabilir teklifler",
       `Bilgileriniz yalnızca en fazla ${MAX} seçili firmayla paylaşılır`,
     ],
@@ -119,8 +119,8 @@ export const tr = {
     howTitle: "Üç adımda doğru teklife ulaşın",
     steps: [
       { t: "İhtiyacınızı yazın", d: "2 dakikalık formu doldurun. Ölçüleri bilmiyorsanız fotoğraf ya da malzeme listesi yüklemeniz yeterli." },
-      { t: "Sizi arayıp netleştirelim", d: "Uzmanımız en geç 1 iş günü içinde arar; eksik bilgileri birlikte tamamlarız, siz tekrar tekrar anlatmazsınız." },
-      { t: "Teklifleri karşılaştırın", d: `Talebiniz uygun en fazla ${MAX} firmaya iletilir. Teklifleri karşılaştırır, dilediğinizle çalışırsınız.` },
+      { t: "Uygun firmalara iletelim", d: `En geç 24 saat içinde talebinizi ihtiyacınıza ve bölgenize uygun en fazla ${MAX} anlaşmalı firmaya iletiriz.` },
+      { t: "Firmalar sizi arasın", d: "Firmalar sizinle doğrudan iletişime geçer, gerekirse keşfe gelir. Teklifleri karşılaştırır, dilediğinizle çalışırsınız." },
     ],
     catEyebrow: "Neler için teklif alabilirsiniz?",
     catTitle: "Deponuzdan panonuza kadar",
@@ -153,7 +153,7 @@ export const tr = {
       { q: "Talebim kaç firmaya iletiliyor?", a: `En fazla ${MAX} firmaya. Talebinizi ihtiyacınıza ve bölgenize en uygun firmalarla eşleştiririz.` },
       {
         q: "Depo ölçülerini bilmiyorum, yine de talep oluşturabilir miyim?",
-        a: "Evet. Deponuzun fotoğrafını yükleyin veya kısaca anlatın. Uzmanımız sizi arayıp gerekli bilgileri birlikte netleştirir; gerekirse firmalar yerinde keşif yapar.",
+        a: "Evet. Deponuzun fotoğrafını yükleyin veya kısaca anlatın. Firmalar sizi arayıp gerekli bilgileri netleştirir; gerekirse yerinde keşif yapar.",
       },
       {
         q: "Elimde malzeme listesi var, nasıl gönderebilirim?",
@@ -168,10 +168,10 @@ export const tr = {
     finalA: "Teklif almak",
     finalB: "2 dakika",
     finalC: "sürer.",
-    finalSub: "Ücretsiz ve bağlayıcı değil. Bugün yazın, uzmanımız sizi arasın.",
+    finalSub: "Ücretsiz ve bağlayıcı değil. Bugün yazın, uygun firmalar sizi arasın.",
     supplierTitle: "Tedarikçi misiniz? Anlaşmalı firmamız olun.",
     supplierText:
-      "Raf veya otomasyon alanında hizmet veriyorsanız, bölgenizdeki doğrulanmış talepler doğrudan size gelsin. Uygun aylık üyelik, yalnızca iletilen talep kadar ödeme.",
+      "Raf veya otomasyon alanında hizmet veriyorsanız, bölgenizdeki kontrol edilmiş talepler doğrudan size gelsin. Uygun aylık üyelik, yalnızca iletilen talep kadar ödeme.",
     supplierCta: "Anlaşmalı firma olun",
   },
   landing: {
@@ -182,8 +182,8 @@ export const tr = {
     afterTitle: "Formu gönderdikten sonra",
     after: [
       { t: "Talebiniz bize ulaşır", d: "Bilgilerinizi kontrol ederiz." },
-      { t: "Sizi ararız", d: "En geç 1 iş günü içinde ihtiyacınızı netleştiririz." },
-      { t: "Teklifler gelir", d: `En fazla ${MAX} uygun firma size teklif sunar.` },
+      { t: "Firmalara iletilir", d: `En geç 24 saat içinde uygun en fazla ${MAX} firmaya iletilir.` },
+      { t: "Firmalar sizi arar", d: "Firmalar sizinle doğrudan iletişime geçer ve teklif sunar." },
     ],
   },
   category: {
@@ -193,7 +193,7 @@ export const tr = {
       titleHighlight: "birden fazla teklif",
       titleB: "alın",
       subtitle:
-        "Palet rafından mezanine, yeni depodan mevcut depoya eklemeye kadar. Ölçüleri bilmiyorsanız sorun değil: fotoğraf yükleyin, gerisini birlikte netleştirelim.",
+        "Palet rafından mezanine, yeni depodan mevcut depoya eklemeye kadar. Ölçüleri bilmiyorsanız sorun değil: fotoğraf yükleyin, firmalar gerekirse keşfe gelsin.",
       bullets: ["Ücretsiz", "Bağlayıcı değil", "Montajlı / montajsız", "Türkiye geneli"],
       asideTitle: "Hangi raf bana uygun?",
       aside: [
@@ -237,7 +237,8 @@ export const tr = {
       timeline: "Ne zaman ihtiyacınız var?",
       budget: "Tahmini bütçe",
       s2: "Depo bilgileri",
-      s2Hint: "Bilmediğiniz alanları boş bırakabilirsiniz; fotoğraf veya plan yüklemeniz yeterli.",
+      s2Hint: "Fotoğraf veya plan yüklemeniz yeterli; ölçüleri biliyorsanız aşağıya ekleyin.",
+      more: "Ölçüleri biliyorsanız ekleyin",
       depoEn: "Depo eni",
       depoBoy: "Depo boyu",
       tavan: "Tavan yüksekliği",
@@ -262,6 +263,7 @@ export const tr = {
       teslim: "Teslim beklentisi",
       s2: "Ürün listesi",
       s2Hint: "Listeyi buraya yazabilir veya Excel / PDF olarak yükleyebilirsiniz.",
+      more: "Marka tercihiniz varsa ekleyin",
       urunListesi: "Ürün kodu ve adet",
       urunListesiPh: "Her satıra bir ürün yazın, ör.\nLC1D18M7 kontaktör - 10 adet\nATV320U22N4B sürücü - 2 adet",
       files: "Malzeme listesi, proje veya fotoğraf",
@@ -271,13 +273,11 @@ export const tr = {
     },
     contact: {
       title: "İletişim bilgileri",
-      hint: "Uzmanımız bu bilgilerle sizi arayıp ihtiyacınızı netleştirecek.",
+      hint: "Talebinizi ilettiğimiz firmalar bu bilgilerle sizinle iletişime geçecek.",
       name: "Ad soyad",
       namePh: "Adınız ve soyadınız",
       company: "Firma adı",
       companyPh: "Firma / işletme adı",
-      taxNo: "Firma vergi no",
-      taxNoHelp: "Doğrulamayı hızlandırır; teklifler daha çabuk gelir",
       phone: "Telefon",
       phonePh: "0532 123 45 67",
       email: "E-posta",
@@ -296,8 +296,7 @@ export const tr = {
     termsB: "'nı kabul etmiş olursunuz.",
     declarationA: "",
     declarationLink: "Kullanım Koşulları",
-    declarationB: "'nı kabul ediyorum; verdiğim bilgilerin doğru olduğunu ve gerçek bir satın alma ihtiyacı için talep oluşturduğumu beyan ederim.",
-    evidence: "Onaylarınız tarih, saat ve IP adresiyle kayıt altına alınır. Sahte talepler firmalarla paylaşılmaz.",
+    declarationB: "'nı kabul ediyorum; bilgilerimin doğru olduğunu ve gerçek bir ihtiyaç için teklif istediğimi onaylıyorum.",
     file: {
       choose: "Dosya seçin veya fotoğraf çekin",
       clear: "Seçimi temizle",
@@ -308,9 +307,9 @@ export const tr = {
   thanks: {
     title: "Talebiniz alındı, teşekkürler!",
     number: "Talep numaranız:",
-    callA: "Uzmanımız",
-    callB: "sizi arayacak. Telefonunuzun açık olduğundan emin olun; bilinmeyen numaradan gelen aramayı kaçırmayın.",
-    callWhen: "en geç 1 iş günü içinde",
+    callA: "Talebiniz",
+    callB: "uygun firmalara iletilecek. Firmalar sizi doğrudan arayacak; telefonunuzun açık olduğundan emin olun ve bilinmeyen numaralardan gelen aramaları kaçırmayın.",
+    callWhen: "en geç 24 saat içinde",
     whatsapp: "WhatsApp ile ekleme yap",
     whatsappText: (no: string) => `Merhaba, ${no} numaralı talebim hakkında yazıyorum.`,
     other: (label: string) => `${label} için de teklif al`,
@@ -319,7 +318,7 @@ export const tr = {
     eyebrow: "Anlaşmalı firma olun",
     titleA: "Müşteri aramayın,",
     titleB: "talep size gelsin",
-    sub: "Depo rafı veya otomasyon alanında hizmet veriyorsanız anlaşmalı firmamız olun. Bölgenizdeki doğrulanmış talepler doğrudan size gelsin.",
+    sub: "Depo rafı veya otomasyon alanında hizmet veriyorsanız anlaşmalı firmamız olun. Bölgenizdeki kontrol edilmiş talepler doğrudan size gelsin.",
     howTitle: "Nasıl çalışıyoruz?",
     how: [
       { t: "Başvurun", d: "Sizi arayıp tanışalım; hizmet bölgenizi ve uzmanlığınızı konuşalım." },
@@ -327,7 +326,7 @@ export const tr = {
       { t: "Talepler gelsin", d: "Ay sonunda tek fatura ve ayrıntılı ekstre; geçersiz talepler ücretsiz." },
     ],
     points: [
-      { t: "Doğrulanmış talepler", d: "Her talebi size iletmeden önce müşteriyi arayıp ihtiyacı netleştiriyoruz." },
+      { t: "Kontrol edilmiş talepler", d: "Her talep iletilmeden önce kontrol edilir; geçersiz talepler ücretlendirilmez." },
       { t: "Bölgenize uygun", d: "Yalnızca hizmet verdiğiniz bölge ve kategorideki talepler gelir." },
       { t: "Sınırlı rekabet", d: `Bir talep en fazla ${MAX} firmaya iletilir; fiyat savaşına boğulmazsınız.` },
     ],

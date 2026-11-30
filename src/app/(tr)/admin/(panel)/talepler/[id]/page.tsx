@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
-import { Card, CategoryBadge, StatusBadge, btnDanger, btnPrimary, btnSecondary, inputCls } from "@/components/admin/ui";
+import { ArrowLeft, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } from "@/components/admin/ui";
 import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -13,7 +13,7 @@ import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLi
 import { getLead, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
 import { extOf } from "@/lib/upload-rules";
 import { site } from "@/config/site";
-import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction, verifyLeadAction } from "@/actions/admin";
+import { deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
 import { SaleStatusControl } from "@/components/admin/sale-status";
 
 export async function generateMetadata({ params }: PageProps<"/admin/talepler/[id]">): Promise<Metadata> {
@@ -33,12 +33,8 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
     listSuppliers({ activeOnly: true }),
     leadRiskSignals(lead),
   ]);
-  const blockedReason =
-    lead.status === "gecersiz"
-      ? "Bu talep geçersiz olarak işaretli; firmalara iletilemez."
-      : lead.channel === "form" && !lead.verified_at
-        ? "Talebi firmaya iletmeden önce müşteriyi arayıp sağdaki \"Güvenlik ve doğrulama\" kartından doğrulayın."
-        : undefined;
+  const blockedReason = lead.status === "gecersiz" ? "Bu talep geçersiz olarak işaretli; firmalara iletilemez." : undefined;
+  const warnCount = risks.filter((r) => r.level === "warn").length;
 
   const fullText = leadSummaryText(lead, { includeContact: true });
   const teaserText = leadSummaryText(lead, { includeContact: false });
@@ -177,6 +173,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
             )}
             <AddSaleForm
               blockedReason={blockedReason}
+              warnCount={warnCount}
               leadId={lead.id}
               currentCount={sales.length}
               max={site.maxSuppliersPerLead}
@@ -203,7 +200,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
         </div>
 
         <div className="space-y-6">
-          <Card title="Güvenlik ve doğrulama" className={lead.verified_at ? "" : "border-brand-300 ring-2 ring-brand-100"}>
+          <Card title="Güvenlik kontrolü" className={warnCount ? "border-rose-300 ring-2 ring-rose-100" : ""}>
             {risks.length > 0 && (
               <ul className="mb-4 space-y-1.5 text-sm">
                 {risks.map((r) => (
@@ -232,30 +229,22 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                 {lead.user_agent ? ` · ${lead.user_agent.slice(0, 80)}` : ""}
               </p>
             </div>
-            {lead.verified_at ? (
-              <p className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
-                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                <span>
-                  Müşteriyle görüşüldü, talep doğrulandı · {formatDate(lead.verified_at)}
-                  {lead.verify_note ? ` · ${lead.verify_note}` : ""}
-                </span>
+            {risks.every((r) => r.level !== "warn") && (
+              <p className="mb-3 flex items-start gap-2 text-sm text-emerald-800">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                Otomatik kontrollerde kırmızı uyarı yok.
               </p>
-            ) : (
-              <form action={verifyLeadAction} className="space-y-2">
-                <input type="hidden" name="id" value={lead.id} />
-                <p className="text-sm font-semibold text-ink-900">Firmaya iletmeden önce kontrol edin</p>
-                <ul className="list-disc space-y-0.5 pl-5 text-xs text-slate-600">
-                  <li>Müşteriyi arayın: talebi kendisi mi oluşturdu, ihtiyaç ve zamanlama gerçek mi?</li>
-                  <li>Firma gerçek mi? Web sitesi, Google Haritalar kaydı; vergi no verildiyse GİB&apos;de unvanla eşleşiyor mu?</li>
-                  <li>Ödemeyi kim, nasıl yapacak? Şahsi hesaptan ödeme, aşırı acele, &quot;önce malı gönderin&quot; gibi işaretlere dikkat.</li>
-                </ul>
-                <input name="verifyNote" maxLength={300} placeholder="Not (ör. 14:20'de arandı, satın alma müdürü)" className={inputCls} />
-                <button className={btnPrimary}>
-                  <BadgeCheck className="h-4 w-4" aria-hidden /> Müşteriyle görüştüm, talep gerçek
-                </button>
-                <p className="text-xs text-slate-500">Sahteyse durumunu &quot;Geçersiz / spam&quot; yapın; firmalara iletilmez.</p>
-              </form>
             )}
+            <p className="text-sm font-semibold text-ink-900">İletmeden önce 30 saniyelik bakış</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-slate-600">
+              <li>Firma adı gerçek mi? Google&apos;da veya Google Haritalar&apos;da bir arama yeterli.</li>
+              <li>Talep mantıklı mı? Miktar, şehir ve zamanlama birbirini tutuyor mu?</li>
+              <li>Kırmızı uyarı varsa emin değilseniz iletmeyin; sahteyse durumunu &quot;Geçersiz / spam&quot; yapın.</li>
+            </ul>
+            <p className="mt-3 text-xs text-slate-500">
+              Firma sahte veya ulaşılamayan bir talebe itiraz ederse, &quot;Firmalara iletim ve ücret&quot; kartında o iletimin durumunu &quot;Ücretsiz / geçersiz&quot;
+              yapın; ücret ekstreden düşer.
+            </p>
           </Card>
 
           <Card title="Müşteri">

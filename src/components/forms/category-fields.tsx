@@ -6,7 +6,7 @@ import {
 } from "@/lib/catalog";
 import { ACCEPT_ATTR } from "@/lib/upload-rules";
 import { useDict, useLang } from "@/i18n/client";
-import { ChoiceCards, CheckboxLine, FileField, FormSection, SelectField, TextArea, TextField } from "./fields";
+import { ChoiceCards, CheckboxLine, FileField, FormSection, MoreDetails, SelectField, TextArea, TextField } from "./fields";
 import { LeadForm } from "./lead-form";
 
 export function RafForm({ defaultRafTipi }: { defaultRafTipi?: string } = {}) {
@@ -33,18 +33,23 @@ export function RafFields({ startStep = 1, defaultRafTipi }: { startStep?: numbe
       </FormSection>
 
       <FormSection step={startStep + 1} title={t.s2} hint={t.s2Hint}>
-        <TextField name="depoEn" label={t.depoEn} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 20`} />
-        <TextField name="depoBoy" label={t.depoBoy} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 40`} />
-        <TextField name="tavan" label={t.tavan} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 9`} />
-        <TextField name="kapasite" label={t.kapasite} optional placeholder={t.kapasitePh} />
-        <SelectField name="paletTipi" label={t.paletTipi} options={L(PALET_TIPLERI)} optional placeholder={d.select} />
-        <TextField name="paletAgirligi" label={t.paletAgirligi} optional inputMode="numeric" suffix="kg" placeholder={`${t.ex} 1000`} />
-        <SelectField name="forklift" label={t.forklift} options={L(FORKLIFT_TIPLERI)} optional placeholder={d.select} />
-        <SelectField name="montaj" label={t.montaj} options={L(MONTAJ_SECENEKLERI)} optional placeholder={d.select} />
-        <CheckboxLine name="ikinciEl" value="evet">
-          {t.ikinciEl}
-        </CheckboxLine>
         <FileField name="dosyalar" label={t.files} accept={ACCEPT_ATTR} help={t.filesHelp} />
+        <MoreDetails
+          label={t.more}
+          names={["depoEn", "depoBoy", "tavan", "kapasite", "paletTipi", "paletAgirligi", "forklift", "montaj", "ikinciEl"]}
+        >
+          <TextField name="depoEn" label={t.depoEn} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 20`} />
+          <TextField name="depoBoy" label={t.depoBoy} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 40`} />
+          <TextField name="tavan" label={t.tavan} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 9`} />
+          <TextField name="kapasite" label={t.kapasite} optional placeholder={t.kapasitePh} />
+          <SelectField name="paletTipi" label={t.paletTipi} options={L(PALET_TIPLERI)} optional placeholder={d.select} />
+          <TextField name="paletAgirligi" label={t.paletAgirligi} optional inputMode="numeric" suffix="kg" placeholder={`${t.ex} 1000`} />
+          <SelectField name="forklift" label={t.forklift} options={L(FORKLIFT_TIPLERI)} optional placeholder={d.select} />
+          <SelectField name="montaj" label={t.montaj} options={L(MONTAJ_SECENEKLERI)} optional placeholder={d.select} />
+          <CheckboxLine name="ikinciEl" value="evet">
+            {t.ikinciEl}
+          </CheckboxLine>
+        </MoreDetails>
       </FormSection>
     </>
   );
@@ -69,9 +74,11 @@ export function OtomasyonFields({ startStep = 1, defaultTalepTuru }: { startStep
     <>
       <FormSection step={startStep} title={t.s1}>
         <ChoiceCards name="talepTuru" label={t.talepTuru} options={L(OTOMASYON_TALEP_TURLERI)} defaultValue={defaultTalepTuru} />
-        <ChoiceCards name="markalar" label={t.markalar} type="checkbox" options={L(MARKALAR)} optional columns={3} help={d.multiHelp} />
-        <SelectField name="muadil" label={t.muadil} options={L(MUADIL_SECENEKLERI)} optional placeholder={d.select} />
         <SelectField name="teslim" label={t.teslim} options={L(TESLIM_SECENEKLERI)} placeholder={d.select} />
+        <MoreDetails label={t.more} names={["markalar", "muadil"]}>
+          <ChoiceCards name="markalar" label={t.markalar} type="checkbox" options={L(MARKALAR)} optional columns={3} help={d.multiHelp} />
+          <SelectField name="muadil" label={t.muadil} options={L(MUADIL_SECENEKLERI)} optional placeholder={d.select} />
+        </MoreDetails>
       </FormSection>
 
       <FormSection step={startStep + 1} title={t.s2} hint={t.s2Hint}>

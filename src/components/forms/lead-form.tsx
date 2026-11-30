@@ -75,7 +75,6 @@ export function LeadForm({
           <TextField name="email" label={t.contact.email} optional type="email" inputMode="email" autoComplete="email" placeholder={t.contact.emailPh} />
           <SelectField name="city" label={t.contact.city} options={ILLER} placeholder={t.selectProvince} />
           <TextField name="district" label={t.contact.district} optional placeholder={t.contact.districtPh} />
-          <TextField name="tax_no" label={t.contact.taxNo} optional inputMode="numeric" maxLength={14} help={t.contact.taxNoHelp} />
           <CheckboxLine name="declaration">
             {t.declarationA}
             {t.declarationA ? " " : ""}
@@ -118,7 +117,6 @@ export function LeadForm({
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden />
             {t.footnote}
           </p>
-          <p className="text-center text-xs text-slate-500">{t.evidence}</p>
         </div>
       </form>
     </FieldErrorsContext>

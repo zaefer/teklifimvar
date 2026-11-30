@@ -84,7 +84,7 @@ export const en: Dict = {
     chips: ["Free", "Non-binding", "Takes 2 minutes"],
     sample: {
       tag: "Sample request",
-      status: "● Verified",
+      status: `● Sent to ${MAX} suppliers`,
       title: "Pallet racking · 800 pallets",
       meta: "Kocaeli / Gebze OIZ · Installation included · Within 1 month",
       firm: (x: string) => `Racking supplier ${x}`,
@@ -96,7 +96,7 @@ export const en: Dict = {
     promises: [
       { t: "Free and non-binding", d: "You never pay to receive quotes." },
       { t: `Up to ${MAX} suppliers`, d: "Your details are never broadcast to everyone." },
-      { t: "Response within 1 business day", d: "Our specialist calls you to clarify your needs." },
+      { t: "Forwarded within 24 hours", d: "Your request goes to suitable suppliers, who contact you directly." },
       { t: "Partner suppliers", d: "We work with suppliers we know and have agreements with." },
     ],
     whyEyebrow: "Why Sana Teklifim Var?",
@@ -111,8 +111,8 @@ export const en: Dict = {
     ],
     withUsTitle: "With Sana Teklifim Var",
     withUs: [
-      "One form, 2 minutes; we handle the follow-up",
-      "Our specialist clarifies your needs and briefs suppliers fully",
+      "One form, 2 minutes; we find the right suppliers",
+      "Your needs reach suppliers as a clear, complete summary",
       "Comparable quotes based on the same information",
       `Your details are shared with at most ${MAX} selected suppliers`,
     ],
@@ -121,8 +121,8 @@ export const en: Dict = {
     howTitle: "The right quote in three steps",
     steps: [
       { t: "Describe your needs", d: "Fill in the 2-minute form. If you don't know the dimensions, a photo or a bill of materials is enough." },
-      { t: "We call to clarify", d: "Our specialist calls you within 1 business day to complete any missing details, so you don't have to repeat yourself." },
-      { t: "Compare the quotes", d: `Your request goes to up to ${MAX} suitable suppliers. Compare the quotes and work with whoever you choose.` },
+      { t: "We forward it to the right suppliers", d: `Within 24 hours we send your request to up to ${MAX} partner suppliers that fit your needs and region.` },
+      { t: "Suppliers contact you", d: "Suppliers contact you directly and visit the site if needed. Compare the quotes and work with whoever you choose." },
     ],
     catEyebrow: "What can you get quotes for?",
     catTitle: "From your warehouse to your control panels",
@@ -155,7 +155,7 @@ export const en: Dict = {
       { q: "How many suppliers receive my request?", a: `Up to ${MAX}. We match your request with the suppliers best suited to your needs and location.` },
       {
         q: "I don't know my warehouse dimensions. Can I still submit a request?",
-        a: "Yes. Upload a photo of your warehouse or describe it briefly. Our specialist will call you to clarify the details, and suppliers can carry out a site survey if needed.",
+        a: "Yes. Upload a photo of your warehouse or describe it briefly. Suppliers will call you to clarify the details and can carry out a site survey if needed.",
       },
       {
         q: "I have a bill of materials. How do I send it?",
@@ -170,10 +170,10 @@ export const en: Dict = {
     finalA: "Getting quotes takes",
     finalB: "2 minutes",
     finalC: ".",
-    finalSub: "Free and non-binding. Send your request today and our specialist will call you.",
+    finalSub: "Free and non-binding. Send your request today and suitable suppliers will contact you.",
     supplierTitle: "Are you a supplier? Become a partner.",
     supplierText:
-      "If you supply racking or automation, receive verified requests from your region directly. Affordable monthly membership, and you only pay for the requests you receive.",
+      "If you supply racking or automation, receive reviewed requests from your region directly. Affordable monthly membership, and you only pay for the requests you receive.",
     supplierCta: "Become a partner supplier",
   },
   landing: {
@@ -184,8 +184,8 @@ export const en: Dict = {
     afterTitle: "After you submit",
     after: [
       { t: "We receive your request", d: "We review your details." },
-      { t: "We call you", d: "Within 1 business day, we clarify your needs." },
-      { t: "Quotes arrive", d: `Up to ${MAX} suitable suppliers send you quotes.` },
+      { t: "It goes to suppliers", d: `Within 24 hours it is sent to up to ${MAX} suitable suppliers.` },
+      { t: "Suppliers contact you", d: "Suppliers contact you directly and send you quotes." },
     ],
   },
   category: {
@@ -195,7 +195,7 @@ export const en: Dict = {
       titleHighlight: "multiple racking quotes",
       titleB: "",
       subtitle:
-        "From pallet racking to mezzanines, for new warehouses or extensions. Don't know the dimensions? No problem: upload a photo and we'll work out the rest together.",
+        "From pallet racking to mezzanines, for new warehouses or extensions. Don't know the dimensions? No problem: upload a photo and suppliers can visit the site if needed.",
       bullets: ["Free", "Non-binding", "With or without installation", "Across Türkiye"],
       asideTitle: "Which racking suits me?",
       aside: [
@@ -239,7 +239,8 @@ export const en: Dict = {
       timeline: "When do you need it?",
       budget: "Estimated budget",
       s2: "Warehouse details",
-      s2Hint: "Leave blank anything you don't know; a photo or a layout plan is enough.",
+      s2Hint: "A photo or a layout plan is enough; add the dimensions below if you know them.",
+      more: "Add dimensions if you know them",
       depoEn: "Warehouse width",
       depoBoy: "Warehouse length",
       tavan: "Ceiling height",
@@ -264,6 +265,7 @@ export const en: Dict = {
       teslim: "Expected delivery",
       s2: "Parts list",
       s2Hint: "Type the list here or upload it as an Excel / PDF file.",
+      more: "Add a brand preference if you have one",
       urunListesi: "Part number and quantity",
       urunListesiPh: "One item per line, e.g.\nLC1D18M7 contactor - 10 pcs\nATV320U22N4B drive - 2 pcs",
       files: "Bill of materials, project files or photos",
@@ -273,13 +275,11 @@ export const en: Dict = {
     },
     contact: {
       title: "Contact details",
-      hint: "Our specialist will use these details to call you and clarify your request.",
+      hint: "The suppliers we forward your request to will use these details to contact you.",
       name: "Full name",
       namePh: "Your full name",
       company: "Company name",
       companyPh: "Company / business name",
-      taxNo: "Company tax number",
-      taxNoHelp: "Speeds up verification, so quotes arrive sooner",
       phone: "Phone",
       phonePh: "+90 532 123 45 67",
       email: "Email",
@@ -298,8 +298,7 @@ export const en: Dict = {
     termsB: ".",
     declarationA: "I accept the",
     declarationLink: "Terms of Use",
-    declarationB: " and declare that the information I have provided is accurate and that I am submitting this request for a genuine purchasing need.",
-    evidence: "Your confirmations are recorded with the date, time and IP address. Fake requests are never shared with suppliers.",
+    declarationB: " and confirm that my details are correct and that I need these quotes for a real purchase.",
     file: {
       choose: "Choose files or take a photo",
       clear: "Clear selection",
@@ -310,9 +309,9 @@ export const en: Dict = {
   thanks: {
     title: "Thank you, we have received your request!",
     number: "Your request number:",
-    callA: "Our specialist will call you",
-    callB: ". Please keep your phone on and don't miss calls from unknown numbers.",
-    callWhen: "within 1 business day",
+    callA: "Your request will be sent to suitable suppliers",
+    callB: ". The suppliers will contact you directly, so please keep your phone on and don't miss calls from unknown numbers.",
+    callWhen: "within 24 hours",
     whatsapp: "Add details on WhatsApp",
     whatsappText: (no: string) => `Hello, I'm writing about my request ${no}.`,
     other: (label: string) => `Also get ${label.toLowerCase()} quotes`,
@@ -321,7 +320,7 @@ export const en: Dict = {
     eyebrow: "Become a partner supplier",
     titleA: "Stop chasing customers,",
     titleB: "let requests come to you",
-    sub: "If you supply warehouse racking or automation, become one of our partner suppliers and receive verified requests from your region directly.",
+    sub: "If you supply warehouse racking or automation, become one of our partner suppliers and receive reviewed requests from your region directly.",
     howTitle: "How we work",
     how: [
       { t: "Apply", d: "We call to get to know you, your service area and your expertise." },
@@ -329,7 +328,7 @@ export const en: Dict = {
       { t: "Receive requests", d: "One invoice and a detailed statement at month end; invalid requests are free." },
     ],
     points: [
-      { t: "Verified requests", d: "We call every customer to clarify their needs before forwarding a request." },
+      { t: "Reviewed requests", d: "Every request is reviewed before it is forwarded; invalid requests are not charged." },
       { t: "Matched to your region", d: "You only receive requests in the regions and categories you serve." },
       { t: "Limited competition", d: `Each request goes to at most ${MAX} suppliers, so you are not dragged into a price war.` },
     ],
