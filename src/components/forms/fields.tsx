@@ -230,7 +230,21 @@ export function CheckboxLine({ name, value = "on", children, required }: { name:
 }
 
 
-export function FileField({ name, label, accept, help }: { name: string; label: string; accept: string; help?: string }) {
+export function FileField({
+  name,
+  label,
+  accept,
+  help,
+  optional = true,
+  multiple = true,
+}: {
+  name: string;
+  label: string;
+  accept: string;
+  help?: string;
+  optional?: boolean;
+  multiple?: boolean;
+}) {
   const error = useFieldError(name);
   const tf = useDict().form.file;
   const [files, setFiles] = useState<File[]>([]);
@@ -253,7 +267,7 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
 
   return (
     <div className="sm:col-span-2">
-      <Label htmlFor={name} optional>
+      <Label htmlFor={name} optional={optional}>
         {label}
       </Label>
       <label
@@ -263,7 +277,7 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
         <Paperclip className="h-6 w-6 text-slate-400" aria-hidden />
         <span className="mt-2 text-sm font-semibold text-ink-800">{tf.choose}</span>
         <span className="mt-1 text-xs text-slate-500">{help}</span>
-        <input id={name} name={name} type="file" multiple accept={accept} onChange={onChange} className="sr-only" />
+        <input id={name} name={name} type="file" multiple={multiple} accept={accept} onChange={onChange} className="sr-only" />
       </label>
       {files.length > 0 && (
         <ul className="mt-2 space-y-1">

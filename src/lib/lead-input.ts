@@ -33,6 +33,13 @@ export const MESSAGES = {
     tooManyLeads: "Kısa sürede çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin veya bizi arayın.",
     tooManyApps: "Kısa sürede çok fazla başvuru gönderildi. Lütfen daha sonra tekrar deneyin.",
     badCategory: "Geçersiz kategori.",
+    legalName: "Ticari unvanı yazın",
+    taxOffice: "Vergi dairesini yazın",
+    taxNo: "Geçerli bir vergi numarası (10 hane) veya T.C. kimlik numarası (11 hane) girin",
+    declaration: "Bilgilerin doğruluğunu beyan etmeniz gerekiyor",
+    terms: "Tedarikçi Koşulları'nı kabul etmeniz gerekiyor",
+    taxDoc: "Vergi levhanızı yükleyin (PDF veya fotoğraf)",
+    website: "Geçerli bir web adresi girin",
   },
   en: {
     number: "Enter a valid number",
@@ -54,6 +61,13 @@ export const MESSAGES = {
     tooManyLeads: "Too many requests were sent in a short time. Please try again in a few minutes or call us.",
     tooManyApps: "Too many applications were sent in a short time. Please try again later.",
     badCategory: "Invalid category.",
+    legalName: "Enter the registered company name",
+    taxOffice: "Enter the tax office",
+    taxNo: "Enter a valid Turkish tax number (10 digits) or national ID number (11 digits)",
+    declaration: "You must confirm that the information is accurate",
+    terms: "You must accept the Supplier Terms",
+    taxDoc: "Upload your tax certificate (vergi levhası) as a PDF or photo",
+    website: "Enter a valid web address",
   },
 } as const;
 export type FormLang = keyof typeof MESSAGES;

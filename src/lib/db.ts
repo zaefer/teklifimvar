@@ -131,6 +131,28 @@ const MIGRATIONS: string[][] = [
     `ALTER TABLE leads ADD COLUMN lang TEXT NOT NULL DEFAULT 'tr'`,
     `ALTER TABLE supplier_applications ADD COLUMN lang TEXT NOT NULL DEFAULT 'tr'`,
   ],
+  // 5: tedarikçi doğrulama: kimlik bilgileri, belgeler ve onay kayıtları (delil)
+  [
+    `ALTER TABLE supplier_applications ADD COLUMN legal_name TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN tax_office TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN tax_no TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN website TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN declaration_at TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN terms_accepted_at TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN terms_version TEXT`,
+    `ALTER TABLE supplier_applications ADD COLUMN user_agent TEXT`,
+    `CREATE TABLE application_files (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      application_id INTEGER NOT NULL,
+      kind TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      stored_name TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE INDEX idx_application_files_app ON application_files(application_id)`,
+    `ALTER TABLE suppliers ADD COLUMN application_id INTEGER`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {

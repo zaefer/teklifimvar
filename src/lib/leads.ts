@@ -52,6 +52,7 @@ export type Supplier = {
   payment_days: number;
   monthly_fee: number;
   fee_waive_if_no_leads: boolean;
+  application_id: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -100,6 +101,7 @@ function toSupplier(r: Record<string, unknown>): Supplier {
     payment_days: Number(r.payment_days ?? 15),
     monthly_fee: Number(r.monthly_fee ?? 0),
     fee_waive_if_no_leads: Number(r.fee_waive_if_no_leads ?? 1) === 1,
+    application_id: r.application_id == null ? null : Number(r.application_id),
   };
 }
 
@@ -247,6 +249,7 @@ export type SupplierInput = {
   payment_days: number;
   monthly_fee: number;
   fee_waive_if_no_leads: boolean;
+  application_id?: number | null;
 };
 
 export type SupplierWithTotals = Supplier & { sale_count: number; billed: number; to_invoice: number; receivable: number };
@@ -278,13 +281,13 @@ export async function getSupplier(id: number): Promise<Supplier | null> {
 export async function createSupplier(input: SupplierInput): Promise<number> {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, application_id, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
-      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, now, now,
+      input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, input.application_id ?? null, now, now,
     ],
   );
   return Number(res.lastInsertRowid);
@@ -390,35 +393,78 @@ export type SupplierApplication = {
   categories: CategoryKey[];
   message: string | null;
   status: string;
+  lang: "tr" | "en";
+  legal_name: string | null;
+  tax_office: string | null;
+  tax_no: string | null;
+  website: string | null;
+  consent_at: string;
+  declaration_at: string | null;
+  terms_accepted_at: string | null;
+  terms_version: string | null;
+  ip: string | null;
+  user_agent: string | null;
   created_at: string;
 };
 
+export type ApplicationFile = { id: number; application_id: number; kind: string; original_name: string; stored_name: string; size: number; created_at: string };
+
+function toApplication(r: Record<string, unknown>): SupplierApplication {
+  return {
+    ...(r as unknown as SupplierApplication),
+    id: Number(r.id),
+    categories: String(r.categories ?? "").split(",").filter(Boolean) as CategoryKey[],
+  };
+}
+
 export async function createApplication(input: {
-  company: string; contact_name: string; phone: string; email: string; city: string; categories: CategoryKey[]; message: string; ip: string; lang?: "tr" | "en";
+  company: string; contact_name: string; phone: string; email: string; city: string; categories: CategoryKey[]; message: string;
+  ip: string; userAgent: string; lang?: "tr" | "en"; legal_name: string; tax_office: string; tax_no: string; website: string;
+  termsVersion: string;
 }) {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO supplier_applications (company, contact_name, phone, email, city, categories, message, consent_at, ip, created_at, lang)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [input.company, input.contact_name, input.phone, input.email || null, input.city || null, input.categories.join(","), input.message || null, now, input.ip, now, input.lang ?? "tr"],
+    `INSERT INTO supplier_applications (company, contact_name, phone, email, city, categories, message, consent_at, ip, created_at, lang,
+       legal_name, tax_office, tax_no, website, declaration_at, terms_accepted_at, terms_version, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      input.company, input.contact_name, input.phone, input.email || null, input.city || null, input.categories.join(","),
+      input.message || null, now, input.ip, now, input.lang ?? "tr",
+      input.legal_name, input.tax_office, input.tax_no, input.website || null, now, now, input.termsVersion, input.userAgent,
+    ],
   );
   return Number(res.lastInsertRowid);
 }
 
-export async function listApplications(status = "yeni"): Promise<SupplierApplication[]> {
-  const rows = await all("SELECT * FROM supplier_applications WHERE status = ? ORDER BY created_at DESC", [status]);
-  return rows.map((r) => ({
-    ...(r as unknown as SupplierApplication),
-    id: Number(r.id),
-    categories: String(r.categories ?? "").split(",").filter(Boolean) as CategoryKey[],
-  }));
+export async function addApplicationFiles(applicationId: number, kind: string, files: { originalName: string; storedName: string; size: number }[]) {
+  if (files.length === 0) return;
+  const now = nowIso();
+  await batch(
+    files.map((f) => ({
+      sql: "INSERT INTO application_files (application_id, kind, original_name, stored_name, size, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      args: [applicationId, kind, f.originalName, f.storedName, f.size, now],
+    })),
+  );
 }
 
-export async function getApplication(id: number) {
-  const list = await all("SELECT * FROM supplier_applications WHERE id = ?", [id]);
-  const r = list[0];
-  if (!r) return null;
-  return { ...(r as unknown as SupplierApplication), id: Number(r.id), categories: String(r.categories ?? "").split(",").filter(Boolean) as CategoryKey[] };
+export async function listApplicationFiles(applicationId: number): Promise<ApplicationFile[]> {
+  const rows = await all("SELECT * FROM application_files WHERE application_id = ? ORDER BY id", [applicationId]);
+  return rows.map((r) => ({ ...(r as unknown as ApplicationFile), id: Number(r.id), application_id: Number(r.application_id), size: Number(r.size) }));
+}
+
+export async function getApplicationFile(id: number): Promise<ApplicationFile | null> {
+  const r = await one("SELECT * FROM application_files WHERE id = ?", [id]);
+  return r ? { ...(r as unknown as ApplicationFile), id: Number(r.id), application_id: Number(r.application_id), size: Number(r.size) } : null;
+}
+
+export async function listApplications(status = "yeni"): Promise<SupplierApplication[]> {
+  const rows = await all("SELECT * FROM supplier_applications WHERE status = ? ORDER BY created_at DESC", [status]);
+  return rows.map(toApplication);
+}
+
+export async function getApplication(id: number): Promise<SupplierApplication | null> {
+  const r = await one("SELECT * FROM supplier_applications WHERE id = ?", [id]);
+  return r ? toApplication(r) : null;
 }
 
 export async function setApplicationStatus(id: number, status: "eklendi" | "arsiv") {

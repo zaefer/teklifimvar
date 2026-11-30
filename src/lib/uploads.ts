@@ -54,6 +54,24 @@ export async function saveFiles(leadId: number, files: File[]) {
   return saved;
 }
 
+/** Tedarikçi başvuru belgelerini kaydeder (uploads/basvuru-<id>/). */
+export async function saveApplicationFiles(applicationId: number, files: File[]) {
+  if (files.length === 0) return [];
+  const dir = path.join(UPLOAD_DIR, `basvuru-${applicationId}`);
+  await fs.mkdir(dir, { recursive: true });
+  const saved: { originalName: string; storedName: string; size: number }[] = [];
+  for (const f of files) {
+    const storedName = crypto.randomUUID() + extOf(f.name);
+    await fs.writeFile(path.join(dir, storedName), Buffer.from(await f.arrayBuffer()));
+    saved.push({ originalName: f.name.slice(0, 200), storedName, size: f.size });
+  }
+  return saved;
+}
+
+export function applicationFilePath(applicationId: number, storedName: string): string {
+  return path.join(UPLOAD_DIR, `basvuru-${applicationId}`, path.basename(storedName));
+}
+
 export function attachmentPath(leadId: number, storedName: string): string {
   // storedName her zaman uuid + uzantı; yine de yol dışına çıkmayı engelle.
   return path.join(UPLOAD_DIR, String(leadId), path.basename(storedName));

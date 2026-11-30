@@ -9,7 +9,8 @@ import { MonthActions } from "@/components/admin/month-actions";
 import { FeeStatusControl, SaleStatusControl } from "@/components/admin/sale-status";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthLabel, recentMonths, todayKey, whatsappLink, telHref } from "@/lib/format";
-import { listSuppliers } from "@/lib/leads";
+import { getApplication, listApplicationFiles, listSuppliers } from "@/lib/leads";
+import { ApplicationVerification } from "@/components/admin/application-verification";
 import { feeBalances } from "@/lib/fees";
 import { getStatement, statementText } from "@/lib/statement";
 
@@ -26,6 +27,8 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
   const { supplier } = st;
   const t = totals.find((x) => x.id === id);
   const fb = (await feeBalances([supplier])).get(supplier.id);
+  const application = supplier.application_id ? await getApplication(supplier.application_id) : null;
+  const applicationFiles = application ? await listApplicationFiles(application.id) : [];
   const toInvoice = (t?.to_invoice ?? 0) + (fb?.toInvoice ?? 0);
   const receivable = (t?.receivable ?? 0) + (fb?.receivable ?? 0);
   const months = recentMonths(12);
@@ -183,6 +186,11 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
               Ekstreyi faturanın ekine koyabilir ya da WhatsApp&apos;tan gönderebilirsiniz. Vade: fatura tarihinden itibaren {supplier.payment_days} gün.
             </p>
           </Card>
+          {application && (
+            <Card title="Başvuru ve doğrulama">
+              <ApplicationVerification app={application} files={applicationFiles} showChecklist={false} />
+            </Card>
+          )}
         </div>
       </div>
     </>

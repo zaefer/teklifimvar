@@ -7,7 +7,8 @@ import { ConfirmButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/catalog";
 import { formatDate, formatMoney, formatPhone, telHref } from "@/lib/format";
-import { listApplications, listSuppliers } from "@/lib/leads";
+import { listApplicationFiles, listApplications, listSuppliers } from "@/lib/leads";
+import { ApplicationVerification } from "@/components/admin/application-verification";
 import { feeBalances } from "@/lib/fees";
 import { archiveApplicationAction } from "@/actions/admin";
 
@@ -26,6 +27,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
     receivable: s.receivable + (fees.get(s.id)?.receivable ?? 0),
   }));
   const app = fromApp ? applications.find((a) => a.id === fromApp) : undefined;
+  const appFiles = new Map(await Promise.all(applications.map(async (a) => [a.id, await listApplicationFiles(a.id)] as const)));
 
   return (
     <>
@@ -35,24 +37,35 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
         <Card title={`Yeni firma başvuruları (${applications.length})`} className="mb-6 border-brand-300">
           <ul className="divide-y divide-slate-100">
             {applications.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink-900">{a.company}</p>
-                  <p className="text-xs text-slate-500">
-                    {a.contact_name} · <a href={telHref(a.phone)} className="underline">{formatPhone(a.phone)}</a>
-                    {a.city ? ` · ${a.city}` : ""} · {a.categories.map((c) => CATEGORIES[c]?.short).join(", ")} · {formatDate(a.created_at)}
-                  </p>
-                  {a.message && <p className="mt-1 text-sm text-slate-600">{a.message}</p>}
+              <li key={a.id} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink-900">
+                      {a.company}
+                      {a.lang === "en" && <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">EN</span>}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {a.contact_name} · <a href={telHref(a.phone)} className="underline">{formatPhone(a.phone)}</a>
+                      {a.city ? ` · ${a.city}` : ""} · {a.categories.map((c) => CATEGORIES[c]?.short).join(", ")} · {formatDate(a.created_at)}
+                    </p>
+                    {a.message && <p className="mt-1 text-sm text-slate-600">{a.message}</p>}
+                  </div>
+                  <Link href={`/admin/firmalar?basvuru=${a.id}#yeni-firma`} className={btnSecondary}>
+                    Firma olarak ekle
+                  </Link>
+                  <form action={archiveApplicationAction}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <ConfirmButton message="Başvuru arşivlensin mi?" className="text-sm font-semibold text-slate-400 hover:text-slate-700">
+                      Arşivle
+                    </ConfirmButton>
+                  </form>
                 </div>
-                <Link href={`/admin/firmalar?basvuru=${a.id}#yeni-firma`} className={btnSecondary}>
-                  Firma olarak ekle
-                </Link>
-                <form action={archiveApplicationAction}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <ConfirmButton message="Başvuru arşivlensin mi?" className="text-sm font-semibold text-slate-400 hover:text-slate-700">
-                    Arşivle
-                  </ConfirmButton>
-                </form>
+                <details className="mt-2 rounded-lg border border-slate-200 p-3" open={applications.length === 1}>
+                  <summary className="cursor-pointer text-sm font-semibold text-ink-800">Kimlik bilgileri, belgeler ve onaylar</summary>
+                  <div className="mt-3">
+                    <ApplicationVerification app={a} files={appFiles.get(a.id) ?? []} />
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
@@ -116,6 +129,9 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/admin/
                       city: app.city,
                       categories: app.categories,
                       notes: app.message,
+                      legal_name: app.legal_name,
+                      tax_office: app.tax_office,
+                      tax_no: app.tax_no,
                     }
                   : {}
               }

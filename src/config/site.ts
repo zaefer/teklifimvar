@@ -25,6 +25,8 @@ export const site = {
   mersis: process.env.NEXT_PUBLIC_COMPANY_MERSIS ?? "",
   /** Bir talebin en fazla kaç firmaya iletileceği (sitede vaat edilir). */
   maxSuppliersPerLead: 3,
+  /** Tedarikçi Koşulları'nın sürümü: metin değiştiğinde güncelleyin (onay kayıtlarında saklanır). */
+  supplierTermsVersion: "2026-11-30",
   /** Talep sonrası geri dönüş sözü. */
   callbackPromise: "en geç 1 iş günü içinde",
 };

@@ -69,7 +69,7 @@ docker run -d --name teklifimvar -p 3000:3000 \
 
 - [ ] `ADMIN_PASSWORD` (güçlü) ve `SESSION_SECRET` (`openssl rand -hex 32`)
 - [ ] Künye: şirket unvanı, adres, telefon, vergi no/dairesi, varsa MERSİS (`NEXT_PUBLIC_COMPANY_*`, `NEXT_PUBLIC_CONTACT_PHONE`)
-- [ ] Kullanım koşullarını (`src/views/terms.tsx`) bir hukukçuya kontrol ettirin
+- [ ] Kullanım koşullarını (`src/views/terms.tsx`) ve Tedarikçi Koşulları'nı (`src/views/supplier-terms.tsx`) bir hukukçuya kontrol ettirin
 - [ ] KVKK aydınlatma metnini (`src/app/kvkk/page.tsx`) bir hukukçuya kontrol ettirin
 - [ ] WhatsApp numarası ve iletişim e-postası
 - [ ] Telegram bildirimi: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
@@ -95,6 +95,16 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 1. Telegram'da **@BotFather**'a `/newbot` yazın, bir ad verin; size bir **token** verir → `TELEGRAM_BOT_TOKEN`.
 2. Oluşan bota bir mesaj atın.
 3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
+
+## Tedarikçi doğrulama
+
+Firma başvuru formunda (`/firma-ol`, `/en/suppliers`):
+- Ticari unvan, vergi dairesi ve vergi no / T.C. kimlik no zorunludur; numara kontrol hanesiyle doğrulanır (uydurma numaralar reddedilir).
+- Vergi levhası yüklemek zorunludur; ticaret sicil gazetesi, faaliyet belgesi vb. isteğe bağlıdır. Belgeler `DATA_DIR/uploads/basvuru-<id>/` altında saklanır ve yalnızca panelden açılabilir.
+- Üç zorunlu onay: doğruluk ve yetki beyanı, **Tedarikçi Koşulları** (`/firma-kosullari`) ve KVKK. Her onay tarih/saat, IP, tarayıcı bilgisi ve koşulların sürümüyle kaydedilir (delil).
+- Koşulları değiştirirseniz `src/config/site.ts` içindeki `supplierTermsVersion` değerini güncelleyin.
+
+Panelde başvurunun "Kimlik bilgileri, belgeler ve onaylar" bölümünden belgeleri açın ve kontrol listesini uygulayın; "Firma olarak ekle" bilgileri ön doldurur ve firmayı başvurusuyla ilişkilendirir.
 
 ## Diller (Türkçe / İngilizce)
 

@@ -18,6 +18,7 @@ export const PAGES = {
   firmaOlThanks: { tr: "/firma-ol/tesekkurler", en: "/en/suppliers/thank-you" },
   kvkk: { tr: "/kvkk", en: "/en/privacy" },
   terms: { tr: "/kullanim-kosullari", en: "/en/terms" },
+  supplierTerms: { tr: "/firma-kosullari", en: "/en/supplier-terms" },
   thanks: { tr: "/tesekkurler", en: "/en/thank-you" },
 } as const;
 export type PageKey = keyof typeof PAGES;

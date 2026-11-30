@@ -230,8 +230,8 @@ export async function createSupplierAction(_prev: AdminFormState, formData: Form
   await requireAdmin();
   const input = readSupplier(formData);
   if ("error" in input) return { error: input.error };
-  const id = await createSupplier(input);
   const appId = int(formData.get("applicationId"));
+  const id = await createSupplier({ ...input, application_id: appId || null });
   if (appId) await setApplicationStatus(appId, "eklendi");
   revalidatePath("/admin", "layout");
   redirect(`/admin/firmalar/${id}`);

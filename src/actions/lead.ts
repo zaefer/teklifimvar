@@ -5,11 +5,12 @@ import { after } from "next/server";
 import * as z from "zod";
 import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory } from "@/lib/catalog";
 import { leadCode } from "@/lib/format";
-import { createLead, getLead, leadBriefText, leadSummaryText, createApplication, addAttachments } from "@/lib/leads";
+import { createLead, getLead, leadBriefText, leadSummaryText, createApplication, addAttachments, addApplicationFiles } from "@/lib/leads";
 import { site } from "@/config/site";
 import { fieldErrorsOf, formLang, parseLeadForm, readForm, schemasFor, type FormLang } from "@/lib/lead-input";
 import { pagePath } from "@/i18n/config";
-import { pickFiles, saveFiles } from "@/lib/uploads";
+import { pickFiles, saveApplicationFiles, saveFiles } from "@/lib/uploads";
+import { isValidTaxId } from "@/lib/tax-id";
 import { getClientInfo, rateLimit } from "@/lib/request";
 import { notifyAdmin } from "@/lib/notify";
 
@@ -94,6 +95,20 @@ function applicationSchema(lang: FormLang) {
   const S = schemasFor(lang);
   return z.object({
     company: z.string().trim().min(2, S.M.company).max(150),
+    legal_name: z.string().trim().min(3, S.M.legalName).max(250),
+    tax_office: z.string().trim().min(2, S.M.taxOffice).max(100),
+    tax_no: z
+      .string()
+      .transform((v) => v.replace(/\s/g, ""))
+      .refine((v) => isValidTaxId(v), S.M.taxNo),
+    website: z
+      .string()
+      .trim()
+      .max(200)
+      .default("")
+      .refine((v) => v === "" || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v), S.M.website),
+    declaration: z.literal("on", { error: S.M.declaration }),
+    terms: z.literal("on", { error: S.M.terms }),
     contact_name: z.string().trim().min(3, S.M.contactName).max(100),
     phone: S.phone,
     email: S.email,
@@ -110,18 +125,31 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   const thanks = pagePath(lang, "firmaOlThanks");
   if (looksLikeBot(formData)) redirect(thanks);
   const parsed = applicationSchema(lang).safeParse(readForm(formData, ["categories"]));
-  if (!parsed.success) return { error: M.checkFields, fieldErrors: fieldErrorsOf(parsed.error) };
-  const { ip } = await getClientInfo();
+  const fieldErrors: Record<string, string> = parsed.success ? {} : fieldErrorsOf(parsed.error);
+
+  // Belgeler: vergi levhası zorunlu, diğerleri isteğe bağlı.
+  const taxDoc = pickFiles(formData, "vergiLevhasi", lang);
+  const otherDocs = pickFiles(formData, "belgeler", lang);
+  if (taxDoc.error) fieldErrors.vergiLevhasi = taxDoc.error;
+  else if (taxDoc.files.length === 0) fieldErrors.vergiLevhasi = M.taxDoc;
+  if (otherDocs.error) fieldErrors.belgeler = otherDocs.error;
+
+  if (!parsed.success || Object.keys(fieldErrors).length > 0) return { error: M.checkFields, fieldErrors };
+  const { ip, userAgent } = await getClientInfo();
   if (!rateLimit(`app:${ip}`, 3, 10 * 60_000)) return { error: M.tooManyApps };
   const d = parsed.data;
   const categories = d.categories.filter(isCategory);
-  await createApplication({ ...d, categories, ip, lang });
+  const appId = await createApplication({ ...d, categories, ip, userAgent, lang, termsVersion: site.supplierTermsVersion });
+  await addApplicationFiles(appId, "vergi-levhasi", await saveApplicationFiles(appId, taxDoc.files));
+  await addApplicationFiles(appId, "diger", await saveApplicationFiles(appId, otherDocs.files));
   after(() =>
     notifyAdmin({
       subject: `Yeni firma başvurusu${lang === "en" ? " (İngilizce)" : ""} · ${d.company}`,
       brief: `Kategoriler: ${categories.map((c) => CATEGORIES[c].label).join(", ")}\nAyrıntılar panelde: ${site.url}/admin/firmalar`,
       full: [
         `Firma: ${d.company}`,
+        `Ticari unvan: ${d.legal_name}`,
+        `Vergi: ${d.tax_office} / ${d.tax_no}`,
         `Yetkili: ${d.contact_name}`,
         `Telefon: ${d.phone}`,
         d.email && `E-posta: ${d.email}`,
