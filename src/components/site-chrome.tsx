@@ -17,6 +17,19 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
+/** E-posta adresi; dar alanda "@" işaretinden sonra alt satıra geçer (kelime ortasından bölünmez). */
+export function EmailText({ email }: { email: string }) {
+  const at = email.indexOf("@");
+  if (at < 0) return <>{email}</>;
+  return (
+    <>
+      {email.slice(0, at + 1)}
+      <wbr />
+      {email.slice(at + 1)}
+    </>
+  );
+}
+
 /** Ana sayfadaki bir bölüme bağlantı (TR: /#x, EN: /en#x). */
 export function homeAnchor(lang: Lang, id: string) {
   const home = pagePath(lang, "home");
@@ -164,9 +177,9 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               </li>
             )}
             <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4" aria-hidden />
-              <a href={`mailto:${site.email}`} className="hover:text-white">
-                {site.email}
+              <Mail className="h-4 w-4 shrink-0" aria-hidden />
+              <a href={`mailto:${site.email}`} className="min-w-0 wrap-anywhere hover:text-white">
+                <EmailText email={site.email} />
               </a>
             </li>
           </ul>

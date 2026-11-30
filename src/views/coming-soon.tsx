@@ -1,6 +1,6 @@
 import { CircleCheck, Mail, MessageCircle, Phone } from "lucide-react";
 import { site } from "@/config/site";
-import { Imprint, LogoMark, Wordmark } from "@/components/site-chrome";
+import { EmailText, Imprint, LogoMark, Wordmark } from "@/components/site-chrome";
 import { telHref } from "@/lib/format";
 import { getDict } from "@/i18n";
 
@@ -61,17 +61,17 @@ export function ComingSoonView() {
                 <MessageCircle className="h-5 w-5" aria-hidden /> WhatsApp&apos;tan yazın
               </a>
             )}
-            <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="flex flex-col gap-2.5">
               <a
                 href={`mailto:${site.email}`}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15"
+                className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold wrap-anywhere text-white ring-1 ring-white/15 transition hover:bg-white/15"
               >
-                <Mail className="h-4 w-4" aria-hidden /> {site.email}
+                <Mail className="h-4 w-4 shrink-0" aria-hidden /> <span><EmailText email={site.email} /></span>
               </a>
               {site.phone && (
                 <a
                   href={telHref(site.phone)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold whitespace-nowrap text-white ring-1 ring-white/15 transition hover:bg-white/15"
                 >
                   <Phone className="h-4 w-4" aria-hidden /> {site.phone}
                 </a>
