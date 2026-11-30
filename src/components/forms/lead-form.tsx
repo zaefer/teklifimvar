@@ -109,6 +109,13 @@ export function LeadForm({
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden />
             {t.footnote}
           </p>
+          <p className="text-center text-xs text-slate-500">
+            {t.termsA}{" "}
+            <Link href={pagePath(lang, "terms")} target="_blank" className="underline hover:text-ink-900">
+              {t.termsLink}
+            </Link>
+            {t.termsB}
+          </p>
         </div>
       </form>
     </FieldErrorsContext>

@@ -5,7 +5,8 @@ import { after } from "next/server";
 import * as z from "zod";
 import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory } from "@/lib/catalog";
 import { leadCode } from "@/lib/format";
-import { createLead, getLead, leadSummaryText, createApplication, addAttachments } from "@/lib/leads";
+import { createLead, getLead, leadBriefText, leadSummaryText, createApplication, addAttachments } from "@/lib/leads";
+import { site } from "@/config/site";
 import { fieldErrorsOf, formLang, parseLeadForm, readForm, schemasFor, type FormLang } from "@/lib/lead-input";
 import { pagePath } from "@/i18n/config";
 import { pickFiles, saveFiles } from "@/lib/uploads";
@@ -79,10 +80,11 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
     if (!lead) return;
     const fileNote = files.length ? `\nEk dosya: ${files.length} adet` : "";
     const langNote = lang === "en" ? " (İngilizce)" : "";
-    await notifyAdmin(
-      `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}`,
-      leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote,
-    );
+    await notifyAdmin({
+      subject: `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}`,
+      full: leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote,
+      brief: leadBriefText(lead) + fileNote,
+    });
   });
 
   redirect(`${thanks}?k=${category}&no=${leadCode(id)}`);
@@ -115,9 +117,10 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   const categories = d.categories.filter(isCategory);
   await createApplication({ ...d, categories, ip, lang });
   after(() =>
-    notifyAdmin(
-      `Yeni firma başvurusu${lang === "en" ? " (İngilizce)" : ""} · ${d.company}`,
-      [
+    notifyAdmin({
+      subject: `Yeni firma başvurusu${lang === "en" ? " (İngilizce)" : ""} · ${d.company}`,
+      brief: `Kategoriler: ${categories.map((c) => CATEGORIES[c].label).join(", ")}\nAyrıntılar panelde: ${site.url}/admin/firmalar`,
+      full: [
         `Firma: ${d.company}`,
         `Yetkili: ${d.contact_name}`,
         `Telefon: ${d.phone}`,
@@ -128,7 +131,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
       ]
         .filter(Boolean)
         .join("\n"),
-    ),
+    }),
   );
   redirect(thanks);
 }

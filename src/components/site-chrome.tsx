@@ -123,6 +123,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               { href: pagePath(lang, "otomasyon"), l: t.footer.otoQuote },
               { href: pagePath(lang, "firmaOl"), l: t.footer.supplierApply },
               { href: pagePath(lang, "kvkk"), l: t.footer.privacy },
+              { href: pagePath(lang, "terms"), l: t.footer.terms },
             ].map((x) => (
               <li key={x.href}>
                 <Link href={x.href} className="hover:text-white">
@@ -161,11 +162,33 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs">
-          © {new Date().getFullYear()} {site.name}. {t.footer.rights}
-        </p>
+        <div className="mx-auto max-w-6xl space-y-1.5 px-4 py-5 text-xs leading-relaxed">
+          <Imprint lang={lang} />
+          <p>
+            © {new Date().getFullYear()} {site.name}. {t.footer.rights}
+          </p>
+        </div>
       </div>
     </footer>
+  );
+}
+
+/** Künye: işletmeci bilgileri (5651 / 6563 sayılı kanunlar gereği sitede bulunur). */
+function Imprint({ lang }: { lang: Lang }) {
+  const f = getDict(lang).footer;
+  if (!site.legalName) return null;
+  const parts = [
+    site.address && `${f.address}: ${site.address}`,
+    site.phone && `${f.phone}: ${site.phone}`,
+    site.taxNo && `${f.taxNo}: ${site.taxNo}${site.taxOffice ? ` (${site.taxOffice} ${f.taxOffice})` : ""}`,
+    site.mersis && `${f.mersis}: ${site.mersis}`,
+    `${lang === "en" ? "Email" : "E-posta"}: ${site.email}`,
+  ].filter(Boolean);
+  return (
+    <p>
+      {f.operatedBy} <strong className="font-semibold text-ink-100">{site.legalName}</strong>
+      {f.operatedBy2.startsWith(".") ? f.operatedBy2 : ` ${f.operatedBy2}`} {parts.join(" · ")}
+    </p>
   );
 }
 

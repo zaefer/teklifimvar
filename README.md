@@ -68,7 +68,8 @@ docker run -d --name teklifimvar -p 3000:3000 \
 ## Yayına almadan önce kontrol listesi
 
 - [ ] `ADMIN_PASSWORD` (güçlü) ve `SESSION_SECRET` (`openssl rand -hex 32`)
-- [ ] Şirket unvanı ve adresi (`NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT_PUBLIC_COMPANY_ADDRESS`)
+- [ ] Künye: şirket unvanı, adres, telefon, vergi no/dairesi, varsa MERSİS (`NEXT_PUBLIC_COMPANY_*`, `NEXT_PUBLIC_CONTACT_PHONE`)
+- [ ] Kullanım koşullarını (`src/views/terms.tsx`) bir hukukçuya kontrol ettirin
 - [ ] KVKK aydınlatma metnini (`src/app/kvkk/page.tsx`) bir hukukçuya kontrol ettirin
 - [ ] WhatsApp numarası ve iletişim e-postası
 - [ ] Telegram bildirimi: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`

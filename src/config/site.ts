@@ -13,9 +13,16 @@ export const site = {
   /** WhatsApp numarası, ülke koduyla ve boşluksuz: 905321234567. Boşsa WhatsApp butonu gösterilmez. */
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(/\D/g, ""),
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "info@teklifimvar.com",
-  /** KVKK metnindeki veri sorumlusu bilgileri. Yayına almadan önce doldurun. */
-  legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME ?? "[Şirket unvanı]",
-  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "[Şirket adresi]",
+  /**
+   * İşletmeci (künye) bilgileri: sitenin alt bilgisinde, KVKK metninde ve kullanım koşullarında görünür.
+   * 5651 ve 6563 sayılı kanunlar gereği sitede bulunmalıdır. Hostinger ortam değişkenlerinden doldurun.
+   */
+  legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME ?? "",
+  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "",
+  taxNo: process.env.NEXT_PUBLIC_COMPANY_TAX_NO ?? "",
+  taxOffice: process.env.NEXT_PUBLIC_COMPANY_TAX_OFFICE ?? "",
+  /** MERSİS numarası: yalnızca ticaret siciline kayıtlı işletmelerde vardır; yoksa boş bırakın. */
+  mersis: process.env.NEXT_PUBLIC_COMPANY_MERSIS ?? "",
   /** Bir talebin en fazla kaç firmaya iletileceği (sitede vaat edilir). */
   maxSuppliersPerLead: 3,
   /** Talep sonrası geri dönüş sözü. */
@@ -34,11 +41,17 @@ export const analytics = {
  */
 export function billing() {
   return {
-    legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME || site.legalName,
-    address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS || site.address,
-    taxOffice: process.env.BILLING_TAX_OFFICE ?? "",
-    taxNo: process.env.BILLING_TAX_NO ?? "",
+    legalName: site.legalName || "[Şirket unvanı]",
+    address: site.address || "[Şirket adresi]",
+    taxOffice: process.env.BILLING_TAX_OFFICE || site.taxOffice,
+    taxNo: process.env.BILLING_TAX_NO || site.taxNo,
     iban: process.env.BILLING_IBAN ?? "",
     vatRate: Number(process.env.KDV_ORANI ?? 20),
   };
 }
+
+/** Metinlerde kullanılacak işletmeci adı ve adresi (boşsa yer tutucu). */
+export const operator = {
+  name: site.legalName || "[Şirket unvanı]",
+  address: site.address || "[Şirket adresi]",
+};

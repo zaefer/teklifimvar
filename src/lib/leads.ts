@@ -1,6 +1,6 @@
 import "server-only";
 import { all, one, run, nowIso, batch, type Arg } from "./db";
-import { CATEGORIES, CHANNELS, DETAIL_FIELDS, ZAMAN_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type Channel, type LeadStatus, type SaleStatus } from "./catalog";
+import { CATEGORIES, CHANNELS, DETAIL_FIELDS, ZAMAN_SECENEKLERI, TESLIM_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type Channel, type LeadStatus, type SaleStatus } from "./catalog";
 import { formatPhone, leadCode, formatDate } from "./format";
 import { site } from "@/config/site";
 
@@ -470,6 +470,18 @@ export async function getStats(monthStart: string) {
 }
 
 /* ---------- Metin özetleri (bildirim / WhatsApp) ---------- */
+
+/** Kişisel veri içermeyen kısa özet (Telegram gibi yurt dışı servisler için). */
+export function leadBriefText(lead: Lead) {
+  const lines = [`${CATEGORIES[lead.category].label} · ${lead.city}`];
+  const first = DETAIL_FIELDS[lead.category][0];
+  const v = first ? formatDetailValue(first, lead.details[first.key]) : "";
+  if (v) lines.push(`${first.label}: ${v}`);
+  if (lead.timeline) lines.push(`Zaman: ${optionLabel(lead.category === "raf" ? ZAMAN_SECENEKLERI : TESLIM_SECENEKLERI, lead.timeline)}`);
+  if (lead.lang === "en") lines.push("Dil: İngilizce");
+  lines.push(`Ayrıntılar panelde: ${site.url}/admin/talepler/${lead.id}`);
+  return lines.join("\n");
+}
 
 export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adminUrl?: boolean } = { includeContact: true }) {
   const lines: string[] = [];

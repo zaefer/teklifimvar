@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
     { alts: PAGES.firmaOl, priority: 0.6 },
     { alts: PAGES.kvkk, priority: 0.2 },
+    { alts: PAGES.terms, priority: 0.2 },
   ];
   const abs = (p: string) => `${site.url}${p === "/" ? "" : p}`;
   return entries.flatMap(({ alts, priority }) =>

@@ -3,11 +3,11 @@ import nodemailer from "nodemailer";
 
 /**
  * Yeni talep / başvuru bildirimleri. Ayarlanmamış kanallar sessizce atlanır.
- *  - Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
- *  - E-posta: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO (isteğe bağlı SMTP_FROM)
+ *  - Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID — yalnızca kişisel veri içermeyen kısa özet gider (KVKK).
+ *  - E-posta: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO (isteğe bağlı SMTP_FROM) — tam metin.
  */
-export async function notifyAdmin(subject: string, text: string) {
-  const results = await Promise.allSettled([sendTelegram(`${subject}\n\n${text}`), sendEmail(subject, text)]);
+export async function notifyAdmin({ subject, full, brief }: { subject: string; full: string; brief: string }) {
+  const results = await Promise.allSettled([sendTelegram(`${subject}\n\n${brief}`), sendEmail(subject, full)]);
   for (const r of results) {
     if (r.status === "rejected") console.error("[bildirim] gönderilemedi:", r.reason);
   }

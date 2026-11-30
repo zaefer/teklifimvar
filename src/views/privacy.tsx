@@ -1,5 +1,5 @@
 import { PublicShell } from "@/components/site-chrome";
-import { site } from "@/config/site";
+import { operator, site } from "@/config/site";
 import { pageAlternates, type Lang } from "@/i18n";
 
 // NOT: Bu metin bir taslaktır. Yayına almadan önce bir hukukçuya kontrol ettirin ve
@@ -21,7 +21,7 @@ function PrivacyTr() {
         <p>
           Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (&ldquo;KVKK&rdquo;) uyarınca, {site.name} ({site.url})
           üzerinden talep veya başvuru oluşturan kişilerin kişisel verilerinin işlenmesine ilişkin olarak veri sorumlusu sıfatıyla{" "}
-          <strong>{site.legalName}</strong> (&ldquo;Şirket&rdquo;) tarafından hazırlanmıştır.
+          <strong>{operator.name}</strong> (&ldquo;Şirket&rdquo;) tarafından hazırlanmıştır.
         </p>
 
         <h2>1. İşlenen kişisel veriler</h2>
@@ -64,7 +64,7 @@ function PrivacyTr() {
         <p>KVKK m.11 uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK m.7 çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi nedeniyle aleyhinize bir sonuç doğmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
         <p>
           Başvurularınızı <a className="font-semibold text-ink-900 underline" href={`mailto:${site.email}`}>{site.email}</a> adresine
-          veya {site.address} adresine yazılı olarak iletebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
+          veya {operator.address} adresine yazılı olarak iletebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
         </p>
         <p>Açık rızanızı dilediğiniz zaman geri alabilirsiniz; geri alma, öncesinde yapılan işlemleri etkilemez.</p>
       </div>
@@ -82,7 +82,7 @@ function PrivacyEn() {
             <a className="font-semibold underline" href="/kvkk">Turkish version</a> prevails.
           </p>
           <p>
-            This notice has been prepared by <strong>{site.legalName}</strong> (the &ldquo;Company&rdquo;), as data controller, under the
+            This notice has been prepared by <strong>{operator.name}</strong> (the &ldquo;Company&rdquo;), as data controller, under the
             Turkish Personal Data Protection Law No. 6698 (&ldquo;KVKK&rdquo;), regarding the processing of personal data of people who submit
             requests or applications through {site.name} ({site.url}).
           </p>
@@ -135,7 +135,7 @@ function PrivacyEn() {
           </p>
           <p>
             You can send your requests in writing to <a className="font-semibold text-ink-900 underline" href={`mailto:${site.email}`}>{site.email}</a>{" "}
-            or to {site.address}. Your request will be concluded free of charge within 30 days at the latest.
+            or to {operator.address}. Your request will be concluded free of charge within 30 days at the latest.
           </p>
           <p>You can withdraw your explicit consent at any time; withdrawal does not affect processing carried out before it.</p>
         </div>
