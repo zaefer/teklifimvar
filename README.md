@@ -29,6 +29,8 @@ Node.js desteği **Business Web Hosting** ve **Cloud** paketlerinde var (Premium
    Hostinger her yeniden yüklemede uygulama klasörünü yeniler; veritabanı uygulama klasöründe kalırsa talepler silinir.
 2. hPanel → **Websites → Add website → Node.js Web App → Import Git repository**, GitHub'ı yetkilendirin ve `zaefer/teklifimvar` deposunu, `main` dalını seçin.
 3. **Build ayarları:** Framework `Next.js`, Node sürümü **22.x veya 24.x**, build komutu `npm run build`, çıktı klasörü `.next` (varsayılan).
+   Build komutu mutlaka `npm run build` olsun (`next build` değil): bu komut Webpack ile derler. Turbopack, Hostinger'ın build sunucularında
+   CSS'i işlerken "node process exited before we could connect to it" hatasıyla çöküyor; Webpack'te bu sorun yok.
 4. **Environment variables** bölümüne en az şunları girin:
    - `ADMIN_PASSWORD` · güçlü bir şifre
    - `SESSION_SECRET` · 64 karakterlik rastgele metin

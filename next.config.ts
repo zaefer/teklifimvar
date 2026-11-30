@@ -12,14 +12,6 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "30mb",
     },
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
