@@ -1,5 +1,5 @@
 import { SALE_STATUSES, SALE_STATUS_KEYS, type SaleStatus } from "@/lib/catalog";
-import { setFeeStatusAction, setSaleStatusAction } from "@/app/admin/actions";
+import { setFeeStatusAction, setSaleStatusAction } from "@/actions/admin";
 import { AutoSubmitSelect } from "./client-bits";
 
 /** Bir iletimin ücret durumunu değiştiren küçük açılır liste (seçince kaydeder). */

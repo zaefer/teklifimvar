@@ -33,9 +33,20 @@ export function leadCode(id: number | string): string {
   return "TV-" + String(id).padStart(5, "0");
 }
 
-/** Telefonu 10 haneye (5xxxxxxxxx / 2xxxxxxxxx) indirger; geçersizse null döner. */
+/**
+ * Telefonu normalize eder.
+ *  - Türkiye numaraları 10 haneye indirgenir: 5xxxxxxxxx / 2xxxxxxxxx
+ *  - Yurt dışı numaralar "+" ile yazılırsa "+<ülke kodu><numara>" olarak saklanır.
+ * Geçersizse null döner.
+ */
 export function normalizePhone(input: string): string | null {
-  let d = (input ?? "").replace(/\D/g, "");
+  const raw = (input ?? "").trim();
+  let d = raw.replace(/\D/g, "");
+  if (raw.startsWith("00")) d = d.slice(2);
+  const international = raw.startsWith("+") || raw.startsWith("00");
+  if (international && !d.startsWith("90")) {
+    return d.length >= 8 && d.length <= 15 ? `+${d}` : null;
+  }
   if (d.length === 12 && d.startsWith("90")) d = d.slice(2);
   if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
   if (d.length !== 10 || !/^[2-5]/.test(d)) return null;
@@ -44,12 +55,19 @@ export function normalizePhone(input: string): string | null {
 
 export function formatPhone(d: string | null | undefined): string {
   if (!d) return "";
+  if (d.startsWith("+")) return d;
   if (d.length !== 10) return d;
   return `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}`;
 }
 
-export function whatsappLink(phone10: string, text?: string): string {
-  const base = `https://wa.me/90${phone10}`;
+/** tel: bağlantısı için uluslararası biçim. */
+export function telHref(phone: string): string {
+  return phone.startsWith("+") ? `tel:${phone}` : `tel:+90${phone}`;
+}
+
+export function whatsappLink(phone: string, text?: string): string {
+  const digits = phone.startsWith("+") ? phone.slice(1) : `90${phone}`;
+  const base = `https://wa.me/${digits}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 

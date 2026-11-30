@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { invoiceMonthAction, payMonthAction, type AdminFormState } from "@/app/admin/actions";
+import { invoiceMonthAction, payMonthAction, type AdminFormState } from "@/actions/admin";
 import { btnPrimary, btnSecondary, inputCls } from "./ui";
 
 /** Aylık ekstre için toplu işlemler: faturalandı ve ödendi olarak işaretleme. */

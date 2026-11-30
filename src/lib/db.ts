@@ -126,6 +126,11 @@ const MIGRATIONS: string[][] = [
       UNIQUE(supplier_id, month)
     )`,
   ],
+  // 4: talep ve başvurunun geldiği site dili
+  [
+    `ALTER TABLE leads ADD COLUMN lang TEXT NOT NULL DEFAULT 'tr'`,
+    `ALTER TABLE supplier_applications ADD COLUMN lang TEXT NOT NULL DEFAULT 'tr'`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {

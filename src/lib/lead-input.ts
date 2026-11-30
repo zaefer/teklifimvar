@@ -11,59 +11,124 @@ import { normalizePhone } from "./format";
 
 const values = (opts: Option[]) => opts.map((o) => o.value).filter(Boolean) as [string, ...string[]];
 const optionalEnum = (opts: Option[]) => z.union([z.literal(""), z.enum(values(opts))]).default("");
-const optionalNumber = z
-  .string()
-  .trim()
-  .default("")
-  .refine((v) => v === "" || (/^\d+([.,]\d+)?$/.test(v) && Number(v.replace(",", ".")) < 1_000_000), "Geçerli bir sayı girin");
+/** Doğrulama mesajları (sitenin diline göre). */
+export const MESSAGES = {
+  tr: {
+    number: "Geçerli bir sayı girin",
+    phone: "Geçerli bir telefon numarası girin (ör. 0532 123 45 67)",
+    email: "Geçerli bir e-posta adresi girin",
+    name: "Ad ve soyadı yazın",
+    city: "İl seçin",
+    description: "Açıklama en fazla 3000 karakter olabilir",
+    consent: "Devam etmek için onay kutusunu işaretleyin",
+    timeline: "Ne zaman ihtiyacınız olduğunu seçin",
+    rafTipi: 'Raf tipini seçin (emin değilseniz "Emin değilim")',
+    talepTuru: "Talep türünü seçin",
+    teslim: "Teslim beklentinizi seçin",
+    urunListesi: "Ürün listesi çok uzun; dosya olarak yükleyin",
+    company: "Firma adını yazın",
+    contactName: "Yetkili adını yazın",
+    categories: "En az bir kategori seçin",
+    checkFields: "Lütfen işaretli alanları kontrol edin.",
+    tooManyLeads: "Kısa sürede çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin veya bizi arayın.",
+    tooManyApps: "Kısa sürede çok fazla başvuru gönderildi. Lütfen daha sonra tekrar deneyin.",
+    badCategory: "Geçersiz kategori.",
+  },
+  en: {
+    number: "Enter a valid number",
+    phone: "Enter a valid phone number (e.g. +90 532 123 45 67)",
+    email: "Enter a valid email address",
+    name: "Enter your full name",
+    city: "Select a province",
+    description: "The description can be at most 3000 characters",
+    consent: "Please tick the consent box to continue",
+    timeline: "Select when you need it",
+    rafTipi: 'Select a racking type (choose "Not sure" if you don\'t know)',
+    talepTuru: "Select a request type",
+    teslim: "Select the expected delivery",
+    urunListesi: "The parts list is too long; please upload it as a file",
+    company: "Enter your company name",
+    contactName: "Enter the contact person's name",
+    categories: "Select at least one category",
+    checkFields: "Please check the highlighted fields.",
+    tooManyLeads: "Too many requests were sent in a short time. Please try again in a few minutes or call us.",
+    tooManyApps: "Too many applications were sent in a short time. Please try again later.",
+    badCategory: "Invalid category.",
+  },
+} as const;
+export type FormLang = keyof typeof MESSAGES;
 
-export const phoneSchema = z
-  .string()
-  .trim()
-  .transform((v, ctx) => {
-    const p = normalizePhone(v);
-    if (!p) {
-      ctx.addIssue({ code: "custom", message: "Geçerli bir telefon numarası girin (ör. 0532 123 45 67)" });
-      return z.NEVER;
-    }
-    return p;
+export function formLang(v: unknown): FormLang {
+  return v === "en" ? "en" : "tr";
+}
+
+function buildSchemas(lang: FormLang) {
+  const M = MESSAGES[lang];
+  const optionalNumber = z
+    .string()
+    .trim()
+    .default("")
+    .refine((v) => v === "" || (/^\d+([.,]\d+)?$/.test(v) && Number(v.replace(",", ".")) < 1_000_000), M.number);
+
+  const phone = z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      const p = normalizePhone(v);
+      if (!p) {
+        ctx.addIssue({ code: "custom", message: M.phone });
+        return z.NEVER;
+      }
+      return p;
+    });
+  const email = z.union([z.literal(""), z.email(M.email)]).default("");
+
+  const contact = z.object({
+    name: z.string().trim().min(3, M.name).max(100),
+    company: z.string().trim().max(150).default(""),
+    phone,
+    email,
+    city: z.enum(ILLER, { error: M.city }),
+    district: z.string().trim().max(80).default(""),
+    description: z.string().trim().max(3000, M.description).default(""),
+    consent: z.literal("on", { error: M.consent }),
   });
 
-export const emailSchema = z.union([z.literal(""), z.email("Geçerli bir e-posta adresi girin")]).default("");
+  const raf = contact.extend({
+    timeline: z.enum(values(ZAMAN_SECENEKLERI), { error: M.timeline }),
+    budget: optionalEnum(BUTCE_SECENEKLERI),
+    rafTipi: z.enum(values(RAF_TIPLERI), { error: M.rafTipi }),
+    depoEn: optionalNumber,
+    depoBoy: optionalNumber,
+    tavan: optionalNumber,
+    paletTipi: optionalEnum(PALET_TIPLERI),
+    paletAgirligi: optionalNumber,
+    kapasite: z.string().trim().max(60).default(""),
+    forklift: optionalEnum(FORKLIFT_TIPLERI),
+    montaj: optionalEnum(MONTAJ_SECENEKLERI),
+    ikinciEl: z.union([z.literal("evet"), z.literal("")]).default(""),
+  });
 
-const contactSchema = z.object({
-  name: z.string().trim().min(3, "Ad ve soyadı yazın").max(100),
-  company: z.string().trim().max(150).default(""),
-  phone: phoneSchema,
-  email: emailSchema,
-  city: z.enum(ILLER, { error: "İl seçin" }),
-  district: z.string().trim().max(80).default(""),
-  description: z.string().trim().max(3000, "Açıklama en fazla 3000 karakter olabilir").default(""),
-  consent: z.literal("on", { error: "Devam etmek için onay kutusunu işaretleyin" }),
-});
+  const otomasyon = contact.extend({
+    talepTuru: z.enum(values(OTOMASYON_TALEP_TURLERI), { error: M.talepTuru }),
+    markalar: z.array(z.enum(values(MARKALAR))).max(MARKALAR.length).default([]),
+    muadil: optionalEnum(MUADIL_SECENEKLERI),
+    teslim: z.enum(values(TESLIM_SECENEKLERI), { error: M.teslim }),
+    urunListesi: z.string().trim().max(8000, M.urunListesi).default(""),
+  });
 
-const rafSchema = contactSchema.extend({
-  timeline: z.enum(values(ZAMAN_SECENEKLERI), { error: "Ne zaman ihtiyacınız olduğunu seçin" }),
-  budget: optionalEnum(BUTCE_SECENEKLERI),
-  rafTipi: z.enum(values(RAF_TIPLERI), { error: "Raf tipini seçin (emin değilseniz \"Emin değilim\")" }),
-  depoEn: optionalNumber,
-  depoBoy: optionalNumber,
-  tavan: optionalNumber,
-  paletTipi: optionalEnum(PALET_TIPLERI),
-  paletAgirligi: optionalNumber,
-  kapasite: z.string().trim().max(60).default(""),
-  forklift: optionalEnum(FORKLIFT_TIPLERI),
-  montaj: optionalEnum(MONTAJ_SECENEKLERI),
-  ikinciEl: z.union([z.literal("evet"), z.literal("")]).default(""),
-});
+  return { phone, email, raf, otomasyon, M };
+}
 
-const otomasyonSchema = contactSchema.extend({
-  talepTuru: z.enum(values(OTOMASYON_TALEP_TURLERI), { error: "Talep türünü seçin" }),
-  markalar: z.array(z.enum(values(MARKALAR))).max(MARKALAR.length).default([]),
-  muadil: optionalEnum(MUADIL_SECENEKLERI),
-  teslim: z.enum(values(TESLIM_SECENEKLERI), { error: "Teslim beklentinizi seçin" }),
-  urunListesi: z.string().trim().max(8000, "Ürün listesi çok uzun; dosya olarak yükleyin").default(""),
-});
+const schemaCache = new Map<FormLang, ReturnType<typeof buildSchemas>>();
+export function schemasFor(lang: FormLang) {
+  let s = schemaCache.get(lang);
+  if (!s) {
+    s = buildSchemas(lang);
+    schemaCache.set(lang, s);
+  }
+  return s;
+}
 
 export function readForm(formData: FormData, multi: string[] = []) {
   const obj: Record<string, unknown> = {};
@@ -102,12 +167,14 @@ export type ParsedLead = {
 export function parseLeadForm(
   category: CategoryKey,
   formData: FormData,
+  lang: FormLang = "tr",
 ): { ok: true; lead: ParsedLead } | { ok: false; fieldErrors: Record<string, string> } {
-  const schema = category === "raf" ? rafSchema : otomasyonSchema;
+  const S = schemasFor(lang);
+  const schema = category === "raf" ? S.raf : S.otomasyon;
   const parsed = schema.safeParse(readForm(formData, ["markalar"]));
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) };
 
-  const d = parsed.data as z.infer<typeof rafSchema> & z.infer<typeof otomasyonSchema>;
+  const d = parsed.data as z.infer<typeof S.raf> & z.infer<typeof S.otomasyon>;
   const details: Record<string, unknown> =
     category === "raf"
       ? {

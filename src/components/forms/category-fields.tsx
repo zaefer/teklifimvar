@@ -1,19 +1,18 @@
+"use client";
+
 import {
   BUTCE_SECENEKLERI, FORKLIFT_TIPLERI, MARKALAR, MONTAJ_SECENEKLERI, MUADIL_SECENEKLERI,
-  OTOMASYON_TALEP_TURLERI, PALET_TIPLERI, RAF_TIPLERI, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
+  OTOMASYON_TALEP_TURLERI, PALET_TIPLERI, RAF_TIPLERI, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI, localize,
 } from "@/lib/catalog";
 import { ACCEPT_ATTR } from "@/lib/upload-rules";
+import { useDict, useLang } from "@/i18n/client";
 import { ChoiceCards, CheckboxLine, FileField, FormSection, SelectField, TextArea, TextField } from "./fields";
 import { LeadForm } from "./lead-form";
 
 export function RafForm({ defaultRafTipi }: { defaultRafTipi?: string } = {}) {
+  const t = useDict().form.raf;
   return (
-    <LeadForm
-      category="raf"
-      contactStep={3}
-      descriptionLabel="Eklemek istedikleriniz"
-      descriptionPlaceholder="Ör. Depoda 2 ayrı bölüm var, yükleme rampası tarafına raf istemiyoruz…"
-    >
+    <LeadForm category="raf" contactStep={3} descriptionLabel={t.descLabel} descriptionPlaceholder={t.descPh}>
       <RafFields defaultRafTipi={defaultRafTipi} />
     </LeadForm>
   );
@@ -21,44 +20,40 @@ export function RafForm({ defaultRafTipi }: { defaultRafTipi?: string } = {}) {
 
 /** Depo rafı talebine özel alanlar (sitede ve panelde ortak). */
 export function RafFields({ startStep = 1, defaultRafTipi }: { startStep?: number; defaultRafTipi?: string }) {
+  const lang = useLang();
+  const d = useDict().form;
+  const t = d.raf;
+  const L = (o: Parameters<typeof localize>[0]) => localize(o, lang);
   return (
     <>
-      <FormSection step={startStep} title="Ne tür bir raf istiyorsunuz?">
-        <ChoiceCards name="rafTipi" label="Raf tipi" options={RAF_TIPLERI} defaultValue={defaultRafTipi} />
-        <SelectField name="timeline" label="Ne zaman ihtiyacınız var?" options={ZAMAN_SECENEKLERI} placeholder="Seçin" />
-        <SelectField name="budget" label="Tahmini bütçe" options={BUTCE_SECENEKLERI} optional />
+      <FormSection step={startStep} title={t.s1}>
+        <ChoiceCards name="rafTipi" label={t.rafTipi} options={L(RAF_TIPLERI)} defaultValue={defaultRafTipi} />
+        <SelectField name="timeline" label={t.timeline} options={L(ZAMAN_SECENEKLERI)} placeholder={d.select} />
+        <SelectField name="budget" label={t.budget} options={L(BUTCE_SECENEKLERI)} optional />
       </FormSection>
 
-      <FormSection
-        step={startStep + 1}
-        title="Depo bilgileri"
-        hint="Bilmediğiniz alanları boş bırakabilirsiniz; fotoğraf veya plan yüklemeniz yeterli."
-      >
-        <TextField name="depoEn" label="Depo eni" optional inputMode="decimal" suffix="m" placeholder="Ör. 20" />
-        <TextField name="depoBoy" label="Depo boyu" optional inputMode="decimal" suffix="m" placeholder="Ör. 40" />
-        <TextField name="tavan" label="Tavan yüksekliği" optional inputMode="decimal" suffix="m" placeholder="Ör. 9" />
-        <TextField name="kapasite" label="Hedef palet / göz sayısı" optional placeholder="Ör. 600 palet" />
-        <SelectField name="paletTipi" label="Palet tipi" options={PALET_TIPLERI} optional placeholder="Seçin" />
-        <TextField name="paletAgirligi" label="Palet başına ağırlık" optional inputMode="numeric" suffix="kg" placeholder="Ör. 1000" />
-        <SelectField name="forklift" label="Kullandığınız istif ekipmanı" options={FORKLIFT_TIPLERI} optional placeholder="Seçin" />
-        <SelectField name="montaj" label="Montaj" options={MONTAJ_SECENEKLERI} optional placeholder="Seçin" />
+      <FormSection step={startStep + 1} title={t.s2} hint={t.s2Hint}>
+        <TextField name="depoEn" label={t.depoEn} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 20`} />
+        <TextField name="depoBoy" label={t.depoBoy} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 40`} />
+        <TextField name="tavan" label={t.tavan} optional inputMode="decimal" suffix="m" placeholder={`${t.ex} 9`} />
+        <TextField name="kapasite" label={t.kapasite} optional placeholder={t.kapasitePh} />
+        <SelectField name="paletTipi" label={t.paletTipi} options={L(PALET_TIPLERI)} optional placeholder={d.select} />
+        <TextField name="paletAgirligi" label={t.paletAgirligi} optional inputMode="numeric" suffix="kg" placeholder={`${t.ex} 1000`} />
+        <SelectField name="forklift" label={t.forklift} options={L(FORKLIFT_TIPLERI)} optional placeholder={d.select} />
+        <SelectField name="montaj" label={t.montaj} options={L(MONTAJ_SECENEKLERI)} optional placeholder={d.select} />
         <CheckboxLine name="ikinciEl" value="evet">
-          İkinci el raf tekliflerini de değerlendirebilirim
+          {t.ikinciEl}
         </CheckboxLine>
-        <FileField name="dosyalar" label="Depo fotoğrafı, yerleşim planı veya teknik çizim" accept={ACCEPT_ATTR} help="Fotoğraf, PDF, DWG/DXF, Excel · en fazla 5 dosya, her biri 10 MB" />
+        <FileField name="dosyalar" label={t.files} accept={ACCEPT_ATTR} help={t.filesHelp} />
       </FormSection>
     </>
   );
 }
 
 export function OtomasyonForm({ defaultTalepTuru }: { defaultTalepTuru?: string } = {}) {
+  const t = useDict().form.oto;
   return (
-    <LeadForm
-      category="otomasyon"
-      contactStep={3}
-      descriptionLabel="Proje / ihtiyaç açıklaması"
-      descriptionPlaceholder="Ör. Mevcut hattımıza 2 adet sürücü ve PLC genişletme modülü eklenecek, devreye alma da gerekli…"
-    >
+    <LeadForm category="otomasyon" contactStep={3} descriptionLabel={t.descLabel} descriptionPlaceholder={t.descPh}>
       <OtomasyonFields defaultTalepTuru={defaultTalepTuru} />
     </LeadForm>
   );
@@ -66,26 +61,22 @@ export function OtomasyonForm({ defaultTalepTuru }: { defaultTalepTuru?: string 
 
 /** Otomasyon / elektrik talebine özel alanlar (sitede ve panelde ortak). */
 export function OtomasyonFields({ startStep = 1, defaultTalepTuru }: { startStep?: number; defaultTalepTuru?: string }) {
+  const lang = useLang();
+  const d = useDict().form;
+  const t = d.oto;
+  const L = (o: Parameters<typeof localize>[0]) => localize(o, lang);
   return (
     <>
-      <FormSection step={startStep} title="Ne için teklif istiyorsunuz?">
-        <ChoiceCards name="talepTuru" label="Talep türü" options={OTOMASYON_TALEP_TURLERI} defaultValue={defaultTalepTuru} />
-        <ChoiceCards name="markalar" label="Marka tercihi" type="checkbox" options={MARKALAR} optional columns={3} help="Birden fazla seçebilirsiniz." />
-        <SelectField name="muadil" label="Muadil ürün" options={MUADIL_SECENEKLERI} optional placeholder="Seçin" />
-        <SelectField name="teslim" label="Teslim beklentisi" options={TESLIM_SECENEKLERI} placeholder="Seçin" />
+      <FormSection step={startStep} title={t.s1}>
+        <ChoiceCards name="talepTuru" label={t.talepTuru} options={L(OTOMASYON_TALEP_TURLERI)} defaultValue={defaultTalepTuru} />
+        <ChoiceCards name="markalar" label={t.markalar} type="checkbox" options={L(MARKALAR)} optional columns={3} help={d.multiHelp} />
+        <SelectField name="muadil" label={t.muadil} options={L(MUADIL_SECENEKLERI)} optional placeholder={d.select} />
+        <SelectField name="teslim" label={t.teslim} options={L(TESLIM_SECENEKLERI)} placeholder={d.select} />
       </FormSection>
 
-      <FormSection step={startStep + 1} title="Ürün listesi" hint="Listeyi buraya yazabilir veya Excel / PDF olarak yükleyebilirsiniz.">
-        <TextArea
-          name="urunListesi"
-          label="Ürün kodu ve adet"
-          optional
-          rows={6}
-          maxLength={8000}
-          placeholder={"Her satıra bir ürün yazın, ör.\nLC1D18M7 kontaktör - 10 adet\nATV320U22N4B sürücü - 2 adet"}
-          className="font-mono"
-        />
-        <FileField name="dosyalar" label="Malzeme listesi, proje veya fotoğraf" accept={ACCEPT_ATTR} help="Excel, PDF, fotoğraf, DWG · en fazla 5 dosya, her biri 10 MB" />
+      <FormSection step={startStep + 1} title={t.s2} hint={t.s2Hint}>
+        <TextArea name="urunListesi" label={t.urunListesi} optional rows={6} maxLength={8000} placeholder={t.urunListesiPh} className="font-mono" />
+        <FileField name="dosyalar" label={t.files} accept={ACCEPT_ATTR} help={t.filesHelp} />
       </FormSection>
     </>
   );

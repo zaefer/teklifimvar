@@ -1,16 +1,30 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
-import { OTOMASYON_PAGES, RAF_PAGES } from "@/lib/content";
+import { topicsFor } from "@/lib/content";
+import { PAGES, type Alternates } from "@/i18n";
 
+/** Her sayfa iki dildeki karşılığıyla (hreflang) birlikte listelenir. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: { path: string; priority: number }[] = [
-    { path: "", priority: 1 },
-    { path: "/depo-rafi", priority: 0.9 },
-    { path: "/otomasyon", priority: 0.9 },
-    ...RAF_PAGES.map((p) => ({ path: `/depo-rafi/${p.slug}`, priority: 0.8 })),
-    ...OTOMASYON_PAGES.map((p) => ({ path: `/otomasyon/${p.slug}`, priority: 0.8 })),
-    { path: "/firma-ol", priority: 0.6 },
-    { path: "/kvkk", priority: 0.2 },
+  const entries: { alts: Alternates; priority: number }[] = [
+    { alts: PAGES.home, priority: 1 },
+    { alts: PAGES.raf, priority: 0.9 },
+    { alts: PAGES.otomasyon, priority: 0.9 },
+    ...(["raf", "otomasyon"] as const).flatMap((cat) =>
+      topicsFor("tr", cat).map((p) => ({
+        alts: { tr: `${PAGES[cat].tr}/${p.slug}`, en: `${PAGES[cat].en}/${p.pair}` },
+        priority: 0.8,
+      })),
+    ),
+    { alts: PAGES.firmaOl, priority: 0.6 },
+    { alts: PAGES.kvkk, priority: 0.2 },
   ];
-  return pages.map((p) => ({ url: `${site.url}${p.path}`, changeFrequency: "monthly", priority: p.priority }));
+  const abs = (p: string) => `${site.url}${p === "/" ? "" : p}`;
+  return entries.flatMap(({ alts, priority }) =>
+    (["tr", "en"] as const).map((lang) => ({
+      url: abs(alts[lang]),
+      changeFrequency: "monthly" as const,
+      priority: lang === "tr" ? priority : Math.max(priority - 0.1, 0.1),
+      alternates: { languages: { "tr-TR": abs(alts.tr), en: abs(alts.en) } },
+    })),
+  );
 }

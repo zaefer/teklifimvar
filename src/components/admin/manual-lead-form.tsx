@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { createManualLeadAction, type AdminFormState } from "@/app/admin/actions";
+import { createManualLeadAction, type AdminFormState } from "@/actions/admin";
 import { CHANNELS, ILLER, MANUAL_CHANNELS, type CategoryKey } from "@/lib/catalog";
 import { CheckboxLine, ChoiceCards, FieldErrorsContext, FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
 import { OtomasyonFields, RafFields } from "@/components/forms/category-fields";

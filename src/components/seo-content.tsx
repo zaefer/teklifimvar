@@ -1,19 +1,23 @@
 import Link from "next/link";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import type { Faq, Section } from "@/lib/content";
+import { getDict, type Lang } from "@/i18n";
 
 /** Kategori ve alt sayfaların altındaki bilgilendirici içerik: rehber, ilgili sayfalar ve SSS. */
 export function SeoContent({
+  lang = "tr",
   sections,
   faqs,
   related,
   relatedTitle,
 }: {
+  lang?: Lang;
   sections: Section[];
   faqs: Faq[];
   related?: { href: string; label: string }[];
   relatedTitle?: string;
 }) {
+  const t = getDict(lang);
   return (
     <section className="border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:py-20 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -36,8 +40,8 @@ export function SeoContent({
         </div>
         <div className="space-y-8">
           {related && related.length > 0 && (
-            <nav aria-label={relatedTitle ?? "İlgili sayfalar"} className="rounded-2xl bg-ink-50 p-6">
-              <h2 className="font-extrabold text-ink-950">{relatedTitle ?? "İlgili sayfalar"}</h2>
+            <nav aria-label={relatedTitle ?? t.common.related} className="rounded-2xl bg-ink-50 p-6">
+              <h2 className="font-extrabold text-ink-950">{relatedTitle ?? t.common.related}</h2>
               <ul className="mt-3 space-y-1">
                 {related.map((r) => (
                   <li key={r.href}>
@@ -52,7 +56,7 @@ export function SeoContent({
           )}
           {faqs.length > 0 && (
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink-950">Sık sorulan sorular</h2>
+              <h2 className="text-2xl font-extrabold tracking-tight text-ink-950">{t.common.faqTitle}</h2>
               <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200">
                 {faqs.map((f) => (
                   <details key={f.q} className="group p-4">

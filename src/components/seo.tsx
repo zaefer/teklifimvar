@@ -36,22 +36,28 @@ export function websiteLd() {
     "@id": `${site.url}/#website`,
     name: site.name,
     url: site.url,
-    inLanguage: "tr-TR",
+    inLanguage: ["tr-TR", "en"],
     publisher: { "@id": ORG_ID },
   };
 }
 
-export function serviceLd(opts: { name: string; description: string; path: string; serviceType: string }) {
+export function serviceLd(opts: { name: string; description: string; path: string; serviceType: string; lang?: "tr" | "en" }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    inLanguage: opts.lang === "en" ? "en" : "tr-TR",
     name: opts.name,
     serviceType: opts.serviceType,
     description: opts.description,
     url: `${site.url}${opts.path}`,
     provider: { "@id": ORG_ID },
     areaServed: { "@type": "Country", name: "Türkiye" },
-    offers: { "@type": "Offer", price: "0", priceCurrency: "TRY", description: "Teklif almak ücretsizdir." },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "TRY",
+      description: opts.lang === "en" ? "Getting quotes is free." : "Teklif almak ücretsizdir.",
+    },
   };
 }
 

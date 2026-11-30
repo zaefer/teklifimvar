@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { addSaleAction, type AdminFormState } from "@/app/admin/actions";
+import { addSaleAction, type AdminFormState } from "@/actions/admin";
 import { btnPrimary, inputCls } from "./ui";
 
 export function CopyButton({ text, label = "Kopyala" }: { text: string; label?: string }) {

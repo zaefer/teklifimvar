@@ -22,6 +22,7 @@ export type Lead = {
   source: Record<string, string>;
   admin_note: string | null;
   channel: Channel;
+  lang: "tr" | "en";
   consent_note: string | null;
   consent_at: string;
   ip: string | null;
@@ -118,6 +119,7 @@ export type NewLead = {
   details: Record<string, unknown>;
   source: Record<string, string>;
   channel: Channel;
+  lang?: "tr" | "en";
   consentNote?: string;
   status?: LeadStatus;
   ip: string;
@@ -127,10 +129,10 @@ export type NewLead = {
 export async function createLead(input: NewLead, files: { originalName: string; storedName: string; size: number }[] = []) {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO leads (category, status, channel, consent_note, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO leads (category, status, channel, lang, consent_note, name, company, phone, email, city, district, timeline, budget, description, details, source, consent_at, ip, user_agent, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      input.category, input.status ?? "yeni", input.channel, input.consentNote || null, input.name, input.company || null, input.phone, input.email || null, input.city,
+      input.category, input.status ?? "yeni", input.channel, input.lang ?? "tr", input.consentNote || null, input.name, input.company || null, input.phone, input.email || null, input.city,
       input.district || null, input.timeline || null, input.budget || null, input.description || null,
       JSON.stringify(input.details), JSON.stringify(input.source), now, input.ip, input.userAgent, now, now,
     ],
@@ -392,13 +394,13 @@ export type SupplierApplication = {
 };
 
 export async function createApplication(input: {
-  company: string; contact_name: string; phone: string; email: string; city: string; categories: CategoryKey[]; message: string; ip: string;
+  company: string; contact_name: string; phone: string; email: string; city: string; categories: CategoryKey[]; message: string; ip: string; lang?: "tr" | "en";
 }) {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO supplier_applications (company, contact_name, phone, email, city, categories, message, consent_at, ip, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [input.company, input.contact_name, input.phone, input.email || null, input.city || null, input.categories.join(","), input.message || null, now, input.ip, now],
+    `INSERT INTO supplier_applications (company, contact_name, phone, email, city, categories, message, consent_at, ip, created_at, lang)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [input.company, input.contact_name, input.phone, input.email || null, input.city || null, input.categories.join(","), input.message || null, now, input.ip, now, input.lang ?? "tr"],
   );
   return Number(res.lastInsertRowid);
 }
@@ -472,6 +474,7 @@ export async function getStats(monthStart: string) {
 export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adminUrl?: boolean } = { includeContact: true }) {
   const lines: string[] = [];
   lines.push(`${site.name} · ${CATEGORIES[lead.category].label} talebi (${lead.code})`);
+  if (lead.lang === "en") lines.push("Dil: İngilizce (müşteri İngilizce iletişim bekliyor olabilir)");
   lines.push(`Konum: ${lead.city}${lead.district ? " / " + lead.district : ""}`);
   if (lead.timeline) lines.push(`Zaman: ${optionLabel(ZAMAN_SECENEKLERI, lead.timeline)}`);
   if (lead.budget) lines.push(`Bütçe: ${optionLabel(BUTCE_SECENEKLERI, lead.budget)}`);

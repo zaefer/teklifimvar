@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { createSupplierAction, updateSupplierAction, type AdminFormState } from "@/app/admin/actions";
+import { createSupplierAction, updateSupplierAction, type AdminFormState } from "@/actions/admin";
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/lib/catalog";
 import { btnPrimary, inputCls } from "./ui";
 

@@ -1,0 +1,134 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import * as z from "zod";
+import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory } from "@/lib/catalog";
+import { leadCode } from "@/lib/format";
+import { createLead, getLead, leadSummaryText, createApplication, addAttachments } from "@/lib/leads";
+import { fieldErrorsOf, formLang, parseLeadForm, readForm, schemasFor, type FormLang } from "@/lib/lead-input";
+import { pagePath } from "@/i18n/config";
+import { pickFiles, saveFiles } from "@/lib/uploads";
+import { getClientInfo, rateLimit } from "@/lib/request";
+import { notifyAdmin } from "@/lib/notify";
+
+export type FormState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+};
+
+function readSource(raw: FormDataEntryValue | null): Record<string, string> {
+  if (typeof raw !== "string" || !raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const allowed = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "landing", "referrer"];
+    const out: Record<string, string> = {};
+    for (const k of allowed) {
+      const v = parsed[k];
+      if (typeof v === "string" && v) out[k] = v.slice(0, 300);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Basit bot kontrolleri: gizli alan dolu ya da form çok hızlı gönderildiyse. */
+function looksLikeBot(formData: FormData): boolean {
+  if (String(formData.get("website") ?? "") !== "") return true;
+  const started = Number(formData.get("_t") ?? 0);
+  if (started && Date.now() - started < 2500) return true;
+  return false;
+}
+
+export async function submitLead(_prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = formLang(formData.get("lang"));
+  const M = schemasFor(lang).M;
+  const thanks = pagePath(lang, "thanks");
+  const category = formData.get("category");
+  if (!isCategory(category)) return { error: M.badCategory };
+
+  if (looksLikeBot(formData)) redirect(`${thanks}?k=${category}`);
+
+  const parsed = parseLeadForm(category, formData, lang);
+  if (!parsed.ok) return { error: M.checkFields, fieldErrors: parsed.fieldErrors };
+
+  const { files, error: fileError } = pickFiles(formData, "dosyalar", lang);
+  if (fileError) return { error: fileError, fieldErrors: { dosyalar: fileError } };
+
+  // Yalnızca geçerli gönderimler sayılır; formu düzelten kullanıcı engellenmez.
+  const { ip, userAgent } = await getClientInfo();
+  if (!rateLimit(`lead:${ip}`, 5, 10 * 60_000)) return { error: M.tooManyLeads };
+
+  const id = await createLead({
+    ...parsed.lead,
+    category,
+    channel: "form",
+    lang,
+    source: readSource(formData.get("source")),
+    ip,
+    userAgent,
+  });
+
+  if (files.length) {
+    await addAttachments(id, await saveFiles(id, files));
+  }
+
+  after(async () => {
+    const lead = await getLead(id);
+    if (!lead) return;
+    const fileNote = files.length ? `\nEk dosya: ${files.length} adet` : "";
+    const langNote = lang === "en" ? " (İngilizce)" : "";
+    await notifyAdmin(
+      `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}`,
+      leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote,
+    );
+  });
+
+  redirect(`${thanks}?k=${category}&no=${leadCode(id)}`);
+}
+
+function applicationSchema(lang: FormLang) {
+  const S = schemasFor(lang);
+  return z.object({
+    company: z.string().trim().min(2, S.M.company).max(150),
+    contact_name: z.string().trim().min(3, S.M.contactName).max(100),
+    phone: S.phone,
+    email: S.email,
+    city: z.union([z.literal(""), z.enum(ILLER)]).default(""),
+    categories: z.array(z.enum(CATEGORY_KEYS as [string, ...string[]])).min(1, S.M.categories),
+    message: z.string().trim().max(2000).default(""),
+    consent: z.literal("on", { error: S.M.consent }),
+  });
+}
+
+export async function submitApplication(_prev: FormState, formData: FormData): Promise<FormState> {
+  const lang = formLang(formData.get("lang"));
+  const M = schemasFor(lang).M;
+  const thanks = pagePath(lang, "firmaOlThanks");
+  if (looksLikeBot(formData)) redirect(thanks);
+  const parsed = applicationSchema(lang).safeParse(readForm(formData, ["categories"]));
+  if (!parsed.success) return { error: M.checkFields, fieldErrors: fieldErrorsOf(parsed.error) };
+  const { ip } = await getClientInfo();
+  if (!rateLimit(`app:${ip}`, 3, 10 * 60_000)) return { error: M.tooManyApps };
+  const d = parsed.data;
+  const categories = d.categories.filter(isCategory);
+  await createApplication({ ...d, categories, ip, lang });
+  after(() =>
+    notifyAdmin(
+      `Yeni firma başvurusu${lang === "en" ? " (İngilizce)" : ""} · ${d.company}`,
+      [
+        `Firma: ${d.company}`,
+        `Yetkili: ${d.contact_name}`,
+        `Telefon: ${d.phone}`,
+        d.email && `E-posta: ${d.email}`,
+        d.city && `Şehir: ${d.city}`,
+        `Kategoriler: ${categories.map((c) => CATEGORIES[c].label).join(", ")}`,
+        d.message && `Not: ${d.message}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    ),
+  );
+  redirect(thanks);
+}

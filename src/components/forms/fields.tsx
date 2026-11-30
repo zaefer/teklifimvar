@@ -4,6 +4,7 @@ import { createContext, use, useState } from "react";
 import { Paperclip, X } from "lucide-react";
 import type { Option } from "@/lib/catalog";
 import { MAX_FILES, MAX_FILE_SIZE as MAX_FILE } from "@/lib/upload-rules";
+import { useDict } from "@/i18n/client";
 
 export const FieldErrorsContext = createContext<Record<string, string>>({});
 
@@ -42,7 +43,7 @@ export function Label({ htmlFor, children, optional }: { htmlFor?: string; child
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-ink-800">
       {children}
-      {optional && <span className="ml-1 font-normal text-slate-500">(isteğe bağlı)</span>}
+      {optional && <OptionalTag />}
     </label>
   );
 }
@@ -184,7 +185,7 @@ export function ChoiceCards({
     <div className="sm:col-span-2" role="group" aria-labelledby={`${name}-label`}>
       <p id={`${name}-label`} className="mb-1.5 block text-sm font-semibold text-ink-800">
         {label}
-        {optional && <span className="ml-1 font-normal text-slate-500">(isteğe bağlı)</span>}
+        {optional && <OptionalTag />}
       </p>
       {help && <p className="-mt-0.5 mb-2 text-xs text-slate-500">{help}</p>}
       <div className={`grid gap-2.5 ${columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2"}`}>
@@ -231,15 +232,16 @@ export function CheckboxLine({ name, value = "on", children, required }: { name:
 
 export function FileField({ name, label, accept, help }: { name: string; label: string; accept: string; help?: string }) {
   const error = useFieldError(name);
+  const tf = useDict().form.file;
   const [files, setFiles] = useState<File[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {
     const list = Array.from(e.target.files ?? []);
     let err: string | null = null;
-    if (list.length > MAX_FILES) err = `En fazla ${MAX_FILES} dosya seçebilirsiniz.`;
+    if (list.length > MAX_FILES) err = tf.tooMany(MAX_FILES);
     const big = list.find((f) => f.size > MAX_FILE);
-    if (big) err = `"${big.name}" 10 MB'tan büyük.`;
+    if (big) err = tf.tooBig(big.name);
     if (err) {
       e.target.value = "";
       setFiles([]);
@@ -259,7 +261,7 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
         className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-brand-500 hover:bg-brand-50/50"
       >
         <Paperclip className="h-6 w-6 text-slate-400" aria-hidden />
-        <span className="mt-2 text-sm font-semibold text-ink-800">Dosya seçin veya fotoğraf çekin</span>
+        <span className="mt-2 text-sm font-semibold text-ink-800">{tf.choose}</span>
         <span className="mt-1 text-xs text-slate-500">{help}</span>
         <input id={name} name={name} type="file" multiple accept={accept} onChange={onChange} className="sr-only" />
       </label>
@@ -282,7 +284,7 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
               }}
               className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ink-800"
             >
-              <X className="h-3 w-3" aria-hidden /> Seçimi temizle
+              <X className="h-3 w-3" aria-hidden /> {tf.clear}
             </button>
           </li>
         </ul>
@@ -290,4 +292,8 @@ export function FileField({ name, label, accept, help }: { name: string; label: 
       {(localError || error) && <p className="mt-1.5 text-sm font-medium text-rose-600">{localError || error}</p>}
     </div>
   );
+}
+
+function OptionalTag() {
+  return <span className="ml-1 font-normal text-slate-500">{useDict().form.optional}</span>;
 }

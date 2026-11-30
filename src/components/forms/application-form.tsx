@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { submitApplication, type FormState } from "@/app/actions/lead";
-import { CATEGORIES, CATEGORY_KEYS, ILLER } from "@/lib/catalog";
+import { submitApplication, type FormState } from "@/actions/lead";
+import { CATEGORY_KEYS, ILLER, categoryLabel } from "@/lib/catalog";
+import { useDict, useLang } from "@/i18n/client";
+import { pagePath } from "@/i18n/config";
 import { CheckboxLine, ChoiceCards, FieldErrorsContext, FormSection, SelectField, TextArea, TextField } from "./fields";
 
 const initial: FormState = {};
@@ -12,6 +14,9 @@ const initial: FormState = {};
 export function ApplicationForm() {
   const [state, formAction, pending] = useActionState(submitApplication, initial);
   const [startedAt, setStartedAt] = useState("");
+  const lang = useLang();
+  const d = useDict();
+  const t = d.supplier.form;
   useEffect(() => setStartedAt(String(Date.now())), []);
 
   return (
@@ -27,29 +32,30 @@ export function ApplicationForm() {
         className="space-y-8"
       >
         <input type="hidden" name="_t" value={startedAt} />
+        <input type="hidden" name="lang" value={lang} />
         <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <FormSection step={1} title="Firma bilgileri">
-          <TextField name="company" label="Firma adı" autoComplete="organization" />
-          <TextField name="contact_name" label="Yetkili ad soyad" autoComplete="name" />
-          <TextField name="phone" label="Telefon" type="tel" inputMode="tel" autoComplete="tel" placeholder="0532 123 45 67" />
-          <TextField name="email" label="E-posta" optional type="email" autoComplete="email" />
-          <SelectField name="city" label="Merkez (il)" options={ILLER} optional placeholder="İl seçin" />
+        <FormSection step={1} title={t.s1}>
+          <TextField name="company" label={t.company} autoComplete="organization" />
+          <TextField name="contact_name" label={t.contact} autoComplete="name" />
+          <TextField name="phone" label={t.phone} type="tel" inputMode="tel" autoComplete="tel" placeholder={d.form.contact.phonePh} />
+          <TextField name="email" label={t.email} optional type="email" autoComplete="email" />
+          <SelectField name="city" label={t.city} options={ILLER} optional placeholder={d.form.selectProvince} />
         </FormSection>
-        <FormSection step={2} title="Hizmet alanınız">
+        <FormSection step={2} title={t.s2}>
           <ChoiceCards
             name="categories"
-            label="Hangi kategorilerde teklif vermek istersiniz?"
+            label={t.categories}
             type="checkbox"
-            options={CATEGORY_KEYS.map((k) => ({ value: k, label: CATEGORIES[k].label }))}
+            options={CATEGORY_KEYS.map((k) => ({ value: k, label: categoryLabel(k, lang) }))}
           />
-          <TextArea name="message" label="Hizmet bölgeniz ve uzmanlığınız" optional placeholder="Ör. Marmara bölgesinde palet rafı ve mezanin; montaj ekibimiz var…" maxLength={2000} />
+          <TextArea name="message" label={t.message} optional placeholder={t.messagePh} maxLength={2000} />
           <CheckboxLine name="consent">
-            <Link href="/kvkk" target="_blank" className="font-semibold text-ink-900 underline">
-              KVKK Aydınlatma Metni
+            <Link href={pagePath(lang, "kvkk")} target="_blank" className="font-semibold text-ink-900 underline">
+              {t.consentA}
             </Link>
-            &apos;ni okudum, başvurumun değerlendirilmesi için bilgilerimin işlenmesini kabul ediyorum.
+            {t.consentB}
           </CheckboxLine>
         </FormSection>
         {state.error && (
@@ -63,7 +69,7 @@ export function ApplicationForm() {
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink-950 px-6 py-4 text-base font-bold text-white hover:bg-ink-800 disabled:opacity-70"
         >
           {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
-          {pending ? "Gönderiliyor…" : "Başvuruyu gönder"}
+          {pending ? t.sending : t.submit}
           {!pending && <ArrowRight className="h-5 w-5" aria-hidden />}
         </button>
       </form>

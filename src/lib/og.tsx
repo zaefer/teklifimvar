@@ -36,7 +36,9 @@ function Mark({ size }: { size: number }) {
   );
 }
 
-export async function renderOg({ eyebrow, title, highlight }: { eyebrow: string; title: string; highlight?: string }) {
+const CHIPS = { tr: ["Ücretsiz", "Bağlayıcı değil", "En fazla 3 firma"], en: ["Free", "Non-binding", "Up to 3 suppliers"] };
+
+export async function renderOg({ eyebrow, title, highlight, lang = "tr" }: { eyebrow: string; title: string; highlight?: string; lang?: "tr" | "en" }) {
   return new ImageResponse(
     (
       <div
@@ -66,7 +68,7 @@ export async function renderOg({ eyebrow, title, highlight }: { eyebrow: string;
           </div>
         </div>
         <div style={{ display: "flex", gap: 36, fontSize: 28, fontWeight: 500, color: "#c7d2ea" }}>
-          {["Ücretsiz", "Bağlayıcı değil", "En fazla 3 firma"].map((t) => (
+          {CHIPS[lang].map((t) => (
             <div key={t} style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <svg width="26" height="26" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="11" fill="none" stroke="#ff8a3d" strokeWidth="2" />

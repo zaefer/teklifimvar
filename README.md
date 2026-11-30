@@ -95,6 +95,14 @@ Ekstrede sizin fatura bilgileriniz için `NEXT_PUBLIC_COMPANY_LEGAL_NAME`, `NEXT
 2. Oluşan bota bir mesaj atın.
 3. Tarayıcıda `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açın; `"chat":{"id": ...}` değeri → `TELEGRAM_CHAT_ID`.
 
+## Diller (Türkçe / İngilizce)
+
+- Türkçe varsayılandır ve adreslerde önek yoktur (`/depo-rafi`); İngilizce `/en` altındadır (`/en/warehouse-racking`).
+- Üst menüdeki **TR | EN** seçici, aynı sayfanın diğer dildeki karşılığına geçer. Her sayfa Google'a `hreflang` ile eşini bildirir; site haritası da iki dili birlikte listeler.
+- Metinler: arayüz `src/i18n/dict-tr.ts` ve `src/i18n/dict-en.ts`; bilgi sayfaları `src/lib/content.ts` (`RAF_PAGES_EN`, `OTOMASYON_PAGES_EN`); form seçenekleri `src/lib/catalog.ts` (`en` alanları); KVKK İngilizce çevirisi `src/views/privacy.tsx`.
+- İngilizce formdan gelen talepler panelde **EN** rozetiyle görünür; WhatsApp karşılama mesajı İngilizce hazırlanır. Yurt dışı telefon numaraları (`+44 …`) kabul edilir.
+- Yönetim paneli yalnızca Türkçedir.
+
 ## SEO ve yapay zekâ uyumu
 
 - Her sayfanın kendi başlığı, açıklaması, kanonik adresi ve paylaşım görseli (Open Graph) vardır.
@@ -122,6 +130,10 @@ Her reklam grubunu kendi sayfasına yönlendirin; sayfa başlığı reklamla eş
 | Elektrik panosu | `/otomasyon/elektrik-panosu` |
 | Otomasyon projesi | `/otomasyon/otomasyon-projesi` |
 
+İngilizce reklamlar için: `/en/warehouse-racking/pallet-racking`, `/en/warehouse-racking/mezzanine-floors`,
+`/en/warehouse-racking/drive-in-racking`, `/en/warehouse-racking/light-duty-shelving`, `/en/warehouse-racking/cantilever-racking`,
+`/en/automation/components-supply`, `/en/automation/control-panels`, `/en/automation/automation-projects`.
+
 ## Reklam bağlantıları
 
 Google Ads'te otomatik etiketleme (gclid) açıksa kaynak kendiliğinden kaydedilir. Diğer kanallarda bağlantılara utm ekleyin:
@@ -135,11 +147,15 @@ Panelde **Özet → Talepler nereden geldi?** tablosunda kampanya bazında talep
 ## Kod yapısı
 
 ```
-src/app/                 sayfalar (/, /depo-rafi, /otomasyon, /firma-ol, /kvkk, /tesekkurler)
-src/app/actions/lead.ts  form gönderimi (doğrulama, bot/spam koruması, dosya kaydı, bildirim)
-src/app/admin/           yönetim paneli ve işlemleri
-src/lib/catalog.ts       kategoriler, form seçenekleri, durumlar (yeni kategori buradan eklenir)
+src/app/(tr)/            Türkçe sayfalar (/, /depo-rafi, /otomasyon, /firma-ol, /kvkk, /tesekkurler) ve /admin paneli
+src/app/(en)/en/         İngilizce sayfalar (/en, /en/warehouse-racking, /en/automation, /en/suppliers, /en/privacy …)
+src/views/               İki dilde ortak sayfa tasarımları (ana sayfa, kategori, teşekkür, firma, KVKK)
+src/i18n/                Dil ayarları, adres eşleştirmeleri ve çeviri sözlükleri
+src/actions/lead.ts      Site formları (doğrulama, spam koruması, dosya kaydı, bildirim)
+src/actions/admin.ts     Panel işlemleri
+src/lib/catalog.ts       Kategoriler, form seçenekleri (TR/EN), durumlar
+src/lib/content.ts       Bilgi sayfalarının metinleri (TR/EN)
 src/lib/db.ts            SQLite (node:sqlite) bağlantısı ve şema (göç adımları)
-src/lib/leads.ts         veri erişimi ve özet metinleri
-src/config/site.ts       site ayarları
+src/lib/leads.ts         Veri erişimi ve özet metinleri
+src/config/site.ts       Site ayarları
 ```

@@ -1,9 +1,13 @@
 /** Kategoriler, form seçenekleri ve etiketler. Hem sitede hem panelde kullanılır. */
 
 export const CATEGORIES = {
-  raf: { label: "Depo Rafı", short: "Raf", path: "/depo-rafi" },
-  otomasyon: { label: "Otomasyon & Elektrik", short: "Otomasyon", path: "/otomasyon" },
+  raf: { label: "Depo Rafı", labelEn: "Warehouse Racking", short: "Raf", path: "/depo-rafi" },
+  otomasyon: { label: "Otomasyon & Elektrik", labelEn: "Automation & Electrical", short: "Otomasyon", path: "/otomasyon" },
 } as const;
+
+export function categoryLabel(key: CategoryKey, lang: "tr" | "en" = "tr"): string {
+  return lang === "en" ? CATEGORIES[key].labelEn : CATEGORIES[key].label;
+}
 
 export type CategoryKey = keyof typeof CATEGORIES;
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[];
@@ -28,41 +32,47 @@ export function isLeadStatus(v: unknown): v is LeadStatus {
   return typeof v === "string" && v in LEAD_STATUSES;
 }
 
-export type Option = { value: string; label: string; hint?: string };
+export type Option = { value: string; label: string; hint?: string; en?: string; enHint?: string };
+
+/** Seçeneklerin etiketlerini istenen dile çevirir (değerler aynı kalır). */
+export function localize(options: Option[], lang: "tr" | "en"): Option[] {
+  if (lang === "tr") return options;
+  return options.map((o) => ({ value: o.value, label: o.en ?? o.label, hint: o.enHint ?? o.hint }));
+}
 
 export const RAF_TIPLERI: Option[] = [
-  { value: "palet", label: "Palet rafı", hint: "Selektif, forkliftle her palete erişim" },
-  { value: "drive-in", label: "Drive-in raf", hint: "Yoğun, aynı ürünün toplu depolanması" },
-  { value: "hafif-orta", label: "Hafif / orta yük rafı", hint: "Elle yükleme, koli ve parça" },
-  { value: "mezanin", label: "Mezanin (asma kat)", hint: "Depo alanını yukarı doğru büyütme" },
-  { value: "konsol", label: "Konsol (cantilever)", hint: "Profil, boru, uzun malzeme" },
-  { value: "emin-degilim", label: "Emin değilim", hint: "Birlikte netleştirelim" },
+  { value: "palet", label: "Palet rafı", hint: "Selektif, forkliftle her palete erişim", en: "Pallet racking", enHint: "Selective, forklift access to every pallet" },
+  { value: "drive-in", label: "Drive-in raf", hint: "Yoğun, aynı ürünün toplu depolanması", en: "Drive-in racking", enHint: "High-density storage of the same product" },
+  { value: "hafif-orta", label: "Hafif / orta yük rafı", hint: "Elle yükleme, koli ve parça", en: "Light / medium-duty shelving", enHint: "Hand-loaded boxes and parts" },
+  { value: "mezanin", label: "Mezanin (asma kat)", hint: "Depo alanını yukarı doğru büyütme", en: "Mezzanine floor", enHint: "Expand your space upwards" },
+  { value: "konsol", label: "Konsol (cantilever)", hint: "Profil, boru, uzun malzeme", en: "Cantilever racking", enHint: "Profiles, pipes, long materials" },
+  { value: "emin-degilim", label: "Emin değilim", hint: "Birlikte netleştirelim", en: "Not sure", enHint: "We'll work it out together" },
 ];
 
 export const PALET_TIPLERI: Option[] = [
-  { value: "euro", label: "Euro palet (80×120)" },
-  { value: "endustriyel", label: "Endüstriyel palet (100×120)" },
-  { value: "yok", label: "Palet kullanmıyoruz" },
-  { value: "diger", label: "Diğer / karışık" },
+  { value: "euro", label: "Euro palet (80×120)", en: "Euro pallet (80×120)" },
+  { value: "endustriyel", label: "Endüstriyel palet (100×120)", en: "Industrial pallet (100×120)" },
+  { value: "yok", label: "Palet kullanmıyoruz", en: "We don't use pallets" },
+  { value: "diger", label: "Diğer / karışık", en: "Other / mixed" },
 ];
 
 export const FORKLIFT_TIPLERI: Option[] = [
-  { value: "forklift", label: "Forklift (akülü / dizel)" },
-  { value: "reach-truck", label: "Reach truck" },
-  { value: "istif", label: "Transpalet / istif makinesi" },
-  { value: "yok", label: "Yok / bilmiyorum" },
+  { value: "forklift", label: "Forklift (akülü / dizel)", en: "Forklift (electric / diesel)" },
+  { value: "reach-truck", label: "Reach truck", en: "Reach truck" },
+  { value: "istif", label: "Transpalet / istif makinesi", en: "Pallet truck / stacker" },
+  { value: "yok", label: "Yok / bilmiyorum", en: "None / not sure" },
 ];
 
 export const MONTAJ_SECENEKLERI: Option[] = [
-  { value: "dahil", label: "Montaj dahil olsun" },
-  { value: "malzeme", label: "Sadece malzeme" },
+  { value: "dahil", label: "Montaj dahil olsun", en: "Including installation" },
+  { value: "malzeme", label: "Sadece malzeme", en: "Materials only" },
 ];
 
 export const OTOMASYON_TALEP_TURLERI: Option[] = [
-  { value: "malzeme", label: "Malzeme tedariki", hint: "Ürün listesi / malzeme listesi" },
-  { value: "pano", label: "Elektrik panosu imalatı", hint: "Projeye göre pano üretimi" },
-  { value: "proje", label: "Otomasyon projesi", hint: "PLC, HMI, SCADA yazılım ve devreye alma" },
-  { value: "diger", label: "Diğer", hint: "Bakım, revizyon, danışmanlık…" },
+  { value: "malzeme", label: "Malzeme tedariki", hint: "Ürün listesi / malzeme listesi", en: "Components supply", enHint: "Parts list / bill of materials" },
+  { value: "pano", label: "Elektrik panosu imalatı", hint: "Projeye göre pano üretimi", en: "Control panel manufacturing", enHint: "Panels built to your design" },
+  { value: "proje", label: "Otomasyon projesi", hint: "PLC, HMI, SCADA yazılım ve devreye alma", en: "Automation project", enHint: "PLC, HMI, SCADA software and commissioning" },
+  { value: "diger", label: "Diğer", hint: "Bakım, revizyon, danışmanlık…", en: "Other", enHint: "Maintenance, retrofit, consulting…" },
 ];
 
 export const MARKALAR: Option[] = [
@@ -71,34 +81,34 @@ export const MARKALAR: Option[] = [
   { value: "abb", label: "ABB" },
   { value: "omron", label: "Omron" },
   { value: "mitsubishi", label: "Mitsubishi" },
-  { value: "farketmez", label: "Fark etmez" },
+  { value: "farketmez", label: "Fark etmez", en: "No preference" },
 ];
 
 export const MUADIL_SECENEKLERI: Option[] = [
-  { value: "evet", label: "Muadil marka da olur" },
-  { value: "hayir", label: "Sadece belirttiğim marka" },
+  { value: "evet", label: "Muadil marka da olur", en: "Equivalent brands are fine" },
+  { value: "hayir", label: "Sadece belirttiğim marka", en: "Only the brand I specified" },
 ];
 
 export const ZAMAN_SECENEKLERI: Option[] = [
-  { value: "hemen", label: "Hemen (1 ay içinde)" },
-  { value: "1-3-ay", label: "1–3 ay içinde" },
-  { value: "3-6-ay", label: "3–6 ay içinde" },
-  { value: "arastirma", label: "Sadece fiyat araştırıyorum" },
+  { value: "hemen", label: "Hemen (1 ay içinde)", en: "Immediately (within 1 month)" },
+  { value: "1-3-ay", label: "1–3 ay içinde", en: "Within 1–3 months" },
+  { value: "3-6-ay", label: "3–6 ay içinde", en: "Within 3–6 months" },
+  { value: "arastirma", label: "Sadece fiyat araştırıyorum", en: "Just researching prices" },
 ];
 
 export const TESLIM_SECENEKLERI: Option[] = [
-  { value: "acil", label: "Acil (1 hafta içinde)" },
-  { value: "2-4-hafta", label: "2–4 hafta" },
-  { value: "1-ay", label: "1 ay ve üzeri" },
-  { value: "proje", label: "Proje aşamasında" },
+  { value: "acil", label: "Acil (1 hafta içinde)", en: "Urgent (within 1 week)" },
+  { value: "2-4-hafta", label: "2–4 hafta", en: "2–4 weeks" },
+  { value: "1-ay", label: "1 ay ve üzeri", en: "1 month or more" },
+  { value: "proje", label: "Proje aşamasında", en: "Still in project phase" },
 ];
 
 export const BUTCE_SECENEKLERI: Option[] = [
-  { value: "", label: "Belirtmek istemiyorum" },
-  { value: "0-100k", label: "100.000 TL'ye kadar" },
-  { value: "100k-500k", label: "100.000 – 500.000 TL" },
-  { value: "500k-2m", label: "500.000 – 2.000.000 TL" },
-  { value: "2m+", label: "2.000.000 TL üzeri" },
+  { value: "", label: "Belirtmek istemiyorum", en: "Prefer not to say" },
+  { value: "0-100k", label: "100.000 TL'ye kadar", en: "Up to TRY 100,000" },
+  { value: "100k-500k", label: "100.000 – 500.000 TL", en: "TRY 100,000 – 500,000" },
+  { value: "500k-2m", label: "500.000 – 2.000.000 TL", en: "TRY 500,000 – 2,000,000" },
+  { value: "2m+", label: "2.000.000 TL üzeri", en: "Over TRY 2,000,000" },
 ];
 
 export const ILLER = [

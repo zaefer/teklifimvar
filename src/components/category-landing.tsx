@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { CircleCheck, PhoneCall, Handshake, ClipboardList, ShieldCheck, Timer, Users, Lock } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
-import Link from "next/link";
-import { site } from "@/config/site";
+import { getDict, type Alternates, type Lang } from "@/i18n";
 
 export function CategoryLanding({
+  lang = "tr",
+  alternates,
   eyebrow,
   title,
   subtitle,
@@ -13,6 +15,8 @@ export function CategoryLanding({
   below,
   breadcrumbs,
 }: {
+  lang?: Lang;
+  alternates?: Alternates;
   eyebrow: string;
   title: React.ReactNode;
   subtitle: string;
@@ -22,12 +26,15 @@ export function CategoryLanding({
   below?: React.ReactNode;
   breadcrumbs?: { name: string; path: string }[];
 }) {
+  const t = getDict(lang);
+  const afterIcons = [ClipboardList, PhoneCall, Handshake];
+  const guaranteeIcons = [ShieldCheck, Users, Lock];
   return (
-    <PublicShell>
+    <PublicShell lang={lang} alternates={alternates}>
       <section className="bg-hero text-white">
         <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:pt-14">
           {breadcrumbs && breadcrumbs.length > 1 && (
-            <nav aria-label="Konum" className="mb-5 text-sm text-ink-300">
+            <nav aria-label={t.common.breadcrumb} className="mb-5 text-sm text-ink-300">
               <ol className="flex flex-wrap items-center gap-1.5">
                 {breadcrumbs.map((b, i) => (
                   <li key={b.path} className="flex items-center gap-1.5">
@@ -61,49 +68,47 @@ export function CategoryLanding({
         </div>
       </section>
 
-      <div className="mx-auto -mt-16 grid max-w-6xl gap-8 px-4 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div id="teklif-al" className="mx-auto -mt-16 grid max-w-6xl scroll-mt-20 gap-8 px-4 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-ink-900/10 sm:p-8">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ink-50 px-4 py-3">
-            <p className="font-extrabold text-ink-900">Ücretsiz teklif formu</p>
+            <p className="font-extrabold text-ink-900">{t.landing.formTitle}</p>
             <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-600">
-              <Timer className="h-4 w-4" aria-hidden /> Yaklaşık 2 dakika · 3 adım
+              <Timer className="h-4 w-4" aria-hidden /> {t.landing.formTime}
             </p>
           </div>
           {form}
         </div>
         <aside className="space-y-6 lg:pt-20">
           <div className="rounded-2xl bg-ink-950 p-6 text-white">
-            <h2 className="font-extrabold">Güvenceleriniz</h2>
+            <h2 className="font-extrabold">{t.landing.guaranteesTitle}</h2>
             <ul className="mt-4 space-y-3 text-sm text-ink-100">
-              {[
-                { icon: ShieldCheck, t: "Ücretsiz ve bağlayıcı değil" },
-                { icon: Users, t: `Bilgileriniz en fazla ${site.maxSuppliersPerLead} firmayla paylaşılır` },
-                { icon: Lock, t: "Verileriniz KVKK kapsamında korunur" },
-              ].map((g) => (
-                <li key={g.t} className="flex items-center gap-2.5">
-                  <g.icon className="h-4.5 w-4.5 shrink-0 text-brand-400" aria-hidden /> {g.t}
-                </li>
-              ))}
+              {t.landing.guarantees.map((g, i) => {
+                const Icon = guaranteeIcons[i] ?? ShieldCheck;
+                return (
+                  <li key={g} className="flex items-center gap-2.5">
+                    <Icon className="h-4.5 w-4.5 shrink-0 text-brand-400" aria-hidden /> {g}
+                  </li>
+                );
+              })}
             </ul>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-bold text-ink-900">Formu gönderdikten sonra</h2>
+            <h2 className="font-bold text-ink-900">{t.landing.afterTitle}</h2>
             <ol className="mt-4 space-y-4">
-              {[
-                { icon: ClipboardList, t: "Talebiniz bize ulaşır", d: "Bilgilerinizi kontrol ederiz." },
-                { icon: PhoneCall, t: "Sizi ararız", d: `${site.callbackPromise[0].toUpperCase()}${site.callbackPromise.slice(1)} ihtiyacınızı netleştiririz.` },
-                { icon: Handshake, t: "Teklifler gelir", d: `En fazla ${site.maxSuppliersPerLead} uygun firma size teklif sunar.` },
-              ].map((s) => (
-                <li key={s.t} className="flex gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
-                    <s.icon className="h-4.5 w-4.5" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-semibold text-ink-900">{s.t}</span>
-                    <span className="block text-sm text-slate-600">{s.d}</span>
-                  </span>
-                </li>
-              ))}
+              {t.landing.after.map((s, i) => {
+                const Icon = afterIcons[i] ?? ClipboardList;
+                return (
+                  <li key={s.t} className="flex gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
+                      <Icon className="h-4.5 w-4.5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-ink-900">{s.t}</span>
+                      <span className="block text-sm text-slate-600">{s.d}</span>
+                    </span>
+                  </li>
+                );
+              })}
             </ol>
           </div>
           {aside}

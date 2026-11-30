@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 
-const disallow = ["/admin", "/tesekkurler", "/firma-ol/tesekkurler"];
+const disallow = ["/admin", "/tesekkurler", "/firma-ol/tesekkurler", "/en/thank-you", "/en/suppliers/thank-you"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

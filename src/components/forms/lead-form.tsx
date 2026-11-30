@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
-import { submitLead, type FormState } from "@/app/actions/lead";
+import { submitLead, type FormState } from "@/actions/lead";
 import { readStoredSource } from "@/components/source-tracker";
 import { ILLER, type CategoryKey } from "@/lib/catalog";
 import { CheckboxLine, FieldErrorsContext, FormSection, SelectField, TextArea, TextField } from "./fields";
+import { useDict, useLang } from "@/i18n/client";
+import { pagePath } from "@/i18n/config";
 
 const initial: FormState = {};
 
@@ -25,6 +27,8 @@ export function LeadForm({
   contactStep: number;
 }) {
   const [state, formAction, pending] = useActionState(submitLead, initial);
+  const lang = useLang();
+  const t = useDict().form;
   const [startedAt, setStartedAt] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -50,6 +54,7 @@ export function LeadForm({
     <FieldErrorsContext value={state.fieldErrors ?? {}}>
       <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="space-y-8">
         <input type="hidden" name="category" value={category} />
+        <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="_t" value={startedAt} />
         <input type="hidden" name="source" value="" />
         {/* Botları yakalamak için gizli alan: insanlar görmez, doldurmaz. */}
@@ -62,20 +67,19 @@ export function LeadForm({
 
         {children}
 
-        <FormSection step={contactStep} title="İletişim bilgileri" hint="Uzmanımız bu bilgilerle sizi arayıp ihtiyacınızı netleştirecek.">
+        <FormSection step={contactStep} title={t.contact.title} hint={t.contact.hint}>
           <TextArea name="description" label={descriptionLabel} optional placeholder={descriptionPlaceholder} maxLength={3000} />
-          <TextField name="name" label="Ad soyad" autoComplete="name" placeholder="Adınız ve soyadınız" />
-          <TextField name="company" label="Firma adı" optional autoComplete="organization" placeholder="Firma / işletme adı" />
-          <TextField name="phone" label="Telefon" type="tel" inputMode="tel" autoComplete="tel" placeholder="0532 123 45 67" />
-          <TextField name="email" label="E-posta" optional type="email" inputMode="email" autoComplete="email" placeholder="ornek@firma.com" />
-          <SelectField name="city" label="İl" options={ILLER} placeholder="İl seçin" />
-          <TextField name="district" label="İlçe / OSB" optional placeholder="Ör. Gebze OSB" />
+          <TextField name="name" label={t.contact.name} autoComplete="name" placeholder={t.contact.namePh} />
+          <TextField name="company" label={t.contact.company} optional autoComplete="organization" placeholder={t.contact.companyPh} />
+          <TextField name="phone" label={t.contact.phone} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.contact.phonePh} />
+          <TextField name="email" label={t.contact.email} optional type="email" inputMode="email" autoComplete="email" placeholder={t.contact.emailPh} />
+          <SelectField name="city" label={t.contact.city} options={ILLER} placeholder={t.selectProvince} />
+          <TextField name="district" label={t.contact.district} optional placeholder={t.contact.districtPh} />
           <CheckboxLine name="consent">
-            <Link href="/kvkk" target="_blank" className="font-semibold text-ink-900 underline">
-              KVKK Aydınlatma Metni
+            <Link href={pagePath(lang, "kvkk")} target="_blank" className="font-semibold text-ink-900 underline">
+              {t.contact.consentA}
             </Link>
-            &apos;ni okudum. Talebimin değerlendirilmesi ve teklif verebilecek en fazla 3 firmayla paylaşılması için kişisel
-            verilerimin işlenmesine açık rıza veriyorum.
+            {t.contact.consentB}
           </CheckboxLine>
         </FormSection>
 
@@ -93,17 +97,17 @@ export function LeadForm({
           >
             {pending ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Gönderiliyor…
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> {t.sending}
               </>
             ) : (
               <>
-                Ücretsiz teklif iste <ArrowRight className="h-5 w-5" aria-hidden />
+                {t.submit} <ArrowRight className="h-5 w-5" aria-hidden />
               </>
             )}
           </button>
           <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden />
-            Ücretsiz ve bağlayıcı değil. Bilgileriniz yalnızca seçilen en fazla 3 firmayla paylaşılır.
+            {t.footnote}
           </p>
         </div>
       </form>
