@@ -43,3 +43,9 @@ next-env.d.ts
 # uygulama verisi (veritabanı ve yüklenen dosyalar)
 /data
 !.env.example
+
+# Veritabanı dosyaları hiçbir yerde commit edilmesin (testte proje içinde oluşabilir)
+*.db
+*.db-shm
+*.db-wal
+/veri
