@@ -1,5 +1,6 @@
 import "server-only";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { envValue } from "@/config/env-value";
@@ -13,12 +14,31 @@ const DATA_DIR_ENV = envValue(process.env.DATA_DIR);
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ DATA_DIR_ENV || path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
 
 /** Canlıda veri klasörü uygulama klasörünün içindeyse (veya ayarlanmamışsa) yeniden yüklemede veriler silinir. */
+/** Uygulamanın (deploy edilen projenin) kök klasörü; sunucu .next/standalone içinden çalışsa da proje kökünü verir. */
+function appRoot(): string {
+  const cwd = /*turbopackIgnore: true*/ process.cwd();
+  return cwd.replace(/[\\/]\.next[\\/]standalone[\\/]?$/, "");
+}
+
+function insideApp(p: string): boolean {
+  const rel = path.relative(appRoot(), p);
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
+
+/** DATA_DIR için önerilen yol: sunucudaki ana dizinde, uygulama klasörünün dışında "teklifimvar-data". */
+export function suggestedDataDir(): string {
+  const cwd = appRoot();
+  const inside = insideApp;
+  const candidate = path.join(os.homedir(), "teklifimvar-data");
+  // Ana dizin uygulama klasörünün kendisiyse, uygulama klasörünün yanına (kardeş klasör) öner.
+  return inside(candidate) ? path.join(path.dirname(cwd), "teklifimvar-data") : candidate;
+}
+
 export function dataDirProblem(): string | null {
   if (process.env.NODE_ENV !== "production") return null;
   if (!DATA_DIR_ENV) return "DATA_DIR ayarlanmamış";
   if (!path.isAbsolute(DATA_DIR_ENV)) return `DATA_DIR tam yol değil ("${DATA_DIR_ENV}")`;
-  const rel = path.relative(/*turbopackIgnore: true*/ process.cwd(), DATA_DIR);
-  if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) return `DATA_DIR uygulama klasörünün içinde ("${DATA_DIR_ENV}")`;
+  if (insideApp(DATA_DIR)) return `DATA_DIR uygulama klasörünün içinde ("${DATA_DIR_ENV}")`;
   return null;
 }
 

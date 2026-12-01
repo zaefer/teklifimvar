@@ -6,7 +6,8 @@ import { AdminNav } from "@/components/admin/nav";
 import { requireAdmin } from "@/lib/auth";
 import { countLeadsByStatus } from "@/lib/leads";
 import { logout } from "@/actions/admin";
-import { dataDirProblem } from "@/lib/db";
+import { dataDirProblem, suggestedDataDir } from "@/lib/db";
+import { CopyButton } from "@/components/admin/client-bits";
 
 export const metadata: Metadata = { title: { default: "Yönetim", template: "%s · Yönetim" }, robots: { index: false } };
 
@@ -41,11 +42,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div role="alert" className="bg-rose-600 text-white">
           <div className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-3 text-sm">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <p>
-              <strong>{dataProblem}.</strong> Talepler ve dosyalar bir sonraki güncellemede silinebilir. Hostinger'da ana dizininizde (uygulama
-              klasörünün dışında) bir klasör açın, tam yolunu <code>DATA_DIR</code> ortam değişkenine yazın (ör.{" "}
-              <code>/home/u123456789/teklifimvar-data</code>) ve yeniden deploy edin.
-            </p>
+            <div className="space-y-2">
+              <p>
+                <strong>{dataProblem}.</strong> Talepler ve dosyalar bir sonraki güncellemede silinebilir. Hostinger&apos;da{" "}
+                <code>DATA_DIR</code> ortam değişkenine aşağıdaki yolu yazın ve yeniden deploy edin; klasör kendiliğinden oluşturulur.
+              </p>
+              <p className="flex flex-wrap items-center gap-2">
+                <code className="rounded bg-white/15 px-2 py-1 font-mono text-[13px] font-semibold">{suggestedDataDir()}</code>
+                <span className="rounded-md bg-white text-ink-900">
+                  <CopyButton text={suggestedDataDir()} label="Kopyala" />
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       )}

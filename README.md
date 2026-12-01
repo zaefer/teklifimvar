@@ -25,8 +25,10 @@ Veriler `./data` klasöründe tutulur (SQLite veritabanı + yüklenen dosyalar).
 
 Node.js desteği **Business Web Hosting** ve **Cloud** paketlerinde var (Premium/Single paketlerde yok).
 
-1. **Kalıcı veri klasörü oluşturun.** hPanel → Dosya Yöneticisi'nde ana dizininizde (genelde `/home/u123456789/`) `teklifimvar-data` adında bir klasör açın ve **tam yolunu** not edin.
-   Hostinger her yeniden yüklemede uygulama klasörünü yeniler; veritabanı uygulama klasöründe kalırsa talepler silinir.
+1. **Kalıcı veri klasörü (`DATA_DIR`).** Hostinger her yeniden yüklemede uygulama klasörünü yeniler; veritabanı orada kalırsa
+   talepler silinir. En kolay yol: ilk deploy'dan sonra `/admin`'e girin; `DATA_DIR` ayarlı değilse en üstteki kırmızı uyarı
+   **yapıştırmanız gereken tam yolu** (ör. `/home/u123456789/teklifimvar-data`) ve bir **Kopyala** düğmesi gösterir. Bu yolu
+   `DATA_DIR` ortam değişkenine yapıştırıp yeniden deploy edin; klasör kendiliğinden oluşturulur ve uyarı kaybolur.
 2. hPanel → **Websites → Add website → Node.js Web App → Import Git repository**, GitHub'ı yetkilendirin ve `zaefer/teklifimvar` deposunu, `main` dalını seçin.
 3. **Build ayarları:** Framework `Next.js`, Node sürümü **22.x veya 24.x**, build komutu `npm run build`, çıktı klasörü `.next` (varsayılan).
    Build komutu mutlaka `npm run build` olsun (`next build` değil): bu komut Webpack ile derler. Turbopack, Hostinger'ın build sunucularında
