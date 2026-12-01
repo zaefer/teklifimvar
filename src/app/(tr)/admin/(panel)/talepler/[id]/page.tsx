@@ -3,17 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bot, Download, FileText, Info, Mail, MessageCircle, Phone, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { Card, CategoryBadge, StatusBadge, btnDanger, btnSecondary, inputCls } from "@/components/admin/ui";
-import { AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
+import { ActionButton, AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton } from "@/components/admin/client-bits";
 import { requireAdmin } from "@/lib/auth";
 import {
   BUTCE_SECENEKLERI, CATEGORIES, CHANNELS, DETAIL_FIELDS, LEAD_STATUSES, LEAD_STATUS_KEYS, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
   formatDetailValue, optionLabel,
 } from "@/lib/catalog";
 import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLink, telHref } from "@/lib/format";
-import { getLead, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers } from "@/lib/leads";
+import { FEEDBACK_KINDS, getLead, isBigProject, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers, priceFor } from "@/lib/leads";
 import { extOf } from "@/lib/upload-rules";
 import { site } from "@/config/site";
-import { aiReviewLeadAction, deleteLeadAction, deleteSaleAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
+import { aiReviewLeadAction, deleteLeadAction, deleteSaleAction, notifyCustomerAction, saveLeadNoteAction, setLeadStatusAction } from "@/actions/admin";
+import { feedbackUrl } from "@/lib/customer-mail";
 import { aiReviewEnabled } from "@/lib/ai-review";
 import { SaleStatusControl } from "@/components/admin/sale-status";
 
@@ -63,6 +64,11 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
               </span>
             )}
             <StatusBadge status={lead.status} />
+            {isBigProject(lead) && (
+              <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 ring-1 ring-amber-300" title="Büyük proje ücreti uygulanır">
+                Büyük proje
+              </span>
+            )}
           </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900">{lead.company || lead.name}</h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -188,7 +194,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                 id: s.id,
                 name: s.name,
                 city: s.city,
-                price: s.prices[lead.category] ?? 0,
+                price: priceFor(s, lead),
                 matches: s.categories.includes(lead.category),
                 already: saleIds.has(s.id),
               }))}
@@ -266,6 +272,51 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
               Firma sahte veya ulaşılamayan bir talebe itiraz ederse, &quot;Firmalara iletim ve ücret&quot; kartında o iletimin durumunu &quot;Ücretsiz / geçersiz&quot;
               yapın; ücret ekstreden düşer.
             </p>
+          </Card>
+
+          <Card title="Müşteri bilgilendirme ve geri bildirim">
+            <ul className="space-y-1.5 text-sm text-slate-700">
+              <li>
+                &quot;Talebiniz iletildi&quot; e-postası:{" "}
+                <strong className="text-ink-900">{lead.customer_notified_at ? formatDate(lead.customer_notified_at) : "gönderilmedi"}</strong>
+              </li>
+              <li>
+                &quot;Teklif aldınız mı?&quot; e-postası (iletimden 7 gün sonra):{" "}
+                <strong className="text-ink-900">{lead.followup_sent_at ? formatDate(lead.followup_sent_at) : "henüz gönderilmedi"}</strong>
+              </li>
+              <li>
+                Müşterinin cevabı:{" "}
+                {lead.feedback ? (
+                  <strong className={lead.feedback === "aranmadim" ? "text-rose-700" : lead.feedback === "isi_verdim" ? "text-emerald-700" : "text-ink-900"}>
+                    {FEEDBACK_KINDS[lead.feedback].admin}
+                    {lead.feedback_supplier_id ? ` → ${sales.find((x) => x.supplier_id === lead.feedback_supplier_id)?.supplier_name ?? "firma"}` : ""}
+                    {lead.feedback_at ? ` · ${formatDate(lead.feedback_at)}` : ""}
+                  </strong>
+                ) : (
+                  <span className="text-slate-500">yok</span>
+                )}
+              </li>
+              {lead.feedback_note && <li className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">&ldquo;{lead.feedback_note}&rdquo;</li>}
+            </ul>
+            {lead.email ? (
+              <div className="mt-4 space-y-2">
+                {sales.length > 0 && (
+                  <ActionButton
+                    action={notifyCustomerAction}
+                    hidden={{ id: lead.id }}
+                    label={lead.customer_notified_at ? "Müşteriye tekrar bildir" : "Müşteriye \"talebiniz iletildi\" e-postası gönder"}
+                    pendingLabel="Gönderiliyor…"
+                    className={btnSecondary}
+                  />
+                )}
+                <p className="text-xs text-slate-500">
+                  Geri bildirim bağlantısı (müşteriye WhatsApp&apos;tan da atabilirsiniz):{" "}
+                  <span className="break-all font-mono text-[11px] text-slate-600">{feedbackUrl(lead)}</span>
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-slate-500">Müşteri e-posta bırakmadığı için otomatik e-posta gitmez.</p>
+            )}
           </Card>
 
           <Card title="Müşteri">

@@ -28,6 +28,7 @@ export type SupplierFormValues = {
   monthly_fee?: number;
   fee_waive_if_no_leads?: boolean;
   auto_forward?: boolean;
+  prices_big?: Partial<Record<CategoryKey, number>>;
 };
 
 export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFormValues; submitLabel: string }) {
@@ -93,28 +94,42 @@ export function SupplierForm({ values = {}, submitLabel }: { values?: SupplierFo
         </span>
       </label>
       <div>
-        <p className={field}>Kategoriler ve talep başı ücret</p>
+        <p className={field}>Kategoriler ve talep başı ücret (KDV hariç)</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {CATEGORY_KEYS.map((k) => (
-            <div key={k} className="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5">
-              <label className="flex flex-1 items-center gap-2 text-sm font-semibold text-ink-800">
+            <div key={k} className="rounded-lg border border-slate-200 p-2.5">
+              <label className="flex items-center gap-2 text-sm font-semibold text-ink-800">
                 <input type="checkbox" name="categories" value={k} defaultChecked={values.categories?.includes(k)} className="h-4 w-4 accent-brand-500" />
                 {CATEGORIES[k].label}
               </label>
-              <div className="relative w-28">
-                <input
-                  name={`price_${k}`}
-                  inputMode="numeric"
-                  defaultValue={values.prices?.[k] ?? ""}
-                  placeholder="Ücret"
-                  aria-label={`${CATEGORIES[k].label} talep ücreti`}
-                  className={`${inputCls} pr-7`}
-                />
-                <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-slate-400">₺</span>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {([
+                  ["price", "Normal talep", values.prices?.[k]],
+                  ["price_big", "Büyük proje", values.prices_big?.[k]],
+                ] as const).map(([prefix, label, v]) => (
+                  <div key={prefix}>
+                    <span className="mb-0.5 block text-[11px] font-semibold text-slate-500">{label}</span>
+                    <div className="relative">
+                      <input
+                        name={`${prefix}_${k}`}
+                        inputMode="numeric"
+                        defaultValue={v ?? ""}
+                        placeholder="Ücret"
+                        aria-label={`${CATEGORIES[k].label} · ${label} ücreti`}
+                        className={`${inputCls} pr-7`}
+                      />
+                      <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-slate-400">₺</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          Büyük proje: raf için mezanin, 1.000+ palet, 3.000 m²+ depo veya 500.000 TL+ bütçe; otomasyon için proje veya pano imalatı.
+          Boş bırakılırsa normal ücret uygulanır.
+        </p>
       </div>
       <details className="group rounded-lg border border-slate-200 p-3" open={Boolean(values.legal_name || values.tax_no)}>
         <summary className="cursor-pointer text-sm font-semibold text-ink-800">

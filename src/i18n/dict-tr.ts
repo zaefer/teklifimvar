@@ -45,6 +45,8 @@ export const tr = {
     supplierApply: "Anlaşmalı firma olun",
     privacy: "KVKK aydınlatma metni",
     terms: "Kullanım koşulları",
+    aboutLink: "Hakkımızda",
+    contactLink: "İletişim",
     contact: "İletişim",
     rights: "Tüm hakları saklıdır.",
     operatedBy: "Bu site",

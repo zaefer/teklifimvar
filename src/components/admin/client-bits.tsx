@@ -152,3 +152,32 @@ export function AddSaleForm({
     </form>
   );
 }
+
+/** Tek düğmeli yönetici işlemi; sonucu yanında gösterir. */
+export function ActionButton({
+  action,
+  hidden,
+  label,
+  pendingLabel,
+  className,
+}: {
+  action: (prev: AdminFormState, formData: FormData) => Promise<AdminFormState>;
+  hidden: Record<string, string | number>;
+  label: string;
+  pendingLabel: string;
+  className?: string;
+}) {
+  const [state, formAction, pending] = useActionState<AdminFormState, FormData>(action, {});
+  return (
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
+      {Object.entries(hidden).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+      <button disabled={pending} className={className}>
+        {pending ? pendingLabel : label}
+      </button>
+      {state.error && <span className="text-xs text-rose-600">{state.error}</span>}
+      {state.ok && <span className="text-xs text-emerald-700">{state.ok}</span>}
+    </form>
+  );
+}

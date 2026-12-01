@@ -32,6 +32,14 @@ export type Lead = {
   ai_status: AiStatus | null;
   ai_reasons: string[];
   ai_checked_at: string | null;
+  /** Müşteriye "talebiniz şu firmalara iletildi" e-postası gönderildiği zaman. */
+  customer_notified_at: string | null;
+  /** 7 gün sonraki "teklif aldınız mı?" e-postası ve müşterinin cevabı. */
+  followup_sent_at: string | null;
+  feedback: FeedbackKind | null;
+  feedback_supplier_id: number | null;
+  feedback_note: string | null;
+  feedback_at: string | null;
   consent_note: string | null;
   consent_at: string;
   ip: string | null;
@@ -41,6 +49,18 @@ export type Lead = {
 };
 
 export type AiStatus = "ok" | "review" | "reject" | "error";
+
+/** Müşteri geri bildirimi. */
+export const FEEDBACK_KINDS = {
+  isi_verdim: { tr: "İşi verdim", en: "I awarded the job", admin: "İşi verdi" },
+  teklif_aldim: { tr: "Firmalar aradı, teklif aldım / bekliyorum", en: "Suppliers called; I received or am awaiting quotes", admin: "Teklif aldı" },
+  aranmadim: { tr: "Henüz kimse aramadı", en: "Nobody has called me yet", admin: "Aranmadı" },
+  vazgectim: { tr: "Vazgeçtim / ihtiyacım kalmadı", en: "I no longer need it", admin: "Vazgeçti" },
+} as const;
+export type FeedbackKind = keyof typeof FEEDBACK_KINDS;
+export function isFeedbackKind(v: unknown): v is FeedbackKind {
+  return typeof v === "string" && v in FEEDBACK_KINDS;
+}
 
 export type Attachment = { id: number; lead_id: number; original_name: string; stored_name: string; size: number; created_at: string };
 
@@ -66,6 +86,8 @@ export type Supplier = {
   application_id: number | null;
   /** Yapay zekâ onaylı talepler bu firmaya otomatik e-postayla gönderilsin mi? */
   auto_forward: boolean;
+  /** Büyük projeler için talep ücreti (kategori bazında; boşsa normal ücret). */
+  prices_big: Partial<Record<CategoryKey, number>>;
   created_at: string;
   updated_at: string;
 };
@@ -106,6 +128,8 @@ function toLead(r: Record<string, unknown>): Lead {
     source: parseJson(r.source, {}),
     ai_status: (r.ai_status as AiStatus | null) ?? null,
     ai_reasons: parseJson<string[]>(r.ai_reasons, []),
+    feedback: isFeedbackKind(r.feedback) ? r.feedback : null,
+    feedback_supplier_id: r.feedback_supplier_id == null ? null : Number(r.feedback_supplier_id),
   };
 }
 
@@ -121,6 +145,7 @@ function toSupplier(r: Record<string, unknown>): Supplier {
     fee_waive_if_no_leads: Number(r.fee_waive_if_no_leads ?? 1) === 1,
     application_id: r.application_id == null ? null : Number(r.application_id),
     auto_forward: Number(r.auto_forward ?? 0) === 1,
+    prices_big: parseJson(r.prices_big, {}),
   };
 }
 
@@ -327,6 +352,7 @@ export type SupplierInput = {
   monthly_fee: number;
   fee_waive_if_no_leads: boolean;
   auto_forward: boolean;
+  prices_big: Partial<Record<CategoryKey, number>>;
   application_id?: number | null;
 };
 
@@ -359,14 +385,14 @@ export async function getSupplier(id: number): Promise<Supplier | null> {
 export async function createSupplier(input: SupplierInput): Promise<number> {
   const now = nowIso();
   const res = await run(
-    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, auto_forward, application_id, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO suppliers (name, contact_name, phone, email, city, categories, prices, notes, legal_name, tax_office, tax_no, billing_address, agreement_date, payment_days, monthly_fee, fee_waive_if_no_leads, auto_forward, prices_big, application_id, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
       input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0, input.auto_forward ? 1 : 0,
-      input.application_id ?? null, now, now,
+      JSON.stringify(input.prices_big), input.application_id ?? null, now, now,
     ],
   );
   return Number(res.lastInsertRowid);
@@ -376,14 +402,14 @@ export async function updateSupplier(id: number, input: SupplierInput & { active
   await run(
     `UPDATE suppliers SET name = ?, contact_name = ?, phone = ?, email = ?, city = ?, categories = ?, prices = ?, notes = ?,
        legal_name = ?, tax_office = ?, tax_no = ?, billing_address = ?, agreement_date = ?, payment_days = ?,
-       monthly_fee = ?, fee_waive_if_no_leads = ?, auto_forward = ?, active = ?, updated_at = ?
+       monthly_fee = ?, fee_waive_if_no_leads = ?, auto_forward = ?, prices_big = ?, active = ?, updated_at = ?
      WHERE id = ?`,
     [
       input.name, input.contact_name || null, input.phone || null, input.email || null, input.city || null,
       input.categories.join(","), JSON.stringify(input.prices), input.notes || null,
       input.legal_name || null, input.tax_office || null, input.tax_no || null, input.billing_address || null,
       input.agreement_date || null, input.payment_days, input.monthly_fee, input.fee_waive_if_no_leads ? 1 : 0,
-      input.auto_forward ? 1 : 0, input.active ? 1 : 0, nowIso(), id,
+      input.auto_forward ? 1 : 0, JSON.stringify(input.prices_big), input.active ? 1 : 0, nowIso(), id,
     ],
   );
 }
@@ -664,4 +690,81 @@ export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adm
   lines.push(`Tarih: ${formatDate(lead.created_at)}`);
   if (opts.adminUrl) lines.push(`${site.url}/admin/talepler/${lead.id}`);
   return lines.join("\n");
+}
+
+/* ---------- Büyük proje, müşteri bildirimi ve geri bildirim ---------- */
+
+function firstNumber(v: unknown): number {
+  const m = String(v ?? "").replace(/(\d)[.\s](?=\d{3}\b)/g, "$1").match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+/**
+ * Büyük proje mi? (Firmaya daha yüksek talep ücretiyle satılır.)
+ * Raf: mezanin, 1.000+ palet/göz, 3.000 m²+ depo veya 500.000 TL+ bütçe. Otomasyon: proje veya pano imalatı.
+ */
+export function isBigProject(lead: Pick<Lead, "category" | "details" | "budget">): boolean {
+  const d = lead.details ?? {};
+  if (lead.category === "raf") {
+    const area = Number(String(d.depoEn ?? "").replace(",", ".")) * Number(String(d.depoBoy ?? "").replace(",", "."));
+    return d.rafTipi === "mezanin" || firstNumber(d.kapasite) >= 1000 || area >= 3000 || lead.budget === "500k-2m" || lead.budget === "2m+";
+  }
+  return d.talepTuru === "proje" || d.talepTuru === "pano";
+}
+
+/** Bu talep için bu firmadan alınacak ücret (büyük projede, girilmişse büyük proje ücreti). */
+export function priceFor(supplier: Pick<Supplier, "prices" | "prices_big">, lead: Pick<Lead, "category" | "details" | "budget">): number {
+  const big = isBigProject(lead) ? supplier.prices_big[lead.category] ?? 0 : 0;
+  return big > 0 ? big : supplier.prices[lead.category] ?? 0;
+}
+
+export async function markCustomerNotified(leadId: number) {
+  await run("UPDATE leads SET customer_notified_at = ? WHERE id = ?", [nowIso(), leadId]);
+}
+
+export async function markFollowupSent(leadId: number) {
+  await run("UPDATE leads SET followup_sent_at = ? WHERE id = ?", [nowIso(), leadId]);
+}
+
+export async function saveFeedback(leadId: number, kind: FeedbackKind, supplierId: number | null, note: string) {
+  await run("UPDATE leads SET feedback = ?, feedback_supplier_id = ?, feedback_note = ?, feedback_at = ?, updated_at = ? WHERE id = ?", [
+    kind, supplierId, note || null, nowIso(), nowIso(), leadId,
+  ]);
+}
+
+/** "Teklif aldınız mı?" e-postası gönderilecek talepler: firmaya iletileli 7-30 gün olmuş, e-postası olan, cevapsız. */
+export async function leadsDueForFollowup(now = new Date()): Promise<Lead[]> {
+  const day = 86400_000;
+  const rows = await all(
+    `SELECT l.* FROM leads l
+     WHERE l.status = 'gonderildi' AND COALESCE(l.email, '') != ''
+       AND l.followup_sent_at IS NULL AND l.feedback IS NULL
+       AND (SELECT MIN(sent_at) FROM lead_sales x WHERE x.lead_id = l.id AND x.status != 'iptal') BETWEEN ? AND ?
+     ORDER BY l.id LIMIT 50`,
+    [new Date(now.getTime() - 30 * day).toISOString(), new Date(now.getTime() - 7 * day).toISOString()],
+  );
+  return rows.map(toLead);
+}
+
+export type SupplierPerformance = { forwarded: number; answered: number; won: number; notCalled: number; quoted: number };
+
+/** Bir firmaya iletilen taleplerde müşterilerin geri bildirimi (isteğe bağlı tarih aralığı). */
+export async function supplierPerformance(supplierId: number, range?: { from: string; to: string }): Promise<SupplierPerformance> {
+  const r = await one<Record<string, number>>(
+    `SELECT COUNT(*) AS forwarded,
+       SUM(CASE WHEN l.feedback IS NOT NULL THEN 1 ELSE 0 END) AS answered,
+       SUM(CASE WHEN l.feedback = 'isi_verdim' AND l.feedback_supplier_id = ? THEN 1 ELSE 0 END) AS won,
+       SUM(CASE WHEN l.feedback = 'aranmadim' THEN 1 ELSE 0 END) AS notCalled,
+       SUM(CASE WHEN l.feedback IN ('teklif_aldim', 'isi_verdim') THEN 1 ELSE 0 END) AS quoted
+     FROM lead_sales ls JOIN leads l ON l.id = ls.lead_id
+     WHERE ls.supplier_id = ? AND ls.status != 'iptal' ${range ? "AND ls.sent_at >= ? AND ls.sent_at < ?" : ""}`,
+    range ? [supplierId, supplierId, range.from, range.to] : [supplierId, supplierId],
+  );
+  return {
+    forwarded: Number(r?.forwarded ?? 0),
+    answered: Number(r?.answered ?? 0),
+    won: Number(r?.won ?? 0),
+    notCalled: Number(r?.notCalled ?? 0),
+    quoted: Number(r?.quoted ?? 0),
+  };
 }

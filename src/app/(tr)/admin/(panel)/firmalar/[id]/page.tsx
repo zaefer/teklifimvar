@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, MessageCircle, Phone, Printer } from "lucide-react";
+import { ArrowLeft, BadgeCheck, FileSignature, MessageCircle, Phone, Printer } from "lucide-react";
 import { Card, CategoryBadge, btnSecondary, inputCls } from "@/components/admin/ui";
 import { SupplierForm } from "@/components/admin/supplier-form";
 import { CopyButton } from "@/components/admin/client-bits";
 import { MonthActions } from "@/components/admin/month-actions";
 import { FeeStatusControl, SaleStatusControl } from "@/components/admin/sale-status";
 import { requireAdmin } from "@/lib/auth";
-import { formatDate, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthLabel, recentMonths, todayKey, whatsappLink, telHref } from "@/lib/format";
-import { getApplication, listApplicationFiles, listSuppliers } from "@/lib/leads";
+import { formatDate, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthLabel, monthRange, recentMonths, todayKey, whatsappLink, telHref } from "@/lib/format";
+import { getApplication, listApplicationFiles, listSuppliers, supplierPerformance } from "@/lib/leads";
+import { pitchMessage } from "@/config/pricing";
 import { ApplicationVerification } from "@/components/admin/application-verification";
 import { feeBalances } from "@/lib/fees";
 import { getStatement, statementText } from "@/lib/statement";
@@ -31,6 +32,7 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
   const applicationFiles = application ? await listApplicationFiles(application.id) : [];
   const toInvoice = (t?.to_invoice ?? 0) + (fb?.toInvoice ?? 0);
   const receivable = (t?.receivable ?? 0) + (fb?.receivable ?? 0);
+  const [perfAll, perfMonth] = await Promise.all([supplierPerformance(id), supplierPerformance(id, monthRange(month))]);
   const months = recentMonths(12);
   if (!months.includes(month)) months.push(month);
 
@@ -186,6 +188,44 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
               Ekstreyi faturanın ekine koyabilir ya da WhatsApp&apos;tan gönderebilirsiniz. Vade: fatura tarihinden itibaren {supplier.payment_days} gün.
             </p>
           </Card>
+          <Card title="Müşteri geri bildirimi">
+            <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+              {[
+                { n: perfAll.forwarded, l: "İletilen talep", c: "text-ink-900" },
+                { n: perfAll.quoted, l: "Teklif verildi", c: "text-sky-700" },
+                { n: perfAll.won, l: "İşi bu firma aldı", c: "text-emerald-700" },
+                { n: perfAll.notCalled, l: "Müşteri aranmadı", c: perfAll.notCalled ? "text-rose-700" : "text-slate-400" },
+              ].map((x) => (
+                <div key={x.l} className="rounded-lg bg-slate-50 px-2 py-2.5">
+                  <p className={`text-xl font-extrabold tabular-nums ${x.c}`}>{x.n}</p>
+                  <p className="text-[11px] leading-tight text-slate-500">{x.l}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              Tüm zamanlar · {perfAll.answered} müşteri cevap verdi. {st.label}: {perfMonth.forwarded} talep, {perfMonth.won} iş kapandı,{" "}
+              {perfMonth.notCalled} müşteri aranmadığını söyledi. Cevaplar, iletimden 7 gün sonra müşteriye giden e-postadan gelir.
+            </p>
+            {perfAll.notCalled > 0 && (
+              <p className="mt-2 rounded-lg bg-rose-50 p-2 text-xs text-rose-800 ring-1 ring-rose-200">
+                Bu firmanın aramadığı müşteriler var. Anlaşmadaki arama süresini hatırlatın; tekrarlarsa otomatik iletimi kapatın.
+              </p>
+            )}
+          </Card>
+
+          <Card title="Anlaşma ve sunum">
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/admin/sozlesme/${supplier.id}`} target="_blank" className={btnSecondary}>
+                <FileSignature className="h-4 w-4" aria-hidden /> Anlaşmayı yazdır
+              </Link>
+              <CopyButton text={pitchMessage(supplier.contact_name)} label="Sunum mesajını kopyala" />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+              Anlaşma, bu firmanın unvanı, ücretleri ve üyeliğiyle doldurulur; iki nüsha yazdırıp imzalatın. Sunum mesajı, firma sunum
+              sayfasının bağlantısını içerir; WhatsApp&apos;tan yapıştırıp gönderebilirsiniz.
+            </p>
+          </Card>
+
           {application && (
             <Card title="Başvuru ve doğrulama">
               <ApplicationVerification app={application} files={applicationFiles} showChecklist={false} />

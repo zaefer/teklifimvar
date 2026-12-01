@@ -16,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       })),
     ),
     ...(site.supplierSignup ? [{ alts: PAGES.firmaOl, priority: 0.6 }] : []),
+    { alts: PAGES.about, priority: 0.4 },
+    { alts: PAGES.contact, priority: 0.4 },
     { alts: PAGES.kvkk, priority: 0.2 },
     { alts: PAGES.terms, priority: 0.2 },
     ...(site.supplierSignup ? [{ alts: PAGES.supplierTerms, priority: 0.2 }] : []),

@@ -47,6 +47,8 @@ export const en: Dict = {
     supplierApply: "Become a partner supplier",
     privacy: "Privacy notice (KVKK)",
     terms: "Terms of use",
+    aboutLink: "About us",
+    contactLink: "Contact",
     contact: "Contact",
     rights: "All rights reserved.",
     operatedBy: "This website is operated by",

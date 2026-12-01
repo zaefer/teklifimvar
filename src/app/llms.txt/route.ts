@@ -45,6 +45,8 @@ export function GET() {
     ...(site.supplierSignup ? [`- [Become a partner supplier](${site.url}/en/suppliers)`] : []),
     "",
     "## İletişim",
+    `- [Hakkımızda](${site.url}/hakkimizda): Hizmetin nasıl çalıştığı, nasıl finanse edildiği ve kim tarafından işletildiği.`,
+    `- [İletişim](${site.url}/iletisim)`,
     `- E-posta: ${site.email}`,
     ...(site.phone ? [`- Telefon: ${site.phone}`] : []),
     `- KVKK aydınlatma metni: ${site.url}/kvkk`,

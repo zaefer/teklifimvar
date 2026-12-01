@@ -1,7 +1,7 @@
 import { CircleCheck, Mail, MessageCircle, Phone } from "lucide-react";
 import { site } from "@/config/site";
 import { EmailText, Imprint, LogoMark, Wordmark } from "@/components/site-chrome";
-import { telHref } from "@/lib/format";
+import { displayPhoneHref } from "@/lib/format";
 import { getDict } from "@/i18n";
 
 /** Site açılana kadar ziyaretçilerin gördüğü "Çok yakında" ekranı. */
@@ -70,7 +70,7 @@ export function ComingSoonView() {
               </a>
               {site.phone && (
                 <a
-                  href={telHref(site.phone)}
+                  href={displayPhoneHref(site.phone)}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold whitespace-nowrap text-white ring-1 ring-white/15 transition hover:bg-white/15"
                 >
                   <Phone className="h-4 w-4" aria-hidden /> {site.phone}

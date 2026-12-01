@@ -154,6 +154,38 @@ görmüştür (kontrol arka planda yapılır).
 - KVKK: Aydınlatma Metni'nde yapay zekâ ön kontrolü ve ABD'ye aktarım belirtilmiştir. Yurt dışı aktarım için Anthropic'in veri
   işleme sözleşmesini ve KVKK standart sözleşme bildirim yükümlülüğünü mali müşavirinize / avukatınıza danışın.
 
+## Satış ve gelir araçları
+
+**Firmaları kazanmak**
+- **Firma sunum sayfası:** `/firma-sunumu`. Menüde ve site haritasında yok, Google'a kapalı; "Çok yakında" modunda da açılır.
+  Firmalara bağlantı olarak gönderin. Panelde firmanın sayfasındaki **"Sunum mesajını kopyala"** düğmesi, bağlantıyı içeren hazır
+  WhatsApp mesajını kopyalar.
+- **Paketler ve fiyatlar:** `src/config/pricing.ts` (sunum sayfası ve anlaşma buradan okur; `showPrices: false` ile fiyatlar gizlenir).
+- **Anlaşma:** Firmanın sayfasında **"Anlaşmayı yazdır"** → firmanın unvanı, ücretleri ve üyeliğiyle doldurulmuş, 11 maddelik
+  iş birliği sözleşmesi taslağı. İmzalatmadan önce bir avukata gösterin.
+
+**Talep başına daha fazla gelir**
+- **Büyük proje ücreti:** Firma formunda her kategori için "Büyük proje" ücreti girilebilir. Büyük proje: raf için mezanin, 1.000+
+  palet/göz, 3.000 m²+ depo veya 500.000 TL+ bütçe; otomasyon için proje veya pano imalatı (`isBigProject`, `src/lib/leads.ts`).
+  Talep sayfasında "Büyük proje" etiketi görünür; otomatik ve elle iletimde doğru ücret kendiliğinden gelir.
+
+**Firmaları tutmak (değeri kanıtlamak)**
+- Talep iletilince müşteriye **"Talebiniz şu firmalara iletildi"** e-postası gider (otomatik iletimde kendiliğinden; elle iletimde
+  talep sayfasındaki düğmeyle). Müşteri arayan firmayı tanır.
+- İletimden **7 gün sonra** müşteriye **"Teklif aldınız mı?"** e-postası gider (sunucu saatte bir kontrol eder,
+  `src/lib/scheduler.ts`). Müşteri tek bağlantıyla cevap verir: işi verdim / teklif aldım / kimse aramadı / vazgeçtim.
+  "İşi verdim" talebi **İş kapandı**, "vazgeçtim" **Sonuçsuz** yapar; her cevap size bildirim olarak gelir.
+- Firmanın sayfasında **müşteri geri bildirimi** özeti (iletilen, teklif alan, işi bu firmaya veren, aranmayan) ve aylık ekstrede
+  **"Bu ay size ilettiğimiz talepler"** kutusu. Aranmayan müşteriler çoğalırsa firmayı uyarın / otomatik iletimini kapatın.
+- Müşteri e-postaları için SMTP ayarları gerekir; e-posta bırakmayan müşterilere gitmez.
+
+**Koruma**
+- Özet sayfasında **"Veritabanı yedeğini indir"**: talepler, firmalar, ücretler ve faturaların tutarlı bir kopyası
+  (yüklenen dosyalar hariç). Ayda en az bir kez indirip saklayın.
+
+**Güven sayfaları:** `/hakkimizda` ve `/iletisim` (İngilizcesi `/en/about`, `/en/contact`); şirket bilgileri ortam
+değişkenlerinden gelir. Kurucu hikâyesi/fotoğrafı eklemek isterseniz `src/views/about.tsx`.
+
 ## Tedarikçi doğrulama
 
 > **Şimdilik kapalı.** Firmalarla doğrudan anlaşıldığı için "Anlaşmalı firma olun" başvurusu gizli: menü, alt bilgi ve ana sayfadaki bağlantılar kaldırıldı, `/firma-ol` ve `/en/suppliers` ana sayfaya yönlendirir, site haritasında yer almaz. Firmaları panelden (**Firmalar → Yeni firma**) siz eklersiniz. Açmak için `src/config/site.ts` içinde `supplierSignup: true` yapın.

@@ -4,11 +4,12 @@ import { site } from "@/config/site";
 import { CATEGORIES } from "./catalog";
 import { aiReviewEnabled, reviewLead, type AiVerdict } from "./ai-review";
 import {
-  addSale, autoForwardSuppliers, getLead, leadRiskSignals, leadSummaryText, listAttachments, saveAiVerdict, updateLeadStatus,
+  addSale, autoForwardSuppliers, getLead, leadRiskSignals, leadSummaryText, listAttachments, priceFor, saveAiVerdict, updateLeadStatus,
   type Attachment, type Lead, type Supplier,
 } from "./leads";
 import { sendMail, smtpConfigured } from "./notify";
 import { attachmentPath } from "./uploads";
+import { notifyCustomerForwarded } from "./customer-mail";
 
 /**
  * Otomatik iletim: yapay zekâ "uygun" dediyse ve kural tabanlı kontrollerde kırmızı uyarı yoksa talep,
@@ -25,6 +26,8 @@ export type ProcessResult = {
   failed: string[];
   /** Otomatik iletilmediyse nedeni (yönetici bildirimi için). */
   heldBecause: string | null;
+  /** Müşteriye "talebiniz iletildi" e-postası gitti mi? */
+  customerNotified?: boolean;
 };
 
 const MAX_ATTACH_BYTES = 20 * 1024 * 1024;
@@ -88,7 +91,7 @@ export async function processNewLead(leadId: number): Promise<ProcessResult> {
   for (const s of suppliers) {
     try {
       await emailLeadToSupplier(lead, s, files);
-      await addSale(lead.id, s.id, s.prices[lead.category] ?? 0, "Otomatik iletildi (yapay zekâ onaylı)", {
+      await addSale(lead.id, s.id, priceFor(s, lead), "Otomatik iletildi (yapay zekâ onaylı)", {
         auto: true,
         emailSentAt: new Date().toISOString(),
       });
@@ -98,8 +101,14 @@ export async function processNewLead(leadId: number): Promise<ProcessResult> {
       result.failed.push(s.name);
     }
   }
-  if (result.forwardedTo.length) await updateLeadStatus(lead.id, "gonderildi");
-  else result.heldBecause = "e-posta gönderilemedi";
+  if (result.forwardedTo.length) {
+    await updateLeadStatus(lead.id, "gonderildi");
+    try {
+      result.customerNotified = await notifyCustomerForwarded((await getLead(lead.id))!);
+    } catch (err) {
+      console.error("[otomatik iletim] müşteriye bilgi e-postası gönderilemedi:", err);
+    }
+  } else result.heldBecause = "e-posta gönderilemedi";
   return result;
 }
 
@@ -110,7 +119,7 @@ export function processSummary(r: ProcessResult): string {
     const label = { ok: "uygun", review: "incelenmeli", reject: "şüpheli", error: "kontrol edilemedi" }[r.verdict.status];
     lines.push(`Yapay zekâ: ${label}${r.verdict.reasons[0] ? ` (${r.verdict.reasons[0]})` : ""}`);
   }
-  if (r.forwardedTo.length) lines.push(`Otomatik iletildi: ${r.forwardedTo.join(", ")}`);
+  if (r.forwardedTo.length) lines.push(`Otomatik iletildi: ${r.forwardedTo.join(", ")}${r.customerNotified ? " (müşteriye bilgi e-postası gitti)" : ""}`);
   if (r.failed.length) lines.push(`Gönderilemedi: ${r.failed.join(", ")}`);
   if (!r.forwardedTo.length && r.heldBecause) {
     lines.push(

@@ -184,6 +184,16 @@ const MIGRATIONS: string[][] = [
     `ALTER TABLE lead_sales ADD COLUMN auto INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE lead_sales ADD COLUMN email_sent_at TEXT`,
   ],
+  // 8: büyük proje ücreti, müşteri bildirimi ve geri bildirimi
+  [
+    `ALTER TABLE suppliers ADD COLUMN prices_big TEXT NOT NULL DEFAULT '{}'`,
+    `ALTER TABLE leads ADD COLUMN customer_notified_at TEXT`,
+    `ALTER TABLE leads ADD COLUMN followup_sent_at TEXT`,
+    `ALTER TABLE leads ADD COLUMN feedback TEXT`,
+    `ALTER TABLE leads ADD COLUMN feedback_supplier_id INTEGER`,
+    `ALTER TABLE leads ADD COLUMN feedback_note TEXT`,
+    `ALTER TABLE leads ADD COLUMN feedback_at TEXT`,
+  ],
 ];
 
 function inTransaction<T>(db: DatabaseSync, fn: () => T): T {
@@ -249,4 +259,11 @@ export async function batch(statements: Statement[]) {
 
 export function nowIso() {
   return new Date().toISOString();
+}
+
+/** Veritabanının tutarlı bir kopyasını DATA_DIR içine yazar ve dosya yolunu döner (indirme sonrası silinmeli). */
+export function backupDatabaseToFile(): string {
+  const target = path.join(DATA_DIR, `yedek-${Date.now()}.db`);
+  getDb().exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+  return target;
 }

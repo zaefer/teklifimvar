@@ -121,3 +121,9 @@ export function todayKey(date = new Date()): string {
   const d = new Date(date.getTime() + 3 * 3600_000);
   return d.toISOString().slice(0, 10);
 }
+
+/** Sitede görünen (serbest biçimli) telefon numarası için tel: bağlantısı; numara anlaşılamazsa rakamlarla. */
+export function displayPhoneHref(display: string): string {
+  const n = normalizePhone(display);
+  return n ? telHref(n) : `tel:${display.replace(/[^\d+]/g, "")}`;
+}

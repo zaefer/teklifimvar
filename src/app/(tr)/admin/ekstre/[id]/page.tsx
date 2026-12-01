@@ -4,7 +4,8 @@ import { LogoMark, Wordmark } from "@/components/site-chrome";
 import { PrintButton } from "@/components/admin/print-button";
 import { requireAdmin } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/catalog";
-import { formatDate, formatDay, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, todayKey } from "@/lib/format";
+import { formatDate, formatDay, formatMoney, formatPhone, isMonthKey, leadCode, monthKey, monthRange, todayKey } from "@/lib/format";
+import { supplierPerformance } from "@/lib/leads";
 import { getStatement } from "@/lib/statement";
 import { billing, site } from "@/config/site";
 
@@ -19,6 +20,7 @@ export default async function StatementPrintPage({ params, searchParams }: PageP
   if (!st) notFound();
   const b = billing();
   const s = st.supplier;
+  const perf = await supplierPerformance(s.id, monthRange(month));
 
   return (
     <main className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
@@ -130,6 +132,21 @@ export default async function StatementPrintPage({ params, searchParams }: PageP
             <span className="tabular-nums">{formatMoney(st.total)}</span>
           </div>
         </div>
+
+        {perf.forwarded > 0 && (
+          <section className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-4 print:bg-white">
+            <h2 className="text-sm font-bold">Bu ay size ilettiğimiz talepler</h2>
+            <p className="mt-1 text-slate-700">
+              {perf.forwarded} talep iletildi
+              {perf.answered > 0
+                ? `. Cevap veren ${perf.answered} müşteriden ${perf.quoted} tanesi teklif aldığını belirtti${perf.won ? `; ${perf.won} tanesi işi size verdi` : ""}.`
+                : "."}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Müşteri cevapları, iletimden 7 gün sonra müşteriye sorulan kısa bir anketten gelir; cevap vermeyen müşteriler dahil değildir.
+            </p>
+          </section>
+        )}
 
         <footer className="mt-10 space-y-1 border-t border-slate-200 pt-4 text-xs text-slate-600">
           <p>

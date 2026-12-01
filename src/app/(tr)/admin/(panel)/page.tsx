@@ -86,6 +86,13 @@ export default async function AdminHome() {
           </span>
         ))}
         <span className="text-slate-500">· {autoSuppliers} firmada otomatik iletim seçili</span>
+        <a
+          href="/admin/yedek"
+          className="ml-auto rounded-md px-2.5 py-1 text-xs font-semibold text-ink-900 ring-1 ring-slate-300 hover:bg-slate-50"
+          title="Talepler, firmalar, ücretler ve faturalar (yüklenen dosyalar hariç)"
+        >
+          Veritabanı yedeğini indir
+        </a>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">

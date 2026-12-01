@@ -20,6 +20,9 @@ export const PAGES = {
   terms: { tr: "/kullanim-kosullari", en: "/en/terms" },
   supplierTerms: { tr: "/firma-kosullari", en: "/en/supplier-terms" },
   thanks: { tr: "/tesekkurler", en: "/en/thank-you" },
+  feedback: { tr: "/geri-bildirim", en: "/en/feedback" },
+  about: { tr: "/hakkimizda", en: "/en/about" },
+  contact: { tr: "/iletisim", en: "/en/contact" },
 } as const;
 export type PageKey = keyof typeof PAGES;
 

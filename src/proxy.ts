@@ -3,7 +3,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth-token";
 import { COMING_SOON_PATH, comingSoonEnabled } from "@/config/launch";
 
 /** "Çok yakında" modunda da herkese açık kalan adresler (paylaşım görselleri, ikonlar, robots vb.). */
-const ALWAYS_OPEN = /^\/(?:_next\/|fonts\/|favicon\.ico$|icon\.svg$|logo\.png$|robots\.txt$|sitemap\.xml$|llms\.txt$)|\/(?:opengraph|twitter)-image/;
+const ALWAYS_OPEN = /^\/(?:_next\/|fonts\/|favicon\.ico$|icon\.svg$|logo\.png$|robots\.txt$|sitemap\.xml$|llms\.txt$|geri-bildirim$|en\/feedback$|firma-sunumu$)|\/(?:opengraph|twitter)-image/;
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -36,6 +36,10 @@ function PrivacyTr() {
         <h2>2. İşleme amaçları</h2>
         <ul>
           <li>Talebinizi almak, değerlendirmek ve gerektiğinde sizinle iletişime geçmek</li>
+          <li>
+            E-posta adresinizi verdiyseniz talebinizin hangi firmalara iletildiğini bildirmek ve yaklaşık bir hafta sonra sonucunu sormak
+            (hizmet kalitesini ölçmek ve müşterisini aramayan firmaları tespit etmek için)
+          </li>
           <li>Talebinizi, teklif verebilecek uygun tedarikçi firmalarla (en fazla {site.maxSuppliersPerLead} firma) paylaşmak</li>
           <li>Tedarikçi başvurularını değerlendirmek</li>
           <li>Hizmet kalitesini ölçmek, reklam ve kampanyalarımızın etkinliğini analiz etmek</li>
@@ -106,6 +110,10 @@ function PrivacyEn() {
           <h2>2. Purposes of processing</h2>
           <ul>
             <li>Receiving and assessing your request and contacting you where necessary</li>
+            <li>
+              If you gave your email address, telling you which suppliers received your request and asking about the outcome about a week
+              later (to measure service quality and identify suppliers that do not contact their customers)
+            </li>
             <li>Sharing your request with suitable suppliers who may provide a quote (up to {site.maxSuppliersPerLead} suppliers)</li>
             <li>Assessing supplier applications</li>
             <li>Measuring service quality and analysing the effectiveness of our ads and campaigns</li>

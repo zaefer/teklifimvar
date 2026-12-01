@@ -13,6 +13,8 @@ import {
 } from "@/lib/leads";
 import { parseLeadForm } from "@/lib/lead-input";
 import { aiReviewEnabled, reviewLead } from "@/lib/ai-review";
+import { notifyCustomerForwarded } from "@/lib/customer-mail";
+import { smtpConfigured } from "@/lib/notify";
 import { getStatement } from "@/lib/statement";
 import { saveFeeStatus } from "@/lib/fees";
 import { deleteLeadFiles, pickFiles, saveFiles } from "@/lib/uploads";
@@ -75,6 +77,23 @@ export async function aiReviewLeadAction(formData: FormData) {
   const verdict = await reviewLead(lead, files.length);
   await saveAiVerdict(id, verdict.status, verdict.reasons);
   revalidatePath(`/admin/talepler/${id}`);
+}
+
+export async function notifyCustomerAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await requireAdmin();
+  const id = int(formData.get("id"));
+  const lead = id ? await getLead(id) : null;
+  if (!lead) return { error: "Talep bulunamadı." };
+  if (!lead.email) return { error: "Müşteri e-posta adresi bırakmamış." };
+  if (!smtpConfigured()) return { error: "E-posta (SMTP) ayarları girilmemiş." };
+  try {
+    if (!(await notifyCustomerForwarded(lead))) return { error: "Önce talebi en az bir firmaya iletin." };
+  } catch (err) {
+    console.error("[panel] müşteri e-postası gönderilemedi:", err);
+    return { error: "E-posta gönderilemedi; SMTP ayarlarını kontrol edin." };
+  }
+  revalidatePath(`/admin/talepler/${id}`);
+  return { ok: "Müşteriye e-posta gönderildi." };
 }
 
 export async function saveLeadNoteAction(formData: FormData) {
@@ -224,9 +243,12 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
   if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) return { error: "E-posta adresi geçersiz." };
   if (autoForward && !emailRaw) return { error: "Otomatik iletim için firmanın e-posta adresini girin." };
   const prices: Partial<Record<CategoryKey, number>> = {};
+  const pricesBig: Partial<Record<CategoryKey, number>> = {};
   for (const k of CATEGORY_KEYS) {
     const p = money(formData.get(`price_${k}`));
     if (p > 0) prices[k] = p;
+    const pb = money(formData.get(`price_big_${k}`));
+    if (pb > 0) pricesBig[k] = pb;
   }
   return {
     name,
@@ -246,6 +268,7 @@ function readSupplier(formData: FormData): SupplierInput | { error: string } {
     monthly_fee: money(formData.get("monthly_fee")),
     fee_waive_if_no_leads: formData.get("fee_waive_if_no_leads") === "on",
     auto_forward: autoForward,
+    prices_big: pricesBig,
   };
 }
 

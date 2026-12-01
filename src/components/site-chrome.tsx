@@ -146,6 +146,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               { href: pagePath(lang, "raf"), l: t.footer.rafQuote },
               { href: pagePath(lang, "otomasyon"), l: t.footer.otoQuote },
               ...(site.supplierSignup ? [{ href: pagePath(lang, "firmaOl"), l: t.footer.supplierApply }] : []),
+              { href: pagePath(lang, "about"), l: t.footer.aboutLink },
+              { href: pagePath(lang, "contact"), l: t.footer.contactLink },
               { href: pagePath(lang, "kvkk"), l: t.footer.privacy },
               { href: pagePath(lang, "terms"), l: t.footer.terms },
             ].map((x) => (
