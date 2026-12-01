@@ -2,12 +2,12 @@ import { AsideList, CategoryLanding } from "@/components/category-landing";
 import { OtomasyonForm, RafForm } from "@/components/forms/category-fields";
 import { SeoContent } from "@/components/seo-content";
 import { JsonLd, breadcrumbLd, faqLd, serviceLd } from "@/components/seo";
-import type { CategoryKey } from "@/lib/catalog";
+import type { LandingCategory } from "@/lib/catalog";
 import { guideFor, topicsFor } from "@/lib/content";
 import { getDict, pageAlternates, pagePath, type Lang } from "@/i18n";
 
 /** Kategori sayfası (depo rafı / otomasyon), iki dilde ortak. */
-export function CategoryView({ lang, category }: { lang: Lang; category: CategoryKey }) {
+export function CategoryView({ lang, category }: { lang: Lang; category: LandingCategory }) {
   const t = getDict(lang);
   const c = t.category[category];
   const path = pagePath(lang, category);

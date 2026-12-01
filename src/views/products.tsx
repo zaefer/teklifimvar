@@ -1,41 +1,25 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight, CircleCheck, Info, Mail, MessageCircle, Phone, Store } from "lucide-react";
+import { ArrowDown, ArrowRight, BadgeCheck, ChevronRight, CircleCheck, Clock, Info, ShieldCheck, Store } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductForm } from "@/components/forms/category-fields";
 import { site } from "@/config/site";
 import { PRODUCTS, type Product } from "@/lib/products";
 
 /** Ürünler yalnızca Türkçe sayfalardır; dil seçicide İngilizce ana sayfaya gider. */
 const ALTS = (path: string) => ({ tr: path, en: "/en" });
 
-function wholesaleHref(p: Product): string {
-  return site.whatsapp
-    ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(p.wholesale.message)}`
-    : `mailto:${site.email}?subject=${encodeURIComponent(`${p.name} toplu sipariş`)}`;
-}
-
-/** Satıcı bilgisi ve yönlendirme açıklaması (müşteri kiminle alışveriş yaptığını bilsin). */
+/** Satıcı ve teklif sürecinin açıklaması (müşteri kiminle alışveriş yapacağını bilsin). */
 function SellerNote({ p }: { p: Product }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-      <p className="flex items-center gap-2 font-semibold text-ink-900">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-ink-900">
         <Store className="h-4 w-4 text-slate-500" aria-hidden /> Satıcı: {p.seller.name}
         <span className="font-normal text-slate-500">· {p.seller.about}</span>
       </p>
       <p className="mt-2 leading-relaxed">
-        Satış, ödeme, kargo, iade ve fatura satıcının {p.buy.platform} mağazası üzerinden yapılır. {site.name} satış yapmaz; sizi
-        satıcının mağazasına yönlendirir. Güncel fiyat ve stok bilgisi satıcının mağazasındadır.
-      </p>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <a href={p.seller.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 underline hover:text-ink-900">
-          {p.seller.url.replace(/^https?:\/\//, "")}
-        </a>
-        <a href={`tel:${p.seller.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-1 hover:text-ink-900">
-          <Phone className="h-3 w-3" aria-hidden /> {p.seller.phone}
-        </a>
-        <a href={`mailto:${p.seller.email}`} className="inline-flex items-center gap-1 hover:text-ink-900">
-          <Mail className="h-3 w-3" aria-hidden /> {p.seller.email}
-        </a>
+        Talebiniz satıcı firmaya iletilir; satıcı sizi arayarak fiyat teklifi verir. Satış, ödeme, kargo, iade ve fatura satıcıya aittir.
+        Teklif almak ücretsizdir ve sizi satın almaya bağlamaz.
       </p>
     </div>
   );
@@ -49,8 +33,8 @@ export function ProductsView() {
           <p className="text-sm font-bold tracking-wide text-brand-300 uppercase">Ürünler</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Anlaşmalı firmalarımızdan seçtiklerimiz</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-200">
-            Beğendiğiniz ürünü satıcının kendi mağazasından satın alabilirsiniz. İşletmeniz için toplu sipariş vermek isterseniz bize
-            yazın, toptan fiyatı satıcıdan alıp size iletelim.
+            Beğendiğiniz ürün için ücretsiz teklif isteyin; talebinizi satıcıya iletelim, satıcı sizi arayıp fiyat versin. İşletmeler
+            için toplu alımlarda adet arttıkça fiyat avantajı sağlanabilir.
           </p>
         </div>
       </section>
@@ -88,19 +72,17 @@ export function ProductsView() {
                 </ul>
                 <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                   <Link
+                    href={`/urunler/${p.slug}#teklif-al`}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-5 py-3 font-extrabold text-ink-950 hover:bg-brand-400"
+                  >
+                    Teklif al <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  <Link
                     href={`/urunler/${p.slug}`}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-950 px-5 py-3 font-bold text-white hover:bg-ink-800"
                   >
-                    İncele <ArrowRight className="h-4 w-4" aria-hidden />
+                    İncele
                   </Link>
-                  <a
-                    href={p.buy.url}
-                    target="_blank"
-                    rel="sponsored noopener"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-5 py-3 font-extrabold text-ink-950 hover:bg-brand-400"
-                  >
-                    {p.buy.label} <ArrowUpRight className="h-4 w-4" aria-hidden />
-                  </a>
                 </div>
               </div>
             </article>
@@ -108,7 +90,8 @@ export function ProductsView() {
         </div>
         <p className="mt-8 flex items-start gap-2 text-sm text-slate-500">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          {site.name} bu ürünlerin satıcısı değildir. Satış, ödeme, kargo, iade ve fatura satıcının mağazası üzerinden yapılır.
+          {site.name} bu ürünlerin satıcısı değildir. Talebinizi satıcı firmaya iletir; fiyat teklifi, satış, kargo, iade ve fatura
+          satıcıya aittir.
         </p>
       </section>
     </PublicShell>
@@ -148,25 +131,20 @@ export function ProductView({ p }: { p: Product }) {
           <p className="mt-3 text-lg font-semibold text-ink-800 sm:text-xl">{p.tagline}</p>
           <p className="mt-4 leading-relaxed text-slate-600">{p.summary}</p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={p.buy.url}
-              target="_blank"
-              rel="sponsored noopener"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-4 text-[17px] font-extrabold text-ink-950 shadow-lg shadow-brand-500/25 hover:bg-brand-400"
-            >
-              {p.buy.label} <ArrowUpRight className="h-5 w-5" aria-hidden />
-            </a>
-            <a
-              href={wholesaleHref(p)}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink-950 px-6 py-4 font-bold text-white hover:bg-ink-800"
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden /> Toplu sipariş için yazın
-            </a>
-          </div>
-          <p className="mt-2 text-xs text-slate-500">&quot;{p.buy.label}&quot; sizi satıcının {p.buy.platform} mağazasına götürür.</p>
+          <a
+            href="#teklif-al"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-4 text-[17px] font-extrabold text-ink-950 shadow-lg shadow-brand-500/25 hover:bg-brand-400 sm:w-auto"
+          >
+            Ücretsiz teklif al <ArrowDown className="h-5 w-5" aria-hidden />
+          </a>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+            <li className="flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-brand-600" aria-hidden /> 24 saat içinde satıcıya iletilir
+            </li>
+            <li className="flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden /> Ücretsiz, bağlayıcı değil
+            </li>
+          </ul>
 
           <ul className="mt-7 space-y-3">
             {p.highlights.map((h) => (
@@ -181,7 +159,6 @@ export function ProductView({ p }: { p: Product }) {
               </li>
             ))}
           </ul>
-
 
           <div className="mt-6">
             <SellerNote p={p} />
@@ -242,16 +219,24 @@ export function ProductView({ p }: { p: Product }) {
             <div className="rounded-2xl bg-brand-50 p-5 ring-1 ring-brand-200">
               <h2 className="font-bold text-ink-900">{p.wholesale.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{p.wholesale.text}</p>
-              <a
-                href={wholesaleHref(p)}
-                target="_blank"
-                rel="noopener"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white hover:brightness-95"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp&apos;tan yazın
+              <a href="#teklif-al" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-ink-900 underline">
+                Teklif formuna git <ArrowDown className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section id="teklif-al" className="scroll-mt-20 bg-slate-50">
+        <div className="mx-auto max-w-3xl px-4 py-14">
+          <h2 className="text-3xl font-extrabold tracking-tight text-ink-900">{p.name} için ücretsiz teklif alın</h2>
+          <p className="mt-2 text-slate-600">
+            Ürünü ve adedi seçin, iletişim bilgilerinizi bırakın. Talebiniz en geç 24 saat içinde satıcıya iletilir; satıcı sizi arayıp
+            fiyat teklifi verir.
+          </p>
+          <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <ProductForm defaultProduct={p.slug} />
+          </div>
         </div>
       </section>
 

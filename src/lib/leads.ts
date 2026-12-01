@@ -1,6 +1,6 @@
 import "server-only";
 import { all, one, run, nowIso, batch, type Arg } from "./db";
-import { CATEGORIES, CHANNELS, DETAIL_FIELDS, ZAMAN_SECENEKLERI, TESLIM_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, type CategoryKey, type Channel, type LeadStatus, type SaleStatus } from "./catalog";
+import { CATEGORIES, CHANNELS, DETAIL_FIELDS, ZAMAN_SECENEKLERI, TESLIM_SECENEKLERI, BUTCE_SECENEKLERI, formatDetailValue, optionLabel, requestTitle, type CategoryKey, type Channel, type LeadStatus, type SaleStatus } from "./catalog";
 import { formatPhone, leadCode, formatDate } from "./format";
 import { site } from "@/config/site";
 
@@ -663,7 +663,7 @@ export function leadBriefText(lead: Lead) {
 
 export function leadSummaryText(lead: Lead, opts: { includeContact: boolean; adminUrl?: boolean } = { includeContact: true }) {
   const lines: string[] = [];
-  lines.push(`${site.name} · ${CATEGORIES[lead.category].label} talebi (${lead.code})`);
+  lines.push(`${site.name} · ${requestTitle(lead)} talebi (${lead.code})`);
   if (lead.lang === "en") lines.push("Dil: İngilizce (müşteri İngilizce iletişim bekliyor olabilir)");
   lines.push(`Konum: ${lead.city}${lead.district ? " / " + lead.district : ""}`);
   // Otomasyon taleplerinde zaman, ayrıntılardaki "Teslim beklentisi" satırında yer alır.
@@ -709,6 +709,7 @@ export function isBigProject(lead: Pick<Lead, "category" | "details" | "budget">
     const area = Number(String(d.depoEn ?? "").replace(",", ".")) * Number(String(d.depoBoy ?? "").replace(",", "."));
     return d.rafTipi === "mezanin" || firstNumber(d.kapasite) >= 1000 || area >= 3000 || lead.budget === "500k-2m" || lead.budget === "2m+";
   }
+  if (lead.category === "urun") return firstNumber(d.adet) >= 50;
   return d.talepTuru === "proje" || d.talepTuru === "pano";
 }
 

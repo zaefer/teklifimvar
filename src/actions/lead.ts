@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import * as z from "zod";
-import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory } from "@/lib/catalog";
+import { CATEGORIES, CATEGORY_KEYS, ILLER, isCategory, requestTitle } from "@/lib/catalog";
 import { leadCode } from "@/lib/format";
 import { createLead, getLead, leadBriefText, leadSummaryText, createApplication, addAttachments, addApplicationFiles } from "@/lib/leads";
 import { site } from "@/config/site";
@@ -95,7 +95,7 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
     const langNote = lang === "en" ? " (İngilizce)" : "";
     const sentNote = lead.status === "gonderildi" ? " · otomatik iletildi" : "";
     await notifyAdmin({
-      subject: `Yeni ${CATEGORIES[category].label} talebi${langNote} · ${lead.code}${sentNote}`,
+      subject: `Yeni ${requestTitle(lead)} talebi${langNote} · ${lead.code}${sentNote}`,
       full: leadSummaryText(lead, { includeContact: true, adminUrl: true }) + fileNote + autoNote,
       brief: leadBriefText(lead) + fileNote + autoNote,
     });

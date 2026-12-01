@@ -2,12 +2,12 @@ import { AsideList, CategoryLanding } from "@/components/category-landing";
 import { OtomasyonForm, RafForm } from "@/components/forms/category-fields";
 import { SeoContent } from "@/components/seo-content";
 import { JsonLd, breadcrumbLd, faqLd, serviceLd } from "@/components/seo";
-import type { CategoryKey } from "@/lib/catalog";
+import type { LandingCategory } from "@/lib/catalog";
 import { topicsFor, type TopicPage } from "@/lib/content";
 import { getDict, pagePath, type Alternates, type Lang } from "@/i18n";
 
 /** Bir konunun iki dildeki adresleri. */
-export function topicAlternates(lang: Lang, category: CategoryKey, page: TopicPage): Alternates {
+export function topicAlternates(lang: Lang, category: LandingCategory, page: TopicPage): Alternates {
   const other: Lang = lang === "tr" ? "en" : "tr";
   return {
     [lang]: `${pagePath(lang, category)}/${page.slug}`,
@@ -16,7 +16,7 @@ export function topicAlternates(lang: Lang, category: CategoryKey, page: TopicPa
 }
 
 /** Raf tipi / otomasyon hizmeti alt sayfası: reklam ve arama için ayrı açılış sayfası. */
-export function TopicLanding({ lang = "tr", category, page }: { lang?: Lang; category: CategoryKey; page: TopicPage }) {
+export function TopicLanding({ lang = "tr", category, page }: { lang?: Lang; category: LandingCategory; page: TopicPage }) {
   const t = getDict(lang);
   const c = t.category[category];
   const parentPath = pagePath(lang, category);

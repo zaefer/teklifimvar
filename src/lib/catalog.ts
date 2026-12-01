@@ -1,8 +1,11 @@
 /** Kategoriler, form seçenekleri ve etiketler. Hem sitede hem panelde kullanılır. */
+import { PRODUCTS } from "./products";
 
 export const CATEGORIES = {
   raf: { label: "Depo Rafı", labelEn: "Warehouse Racking", short: "Raf", path: "/depo-rafi" },
   otomasyon: { label: "Otomasyon & Elektrik", labelEn: "Automation & Electrical", short: "Otomasyon", path: "/otomasyon" },
+  /** Ürünler vitrinindeki ürünler için teklif talepleri (yalnızca Türkçe sitede). */
+  urun: { label: "Ürün talebi", labelEn: "Product request", short: "Ürün", path: "/urunler" },
 } as const;
 
 export function categoryLabel(key: CategoryKey, lang: "tr" | "en" = "tr"): string {
@@ -11,6 +14,13 @@ export function categoryLabel(key: CategoryKey, lang: "tr" | "en" = "tr"): strin
 
 export type CategoryKey = keyof typeof CATEGORIES;
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[];
+
+/** Kendi tanıtım / form sayfası olan kategoriler (iki dilli). Ürün talepleri /urunler vitrininden gelir. */
+export type LandingCategory = "raf" | "otomasyon";
+export const LANDING_CATEGORIES: LandingCategory[] = ["raf", "otomasyon"];
+export function isLandingCategory(v: unknown): v is LandingCategory {
+  return v === "raf" || v === "otomasyon";
+}
 
 export function isCategory(v: unknown): v is CategoryKey {
   return typeof v === "string" && v in CATEGORIES;
@@ -125,6 +135,13 @@ export const ILLER = [
 /** Kategoriye özel alanların panelde ve mesajlarda nasıl gösterileceği. */
 type DetailField = { key: string; label: string; options?: Option[]; suffix?: string; multiline?: boolean };
 
+/** Ürün talebi formu seçenekleri. */
+export const PRODUCT_OPTIONS: Option[] = PRODUCTS.map((p) => ({ value: p.slug, label: `${p.brand} ${p.name}` }));
+export const KULLANIM_SECENEKLERI: Option[] = [
+  { value: "isletme", label: "İşletme / toplu alım", hint: "Kafe, otel, oto yıkama, bayi…", en: "Business / bulk", enHint: "Café, hotel, car wash, reseller…" },
+  { value: "bireysel", label: "Bireysel", hint: "Kendi kullanımım veya hediye", en: "Personal", enHint: "For my own use or as a gift" },
+];
+
 export const DETAIL_FIELDS: Record<CategoryKey, DetailField[]> = {
   raf: [
     { key: "rafTipi", label: "Raf tipi", options: RAF_TIPLERI },
@@ -144,6 +161,11 @@ export const DETAIL_FIELDS: Record<CategoryKey, DetailField[]> = {
     { key: "muadil", label: "Muadil", options: MUADIL_SECENEKLERI },
     { key: "teslim", label: "Teslim beklentisi", options: TESLIM_SECENEKLERI },
     { key: "urunListesi", label: "Ürün listesi", multiline: true },
+  ],
+  urun: [
+    { key: "urun", label: "Ürün", options: PRODUCT_OPTIONS },
+    { key: "adet", label: "Adet", suffix: " adet" },
+    { key: "kullanim", label: "Kullanım", options: KULLANIM_SECENEKLERI },
   ],
 };
 
@@ -189,4 +211,26 @@ export type SaleStatus = keyof typeof SALE_STATUSES;
 export const SALE_STATUS_KEYS = Object.keys(SALE_STATUSES) as SaleStatus[];
 export function isSaleStatus(v: unknown): v is SaleStatus {
   return typeof v === "string" && v in SALE_STATUSES;
+}
+
+type LeadTopicInput = { category: CategoryKey; details?: Record<string, unknown> | null };
+
+function productLabel(l: LeadTopicInput): string | null {
+  const slug = l.details?.urun;
+  return typeof slug === "string" ? PRODUCT_OPTIONS.find((o) => o.value === slug)?.label ?? null : null;
+}
+
+/** Cümle içinde talebin konusu: "depo rafı", "otomasyon & elektrik" ya da ürünün adı ("KLON LatteCam"). */
+export function requestTopic(l: LeadTopicInput, lang: "tr" | "en" = "tr"): string {
+  if (l.category === "urun") return productLabel(l) ?? (lang === "en" ? "product" : "ürün");
+  return lang === "en" ? CATEGORIES[l.category].labelEn.toLowerCase() : CATEGORIES[l.category].label.toLocaleLowerCase("tr");
+}
+
+/** Başlıklarda talebin türü: "Depo Rafı", "Otomasyon & Elektrik" ya da "Ürün (KLON LatteCam)". */
+export function requestTitle(l: LeadTopicInput): string {
+  if (l.category === "urun") {
+    const p = productLabel(l);
+    return p ? `Ürün (${p})` : "Ürün";
+  }
+  return CATEGORIES[l.category].label;
 }

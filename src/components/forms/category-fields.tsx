@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BUTCE_SECENEKLERI, FORKLIFT_TIPLERI, MARKALAR, MONTAJ_SECENEKLERI, MUADIL_SECENEKLERI,
+  BUTCE_SECENEKLERI, FORKLIFT_TIPLERI, KULLANIM_SECENEKLERI, MARKALAR, PRODUCT_OPTIONS, MONTAJ_SECENEKLERI, MUADIL_SECENEKLERI,
   OTOMASYON_TALEP_TURLERI, PALET_TIPLERI, RAF_TIPLERI, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI, localize,
 } from "@/lib/catalog";
 import { ACCEPT_ATTR } from "@/lib/upload-rules";
@@ -86,5 +86,33 @@ export function OtomasyonFields({ startStep = 1, defaultTalepTuru }: { startStep
         <FileField name="dosyalar" label={t.files} accept={ACCEPT_ATTR} help={t.filesHelp} />
       </FormSection>
     </>
+  );
+}
+
+/** Ürün teklif talebi formu (Ürünler vitrini; yalnızca Türkçe). */
+export function ProductForm({ defaultProduct }: { defaultProduct?: string } = {}) {
+  return (
+    <LeadForm
+      category="urun"
+      contactStep={2}
+      companyOptional
+      descriptionLabel="Eklemek istedikleriniz"
+      descriptionPlaceholder="Ör. Kafemiz için 5 adet istiyoruz, logolu stencil kart mümkün mü?"
+    >
+      <ProductFields defaultProduct={defaultProduct} />
+    </LeadForm>
+  );
+}
+
+/** Ürün talebine özel alanlar (sitede ve panelde ortak). */
+export function ProductFields({ startStep = 1, defaultProduct }: { startStep?: number; defaultProduct?: string }) {
+  const lang = useLang();
+  const d = useDict().form;
+  return (
+    <FormSection step={startStep} title="Ürün ve adet" hint="Toplu alımlarda adet arttıkça birim fiyat genellikle düşer.">
+      <SelectField name="urun" label="Ürün" options={PRODUCT_OPTIONS} placeholder={d.select} defaultValue={defaultProduct} />
+      <TextField name="adet" label="Adet" inputMode="numeric" maxLength={6} placeholder="Ör. 10" />
+      <ChoiceCards name="kullanim" label="Kimin için?" options={localize(KULLANIM_SECENEKLERI, lang)} />
+    </FormSection>
   );
 }

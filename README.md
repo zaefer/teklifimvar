@@ -188,16 +188,21 @@ görmüştür (kontrol arka planda yapılır).
 **Güven sayfaları:** `/hakkimizda` ve `/iletisim` (İngilizcesi `/en/about`, `/en/contact`); şirket bilgileri ortam
 değişkenlerinden gelir. Kurucu hikâyesi/fotoğrafı eklemek isterseniz `src/views/about.tsx`.
 
-## Ürünler (vitrin)
+## Ürünler (vitrin ve teklif)
 
-`/urunler` ve ürün sayfaları (`/urunler/oto-kurulama-bezi`, `/urunler/lattecam`), şimdilik yalnızca Türkçe. Satışı satıcı firma
-(şu an KLON) kendi mağazasında yapar: "Satın al" düğmesi satıcının Trendyol / Shopier mağazasına gider (`rel="sponsored"`),
-ödeme, kargo, iade ve fatura satıcıya aittir; sayfada satıcı ve bu durum açıkça yazar. "Toplu sipariş için yazın" düğmesi
-işletmelerin toplu alım talebini sizin WhatsApp'ınıza getirir.
+`/urunler` ve ürün sayfaları (`/urunler/oto-kurulama-bezi`, `/urunler/lattecam`), şimdilik yalnızca Türkçe. Satın alma bağlantısı
+yoktur: müşteri ürün sayfasındaki **teklif formunu** doldurur (ürün, adet, işletme/bireysel; firma adı isteğe bağlı). Talep panelde
+**"Ürün talebi"** kategorisinde görünür ve diğer talepler gibi kontrol edilip satıcıya iletilir; satıcı müşteriyi arayıp fiyat verir.
+Fiyat teklifi, satış, ödeme, kargo, iade ve fatura satıcıya aittir; sayfada satıcının adı (KLON) ve bu durum yazar, satıcının
+telefon/e-postası sitede gösterilmez (talep sizin üzerinizden geçsin diye).
 
-- Ürün eklemek / düzenlemek: `src/lib/products.ts` (`PRODUCTS` listesi). Görseller `public/urunler/<slug>/1.webp …`
-  (en uzun kenar ~1400 px, WebP). Metinleri satıcının sayfasından kopyalamayın, kendi cümlelerinizle yazın (kopya içerik SEO'ya zarar verir).
-- Fiyat gösterilmez; güncel fiyat satıcının mağazasındadır.
+**Kurulum:** Panel → Firmalar → **KLON**'u ekleyin: kategori **Ürün talebi**, talep başı ücret ve isteğe bağlı "büyük proje"
+ücreti (**50 adet ve üzeri** toplu talepler), e-posta `satis@klontr.com`. Otomatik iletim açıksa ürün talebi **yalnızca o ürünün
+satıcısına** gider (panelde firma adı "KLON" içermeli veya e-posta alan adı satıcınınkiyle aynı olmalı). Panelden elle ürün talebi de
+girilebilir (Talepler → Elle talep ekle → Ürün talebi).
+
+- Ürün eklemek / düzenlemek: `src/lib/products.ts` (`PRODUCTS`). Görseller `public/urunler/<slug>/1.webp …` (en uzun kenar
+  ~1400 px, WebP). Metinleri satıcının sayfasından kopyalamayın, kendi cümlelerinizle yazın (kopya içerik SEO'ya zarar verir).
 - Menüde ve alt bilgide (Türkçe) "Ürünler" bağlantısı vardır; site haritasına eklidir.
 
 ## Tedarikçi doğrulama

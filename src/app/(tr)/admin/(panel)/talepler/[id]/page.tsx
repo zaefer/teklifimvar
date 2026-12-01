@@ -7,7 +7,7 @@ import { ActionButton, AddSaleForm, AutoSubmitSelect, ConfirmButton, CopyButton 
 import { requireAdmin } from "@/lib/auth";
 import {
   BUTCE_SECENEKLERI, CATEGORIES, CHANNELS, DETAIL_FIELDS, LEAD_STATUSES, LEAD_STATUS_KEYS, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
-  formatDetailValue, optionLabel,
+  formatDetailValue, optionLabel, requestTopic,
 } from "@/lib/catalog";
 import { formatBytes, formatDate, formatMoney, formatPhone, leadCode, whatsappLink, telHref } from "@/lib/format";
 import { FEEDBACK_KINDS, getLead, isBigProject, leadRiskSignals, leadSummaryText, listAttachments, listSalesForLead, listSuppliers, priceFor } from "@/lib/leads";
@@ -341,7 +341,7 @@ export default async function LeadDetailPage({ params }: PageProps<"/admin/talep
                   lead.phone,
                   lead.lang === "en"
                     ? `Hello ${lead.name}, I'm contacting you about your ${CATEGORIES[lead.category].labelEn.toLowerCase()} request ${lead.code} on ${site.name}.`
-                    : `Merhaba ${lead.name}, ${site.name} üzerinden oluşturduğunuz ${lead.code} numaralı ${CATEGORIES[lead.category].label.toLowerCase()} talebiniz için yazıyorum.`,
+                    : `Merhaba ${lead.name}, ${site.name} üzerinden oluşturduğunuz ${lead.code} numaralı ${requestTopic(lead)} talebiniz için yazıyorum.`,
                 )}
                 target="_blank"
                 rel="noopener"

@@ -1,4 +1,4 @@
-import type { CategoryKey } from "@/lib/catalog";
+import type { LandingCategory } from "@/lib/catalog";
 
 /** Sitenin dilleri. Türkçe varsayılandır ve adreslerde önek kullanmaz; İngilizce /en altındadır. */
 export const LANGS = ["tr", "en"] as const;
@@ -30,7 +30,7 @@ export function pagePath(lang: Lang, key: PageKey): string {
   return PAGES[key][lang];
 }
 
-export function categoryPath(lang: Lang, category: CategoryKey): string {
+export function categoryPath(lang: Lang, category: LandingCategory): string {
   return PAGES[category][lang];
 }
 

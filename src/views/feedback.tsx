@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { PublicShell } from "@/components/site-chrome";
 import { submitFeedback } from "@/actions/feedback";
-import { CATEGORIES } from "@/lib/catalog";
+import { requestTopic } from "@/lib/catalog";
 import { verifyFeedbackToken } from "@/lib/feedback-token";
 import { FEEDBACK_KINDS, getLead, listSalesForLead, type FeedbackKind } from "@/lib/leads";
 import { pageAlternates, pagePath, type Lang } from "@/i18n";
@@ -40,8 +40,6 @@ const T = {
   },
 } as const;
 
-const CAT_EN = { raf: "warehouse racking", otomasyon: "automation & electrical" } as const;
-
 export async function FeedbackView({ lang, t: token, ok, err }: { lang: Lang; t?: unknown; ok?: unknown; err?: unknown }) {
   const s = T[lang];
   const id = verifyFeedbackToken(token);
@@ -63,7 +61,7 @@ export async function FeedbackView({ lang, t: token, ok, err }: { lang: Lang; t?
           ) : (
             <>
               <p className="mt-3 text-slate-600">
-                {s.intro(lead.code, lang === "en" ? CAT_EN[lead.category] : CATEGORIES[lead.category].label.toLocaleLowerCase("tr"), sales.map((x) => x.supplier_name).join(", ") || "-")}
+                {s.intro(lead.code, requestTopic(lead, lang), sales.map((x) => x.supplier_name).join(", ") || "-")}
               </p>
               {ok === "1" && (
                 <p className="mt-5 flex items-start gap-2 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-900 ring-1 ring-emerald-200">

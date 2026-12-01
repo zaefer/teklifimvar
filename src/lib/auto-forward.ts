@@ -1,7 +1,7 @@
 import "server-only";
 import { envValue } from "@/config/env-value";
 import { site } from "@/config/site";
-import { CATEGORIES } from "./catalog";
+import { requestTitle, requestTopic } from "./catalog";
 import { aiReviewEnabled, reviewLead, type AiVerdict } from "./ai-review";
 import {
   addSale, autoForwardSuppliers, getLead, leadRiskSignals, leadSummaryText, listAttachments, priceFor, saveAiVerdict, updateLeadStatus,
@@ -10,6 +10,12 @@ import {
 import { sendMail, smtpConfigured } from "./notify";
 import { attachmentPath } from "./uploads";
 import { notifyCustomerForwarded } from "./customer-mail";
+import { getProduct, type Seller } from "./products";
+
+function sellerMatches(s: Supplier, seller: Seller): boolean {
+  const domain = (e: string | null | undefined) => (e ?? "").split("@")[1]?.toLowerCase() ?? "";
+  return s.name.toLocaleLowerCase("tr").includes(seller.name.toLocaleLowerCase("tr")) || (domain(s.email) !== "" && domain(s.email) === domain(seller.email));
+}
 
 /**
  * Otomatik iletim: yapay zekâ "uygun" dediyse ve kural tabanlı kontrollerde kırmızı uyarı yoksa talep,
@@ -37,7 +43,7 @@ function supplierEmailText(lead: Lead, supplier: Supplier) {
   return [
     hello,
     "",
-    `${site.name} üzerinden size uygun yeni bir ${CATEGORIES[lead.category].label.toLocaleLowerCase("tr")} talebi iletiyoruz.`,
+    `${site.name} üzerinden size uygun yeni bir ${requestTopic(lead)} talebi iletiyoruz.`,
     "",
     leadSummaryText(lead, { includeContact: true }),
     "",
@@ -60,7 +66,7 @@ async function emailLeadToSupplier(lead: Lead, supplier: Supplier, files: Attach
   await sendMail({
     to: supplier.email!,
     replyTo: site.email,
-    subject: `${site.name} · Yeni ${CATEGORIES[lead.category].label} talebi · ${lead.city} (${lead.code})`,
+    subject: `${site.name} · Yeni ${requestTitle(lead)} talebi · ${lead.city} (${lead.code})`,
     text: supplierEmailText(lead, supplier) + (skipped ? `\n\n(${skipped} ek dosya boyut nedeniyle eklenemedi; isterseniz iletelim.)` : ""),
     attachments,
   });
@@ -85,7 +91,12 @@ export async function processNewLead(leadId: number): Promise<ProcessResult> {
   const warnings = (await leadRiskSignals(lead)).filter((r) => r.level === "warn");
   if (warnings.length) return { ...result, heldBecause: `kırmızı uyarı: ${warnings[0].text}` };
 
-  const suppliers = await autoForwardSuppliers(lead.category, site.maxSuppliersPerLead);
+  let suppliers = await autoForwardSuppliers(lead.category, site.maxSuppliersPerLead);
+  if (lead.category === "urun") {
+    // Ürün talebi yalnızca o ürünün satıcısına gider (panelde firma adı veya e-posta alan adı satıcıyla eşleşmeli).
+    const product = getProduct(String(lead.details.urun ?? ""));
+    suppliers = product ? suppliers.filter((s) => sellerMatches(s, product.seller)) : [];
+  }
   if (!suppliers.length) return { ...result, heldBecause: "otomatik iletimi açık uygun firma yok" };
 
   for (const s of suppliers) {

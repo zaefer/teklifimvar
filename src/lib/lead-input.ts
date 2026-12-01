@@ -3,7 +3,7 @@ import * as z from "zod";
 import {
   BUTCE_SECENEKLERI, FORKLIFT_TIPLERI, ILLER, MARKALAR, MONTAJ_SECENEKLERI, MUADIL_SECENEKLERI,
   OTOMASYON_TALEP_TURLERI, PALET_TIPLERI, RAF_TIPLERI, TESLIM_SECENEKLERI, ZAMAN_SECENEKLERI,
-  type CategoryKey, type Option,
+  KULLANIM_SECENEKLERI, PRODUCT_OPTIONS, type CategoryKey, type Option,
 } from "./catalog";
 import { normalizePhone } from "./format";
 import { isValidTaxId } from "./tax-id";
@@ -44,6 +44,9 @@ export const MESSAGES = {
     customerCompany: "Firma / işletme adını yazın",
     optionalTaxNo: "Vergi numarası geçersiz görünüyor; kontrol edin veya boş bırakın",
     customerDeclaration: "Devam etmek için beyan kutusunu işaretleyin",
+    product: "Ürün seçin",
+    quantity: "Adet girin (ör. 10)",
+    usage: "Kimin için olduğunu seçin",
   },
   en: {
     number: "Enter a valid number",
@@ -75,6 +78,9 @@ export const MESSAGES = {
     customerCompany: "Enter your company / business name",
     optionalTaxNo: "This tax number looks invalid; check it or leave it blank",
     customerDeclaration: "Please tick the declaration box to continue",
+    product: "Select a product",
+    quantity: "Enter a quantity (e.g. 10)",
+    usage: "Select who it is for",
   },
 } as const;
 export type FormLang = keyof typeof MESSAGES;
@@ -145,7 +151,18 @@ function buildSchemas(lang: FormLang, isPublic: boolean) {
     urunListesi: z.string().trim().max(8000, M.urunListesi).default(""),
   });
 
-  return { phone, email, raf, otomasyon, M };
+  // Ürün talebi: bireysel müşteri de olabileceği için firma adı isteğe bağlı.
+  const urun = contact.extend({
+    company: z.string().trim().max(150).default(""),
+    urun: z.enum(values(PRODUCT_OPTIONS), { error: M.product }),
+    adet: z
+      .string()
+      .trim()
+      .refine((v) => /^\d{1,6}$/.test(v) && Number(v) >= 1, M.quantity),
+    kullanim: z.enum(values(KULLANIM_SECENEKLERI), { error: M.usage }),
+  });
+
+  return { phone, email, raf, otomasyon, urun, M };
 }
 
 const schemaCache = new Map<string, ReturnType<typeof buildSchemas>>();
@@ -201,18 +218,20 @@ export function parseLeadForm(
   opts: { isPublic?: boolean } = {},
 ): { ok: true; lead: ParsedLead } | { ok: false; fieldErrors: Record<string, string> } {
   const S = schemasFor(lang, opts.isPublic ?? true);
-  const schema = category === "raf" ? S.raf : S.otomasyon;
+  const schema = category === "raf" ? S.raf : category === "otomasyon" ? S.otomasyon : S.urun;
   const parsed = schema.safeParse(readForm(formData, ["markalar"]));
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) };
 
-  const d = parsed.data as z.infer<typeof S.raf> & z.infer<typeof S.otomasyon>;
+  const d = parsed.data as z.infer<typeof S.raf> & z.infer<typeof S.otomasyon> & z.infer<typeof S.urun>;
   const details: Record<string, unknown> =
     category === "raf"
       ? {
           rafTipi: d.rafTipi, depoEn: d.depoEn, depoBoy: d.depoBoy, tavan: d.tavan, paletTipi: d.paletTipi,
           paletAgirligi: d.paletAgirligi, kapasite: d.kapasite, forklift: d.forklift, montaj: d.montaj, ikinciEl: d.ikinciEl,
         }
-      : { talepTuru: d.talepTuru, markalar: d.markalar, muadil: d.muadil, teslim: d.teslim, urunListesi: d.urunListesi };
+      : category === "otomasyon"
+        ? { talepTuru: d.talepTuru, markalar: d.markalar, muadil: d.muadil, teslim: d.teslim, urunListesi: d.urunListesi }
+        : { urun: d.urun, adet: d.adet, kullanim: d.kullanim };
   for (const k of Object.keys(details)) {
     const v = details[k];
     if (v === "" || (Array.isArray(v) && v.length === 0)) delete details[k];
@@ -228,7 +247,7 @@ export function parseLeadForm(
       email: d.email,
       city: d.city,
       district: d.district,
-      timeline: category === "raf" ? d.timeline : d.teslim,
+      timeline: category === "raf" ? d.timeline : category === "otomasyon" ? d.teslim : "",
       budget: category === "raf" ? d.budget : "",
       description: d.description,
       details,

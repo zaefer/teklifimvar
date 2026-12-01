@@ -1,6 +1,6 @@
 /**
- * "Ürünler" vitrini. Satışı satıcı firma kendi mağazasında yapar; site yalnızca tanıtır ve yönlendirir
- * (ödeme, kargo, iade ve fatura satıcıya aittir). Bilgiler satıcının ürün sayfalarından alınmış,
+ * "Ürünler" vitrini. Müşteri sitede teklif talebi bırakır; talep panele düşer ve satıcı firmaya iletilir
+ * (fiyat teklifi, satış, ödeme, kargo, iade ve fatura satıcıya aittir). Bilgiler satıcının ürün sayfalarından alınmış,
  * kendi cümlelerimizle yazılmıştır. Yeni ürün eklemek için PRODUCTS listesine bir kayıt ekleyin ve
  * görselleri public/urunler/<slug>/ klasörüne koyun.
  */
@@ -23,8 +23,7 @@ export type Product = {
   steps?: { t: string; d: string }[];
   useCases?: { t: string; d: string }[];
   faq?: { q: string; a: string }[];
-  buy: { label: string; platform: string; url: string };
-  wholesale: { title: string; text: string; message: string };
+  wholesale: { title: string; text: string };
   seller: Seller;
 };
 
@@ -73,11 +72,9 @@ export const PRODUCTS: Product[] = [
         p: "Aracına özen gösteren herkes için günlük bakımda, oto yıkama ve detaylı temizlik yapan işletmeler için de profesyonel kullanımda. Geniş yüzeyi büyük panelleri tek hamlede kurulamayı kolaylaştırır, esnek yapısı dar alanlara da rahatça ulaşır.",
       },
     ],
-    buy: { label: "Trendyol'da satın al", platform: "Trendyol", url: "https://www.trendyol.com/magaza/klon-m-1062428?channelId=1&sst=0&sk=1" },
     wholesale: {
-      title: "Oto yıkama ve galeriler için toptan",
-      text: "İşletmeniz için toplu alım yapmak istiyorsanız yazın; toptan fiyatı satıcıdan alıp size iletelim.",
-      message: "Merhaba, KLON Premium Oto Kurulama Bezi için toptan fiyat almak istiyorum.",
+      title: "Oto yıkama ve galeriler için toplu fiyat",
+      text: "İşletmeniz için toplu alım yapacaksanız formda adedi yazın; toplu fiyat teklifi gelsin.",
     },
     seller: KLON,
   },
@@ -131,11 +128,9 @@ export const PRODUCTS: Product[] = [
       { q: "Hangi kahvelerde kullanılır?", a: "Üzerinde süt köpüğü olan latte, cappuccino gibi kahvelerde." },
       { q: "Nerelerde kullanılabilir?", a: "Evde olduğu kadar kafe, restoran, otel ve etkinliklerde de kullanılabilir." },
     ],
-    buy: { label: "Shopier'de satın al", platform: "Shopier", url: "https://www.shopier.com/klonmanisa/50880330" },
     wholesale: {
-      title: "Kafe, otel ve restoranlar için toplu sipariş",
-      text: "İşletmeniz için birden fazla LatteCam almak istiyorsanız yazın; toplu fiyatı satıcıdan alıp size iletelim.",
-      message: "Merhaba, LatteCam için işletme / toplu sipariş fiyatı almak istiyorum.",
+      title: "Kafe, otel ve restoranlar için toplu fiyat",
+      text: "Birden fazla LatteCam almak istiyorsanız formda adedi yazın; toplu fiyat teklifi gelsin.",
     },
     seller: KLON,
   },

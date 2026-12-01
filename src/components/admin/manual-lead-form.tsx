@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import { createManualLeadAction, type AdminFormState } from "@/actions/admin";
 import { CHANNELS, ILLER, MANUAL_CHANNELS, type CategoryKey } from "@/lib/catalog";
 import { CheckboxLine, ChoiceCards, FieldErrorsContext, FormSection, SelectField, TextArea, TextField } from "@/components/forms/fields";
-import { OtomasyonFields, RafFields } from "@/components/forms/category-fields";
+import { OtomasyonFields, ProductFields, RafFields } from "@/components/forms/category-fields";
 import { btnPrimary } from "./ui";
 
 /** Telefon, WhatsApp veya tanıdık üzerinden gelen talebi panele elle kaydetme formu. */
@@ -33,12 +33,19 @@ export function ManualLeadForm() {
             options={[
               { value: "raf", label: "Depo rafı" },
               { value: "otomasyon", label: "Otomasyon & elektrik" },
+              { value: "urun", label: "Ürün talebi" },
             ]}
           />
           <SelectField name="channel" label="Kanal" options={MANUAL_CHANNELS.map((c) => ({ value: c, label: CHANNELS[c] }))} placeholder="Seçin" />
         </FormSection>
 
-        {category === "raf" ? <RafFields key="raf" startStep={2} /> : <OtomasyonFields key="otomasyon" startStep={2} />}
+        {category === "raf" ? (
+          <RafFields key="raf" startStep={2} />
+        ) : category === "otomasyon" ? (
+          <OtomasyonFields key="otomasyon" startStep={2} />
+        ) : (
+          <ProductFields key="urun" startStep={2} />
+        )}
 
         <FormSection step={4} title="Müşteri bilgileri">
           <TextArea name="description" label="Görüşme notu / açıklama" optional placeholder="Müşterinin anlattıkları, keşif tarihi, özel istekler…" maxLength={3000} />

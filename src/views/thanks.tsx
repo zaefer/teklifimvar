@@ -12,6 +12,8 @@ export function ThanksView({ lang, k, no }: { lang: Lang; k?: unknown; no?: unkn
   const cat = isCategory(k) ? k : null;
   const leadNo = typeof no === "string" && /^TV-\d{1,10}$/.test(no) ? no : "";
   const other = cat === "raf" ? "otomasyon" : "raf";
+  const otherHref = cat === "urun" ? "/urunler" : pagePath(lang, other);
+  const otherLabel = cat === "urun" ? "Diğer ürünlere göz atın" : t.other(categoryLabel(other, lang));
   return (
     <PublicShell lang={lang} alternates={pageAlternates("thanks")}>
       {leadNo && cat && <ConversionPing leadNo={leadNo} category={cat} />}
@@ -46,8 +48,8 @@ export function ThanksView({ lang, k, no }: { lang: Lang; k?: unknown; no?: unkn
                 <MessageCircle className="h-5 w-5" aria-hidden /> {t.whatsapp}
               </a>
             )}
-            <Link href={pagePath(lang, other)} className="inline-flex items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-semibold text-ink-800 hover:bg-slate-50">
-              {t.other(categoryLabel(other, lang))}
+            <Link href={otherHref} className="inline-flex items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-semibold text-ink-800 hover:bg-slate-50">
+              {otherLabel}
             </Link>
           </div>
         </div>

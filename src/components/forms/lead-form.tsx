@@ -19,12 +19,15 @@ export function LeadForm({
   descriptionLabel,
   descriptionPlaceholder,
   contactStep,
+  companyOptional = false,
 }: {
   category: CategoryKey;
   children: React.ReactNode;
   descriptionLabel: string;
   descriptionPlaceholder: string;
   contactStep: number;
+  /** Ürün taleplerinde bireysel müşteri de olabileceği için firma adı isteğe bağlıdır. */
+  companyOptional?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(submitLead, initial);
   const lang = useLang();
@@ -70,7 +73,7 @@ export function LeadForm({
         <FormSection step={contactStep} title={t.contact.title} hint={t.contact.hint}>
           <TextArea name="description" label={descriptionLabel} optional placeholder={descriptionPlaceholder} maxLength={3000} />
           <TextField name="name" label={t.contact.name} autoComplete="name" placeholder={t.contact.namePh} />
-          <TextField name="company" label={t.contact.company} autoComplete="organization" placeholder={t.contact.companyPh} />
+          <TextField name="company" label={t.contact.company} optional={companyOptional} autoComplete="organization" placeholder={t.contact.companyPh} />
           <TextField name="phone" label={t.contact.phone} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.contact.phonePh} />
           <TextField name="email" label={t.contact.email} optional type="email" inputMode="email" autoComplete="email" placeholder={t.contact.emailPh} />
           <SelectField name="city" label={t.contact.city} options={ILLER} placeholder={t.selectProvince} />

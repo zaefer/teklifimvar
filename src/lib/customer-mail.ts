@@ -1,7 +1,7 @@
 import "server-only";
 import { site } from "@/config/site";
 import { pagePath } from "@/i18n/config";
-import { CATEGORIES } from "./catalog";
+import { requestTopic } from "./catalog";
 import { feedbackToken } from "./feedback-token";
 import { formatDate, formatPhone } from "./format";
 import { listSalesForLead, markCustomerNotified, markFollowupSent, type Lead } from "./leads";
@@ -12,8 +12,6 @@ import { sendMail, smtpConfigured } from "./notify";
  *  - "Talebiniz şu firmalara iletildi": müşteri arayan firmayı tanısın, telefonu açsın.
  *  - 7 gün sonra "Teklif aldınız mı?": hangi firmanın aramadığını ve hangi talebin işe döndüğünü öğrenmek için.
  */
-
-const CATEGORY_EN = { raf: "warehouse racking", otomasyon: "automation & electrical" } as const;
 
 async function activeSales(leadId: number) {
   return (await listSalesForLead(leadId)).filter((s) => s.status !== "iptal");
@@ -34,7 +32,7 @@ export async function notifyCustomerForwarded(lead: Lead): Promise<boolean> {
     ? [
         `Hello ${lead.name},`,
         "",
-        `Your ${CATEGORY_EN[lead.category]} request ${lead.code} has been sent to the following suppliers. They will contact you shortly and will mention that they reached you through ${site.name}.`,
+        `Your ${requestTopic(lead, "en")} request ${lead.code} has been sent to the following suppliers. They will contact you shortly and will mention that they reached you through ${site.name}.`,
         "",
         firms,
         "",
@@ -47,7 +45,7 @@ export async function notifyCustomerForwarded(lead: Lead): Promise<boolean> {
     : [
         `Merhaba ${lead.name},`,
         "",
-        `${lead.code} numaralı ${CATEGORIES[lead.category].label.toLocaleLowerCase("tr")} talebiniz aşağıdaki firmalara iletildi. Firmalar sizi en kısa sürede arayacak ve ${site.name} aracılığıyla ulaştıklarını belirtecek.`,
+        `${lead.code} numaralı ${requestTopic(lead)} talebiniz aşağıdaki firmalara iletildi. Firmalar sizi en kısa sürede arayacak ve ${site.name} aracılığıyla ulaştıklarını belirtecek.`,
         "",
         firms,
         "",
@@ -84,7 +82,7 @@ export async function sendFollowup(lead: Lead): Promise<boolean> {
     ? [
         `Hello ${lead.name},`,
         "",
-        `On ${firstSent} we sent your ${CATEGORY_EN[lead.category]} request ${lead.code} to ${firms}. How is it going?`,
+        `On ${firstSent} we sent your ${requestTopic(lead, "en")} request ${lead.code} to ${firms}. How is it going?`,
         "Please let us know with one click; it takes 30 seconds and helps us keep only reliable suppliers:",
         "",
         feedbackUrl(lead),
@@ -94,7 +92,7 @@ export async function sendFollowup(lead: Lead): Promise<boolean> {
     : [
         `Merhaba ${lead.name},`,
         "",
-        `${firstSent} tarihinde ${lead.code} numaralı ${CATEGORIES[lead.category].label.toLocaleLowerCase("tr")} talebinizi ${firms} firmalarına iletmiştik. Süreç nasıl gidiyor?`,
+        `${firstSent} tarihinde ${lead.code} numaralı ${requestTopic(lead)} talebinizi ${firms} firmalarına iletmiştik. Süreç nasıl gidiyor?`,
         "Tek tıkla bize bildirin; 30 saniye sürer ve yalnızca güvenilir firmalarla çalışmamıza yardımcı olur:",
         "",
         feedbackUrl(lead),

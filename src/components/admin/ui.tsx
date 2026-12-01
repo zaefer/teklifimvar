@@ -7,7 +7,7 @@ export function StatusBadge({ status }: { status: LeadStatus }) {
 
 export function CategoryBadge({ category }: { category: CategoryKey }) {
   const c = CATEGORIES[category];
-  const tone = category === "raf" ? "bg-ink-900 text-brand-300" : "bg-indigo-600 text-white";
+  const tone = category === "raf" ? "bg-ink-900 text-brand-300" : category === "otomasyon" ? "bg-indigo-600 text-white" : "bg-emerald-600 text-white";
   return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold ${tone}`}>{c?.short ?? category}</span>;
 }
 
