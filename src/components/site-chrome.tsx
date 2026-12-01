@@ -93,6 +93,11 @@ export function SiteHeader({ lang, alternates }: { lang: Lang; alternates: Alter
           <Link href={homeAnchor(lang, "nasil-calisir")} className="hover:text-ink-900">
             {t.nav.how}
           </Link>
+          {lang === "tr" && (
+            <Link href="/urunler" className="hover:text-ink-900">
+              Ürünler
+            </Link>
+          )}
           {site.supplierSignup && (
             <Link href={pagePath(lang, "firmaOl")} className="hover:text-ink-900">
               {t.nav.suppliers}
@@ -146,6 +151,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               { href: pagePath(lang, "raf"), l: t.footer.rafQuote },
               { href: pagePath(lang, "otomasyon"), l: t.footer.otoQuote },
               ...(site.supplierSignup ? [{ href: pagePath(lang, "firmaOl"), l: t.footer.supplierApply }] : []),
+              ...(lang === "tr" ? [{ href: "/urunler", l: "Ürünler" }] : []),
               { href: pagePath(lang, "about"), l: t.footer.aboutLink },
               { href: pagePath(lang, "contact"), l: t.footer.contactLink },
               { href: pagePath(lang, "kvkk"), l: t.footer.privacy },

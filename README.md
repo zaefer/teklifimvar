@@ -188,6 +188,18 @@ görmüştür (kontrol arka planda yapılır).
 **Güven sayfaları:** `/hakkimizda` ve `/iletisim` (İngilizcesi `/en/about`, `/en/contact`); şirket bilgileri ortam
 değişkenlerinden gelir. Kurucu hikâyesi/fotoğrafı eklemek isterseniz `src/views/about.tsx`.
 
+## Ürünler (vitrin)
+
+`/urunler` ve ürün sayfaları (`/urunler/oto-kurulama-bezi`, `/urunler/lattecam`), şimdilik yalnızca Türkçe. Satışı satıcı firma
+(şu an KLON) kendi mağazasında yapar: "Satın al" düğmesi satıcının Trendyol / Shopier mağazasına gider (`rel="sponsored"`),
+ödeme, kargo, iade ve fatura satıcıya aittir; sayfada satıcı ve bu durum açıkça yazar. "Toplu sipariş için yazın" düğmesi
+işletmelerin toplu alım talebini sizin WhatsApp'ınıza getirir.
+
+- Ürün eklemek / düzenlemek: `src/lib/products.ts` (`PRODUCTS` listesi). Görseller `public/urunler/<slug>/1.webp …`
+  (en uzun kenar ~1400 px, WebP). Metinleri satıcının sayfasından kopyalamayın, kendi cümlelerinizle yazın (kopya içerik SEO'ya zarar verir).
+- Fiyat gösterilmez; güncel fiyat satıcının mağazasındadır.
+- Menüde ve alt bilgide (Türkçe) "Ürünler" bağlantısı vardır; site haritasına eklidir.
+
 ## Tedarikçi doğrulama
 
 > **Şimdilik kapalı.** Firmalarla doğrudan anlaşıldığı için "Anlaşmalı firma olun" başvurusu gizli: menü, alt bilgi ve ana sayfadaki bağlantılar kaldırıldı, `/firma-ol` ve `/en/suppliers` ana sayfaya yönlendirir, site haritasında yer almaz. Firmaları panelden (**Firmalar → Yeni firma**) siz eklersiniz. Açmak için `src/config/site.ts` içinde `supplierSignup: true` yapın.

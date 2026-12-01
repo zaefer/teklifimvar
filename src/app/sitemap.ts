@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { topicsFor } from "@/lib/content";
 import { PAGES, type Alternates } from "@/i18n";
+import { PRODUCTS } from "@/lib/products";
 
 /** Her sayfa iki dildeki karşılığıyla (hreflang) birlikte listelenir. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -23,12 +24,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(site.supplierSignup ? [{ alts: PAGES.supplierTerms, priority: 0.2 }] : []),
   ];
   const abs = (p: string) => `${site.url}${p === "/" ? "" : p}`;
-  return entries.flatMap(({ alts, priority }) =>
+  // Ürünler yalnızca Türkçe (İngilizce karşılığı yok).
+  const trOnly: MetadataRoute.Sitemap = ["/urunler", ...PRODUCTS.map((p) => `/urunler/${p.slug}`)].map((p) => ({
+    url: abs(p),
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+  return [...trOnly, ...entries.flatMap(({ alts, priority }) =>
     (["tr", "en"] as const).map((lang) => ({
       url: abs(alts[lang]),
       changeFrequency: "monthly" as const,
       priority: lang === "tr" ? priority : Math.max(priority - 0.1, 0.1),
       alternates: { languages: { "tr-TR": abs(alts.tr), en: abs(alts.en) } },
     })),
-  );
+  )];
 }
