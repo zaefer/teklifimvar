@@ -120,7 +120,8 @@ export default async function AgreementPage({ params }: PageProps<"/admin/sozles
               ulaştığını belirtir. Müşteriye açık ve dürüst teklif verir; sunduğu ürün ve hizmetin, montajın, garantinin ve yasal
               yükümlülüklerin tüm sorumluluğu kendisine aittir. Müşteri bilgilerini yalnızca ilgili talebe teklif vermek için kullanır,
               üçüncü kişilere aktarmaz, toplu pazarlama amacıyla kullanmaz ve 6698 sayılı KVKK&apos;ya uygun işler. {site.name} adını ve
-              markasını izinsiz kullanmaz.
+              markasını izinsiz kullanmaz. Kendisine iletilen müşteriyi, talep ücretinden kaçınmak amacıyla pazar yerleri, sosyal medya
+              veya başka satış kanallarına yönlendirmez.
             </p>
           </li>
           <li>
@@ -148,7 +149,8 @@ export default async function AgreementPage({ params }: PageProps<"/admin/sozles
             <p className="mt-2">
               Aylık üyelik ücreti: <strong>{s.monthly_fee > 0 ? formatMoney(s.monthly_fee) : "yoktur"}</strong>
               {s.monthly_fee > 0 && s.fee_waive_if_no_leads ? " (talep iletilmeyen ay alınmaz)" : ""}. Ücretlere KDV dahil değildir.
-              Ücretsiz deneme: ilk {blank} talep. Ücretler, taraflar yazılı olarak anlaşmadıkça değiştirilemez.
+              Ücretsiz deneme: ilk {blank} talep. Talep ücreti, iletilen talebin satışı hangi kanaldan (telefon, mağaza, pazar yeri vb.)
+              tamamlanırsa tamamlansın uygulanır. Ücretler, taraflar yazılı olarak anlaşmadıkça değiştirilemez.
             </p>
           </li>
           <li>

@@ -3,7 +3,7 @@ import { site } from "@/config/site";
 import { pagePath } from "@/i18n/config";
 import { requestTopic } from "./catalog";
 import { feedbackToken } from "./feedback-token";
-import { formatDate, formatPhone } from "./format";
+import { formatDate } from "./format";
 import { listSalesForLead, markCustomerNotified, markFollowupSent, type Lead } from "./leads";
 import { sendMail, smtpConfigured } from "./notify";
 
@@ -27,17 +27,21 @@ export async function notifyCustomerForwarded(lead: Lead): Promise<boolean> {
   const sales = await activeSales(lead.id);
   if (!sales.length) return false;
   const en = lead.lang === "en";
-  const firms = sales.map((s) => `• ${s.supplier_name}${s.supplier_phone ? ` · ${formatPhone(s.supplier_phone)}` : ""}`).join("\n");
+  // Firma telefonu verilmez: müşteri firmayı beklesin, aranmazsa bize dönsün (bizi atlayıp doğrudan gitmesin).
+  const firms = sales.map((s) => `• ${s.supplier_name}`).join("\n");
+  const one = sales.length === 1;
   const text = en
     ? [
         `Hello ${lead.name},`,
         "",
-        `Your ${requestTopic(lead, "en")} request ${lead.code} has been sent to the following suppliers. They will contact you shortly and will mention that they reached you through ${site.name}.`,
+        `Your ${requestTopic(lead, "en")} request ${lead.code} has been sent to the following ${one ? "supplier" : "suppliers"}. ${one ? "It" : "They"} will contact you shortly and will mention that ${one ? "it" : "they"} reached you through ${site.name}.`,
         "",
         firms,
         "",
-        "Compare the quotes and work with whichever supplier you prefer; you are under no obligation.",
-        "If anything goes wrong, just reply to this email.",
+        one
+          ? "The quote is free and you are under no obligation to buy."
+          : "Compare the quotes and work with whichever supplier you prefer; you are under no obligation.",
+        "If no one has called you within 1 business day, just reply to this email and we will follow up.",
         "",
         site.name,
         `${site.url}/en`,
@@ -45,12 +49,14 @@ export async function notifyCustomerForwarded(lead: Lead): Promise<boolean> {
     : [
         `Merhaba ${lead.name},`,
         "",
-        `${lead.code} numaralı ${requestTopic(lead)} talebiniz aşağıdaki firmalara iletildi. Firmalar sizi en kısa sürede arayacak ve ${site.name} aracılığıyla ulaştıklarını belirtecek.`,
+        `${lead.code} numaralı ${requestTopic(lead)} talebiniz aşağıdaki ${one ? "firmaya" : "firmalara"} iletildi. ${one ? "Firma" : "Firmalar"} sizi en kısa sürede arayacak ve ${site.name} aracılığıyla ulaştığını belirtecek.`,
         "",
         firms,
         "",
-        "Teklifleri karşılaştırıp dilediğiniz firmayla çalışabilirsiniz; hiçbir yükümlülüğünüz yoktur.",
-        "Bir sorun olursa bu e-postayı yanıtlamanız yeterli.",
+        one
+          ? "Teklif almak ücretsizdir ve sizi satın almaya bağlamaz."
+          : "Teklifleri karşılaştırıp dilediğiniz firmayla çalışabilirsiniz; hiçbir yükümlülüğünüz yoktur.",
+        "1 iş günü içinde aranmazsanız bu e-postayı yanıtlamanız yeterli; takip edelim.",
         "",
         site.name,
         site.url,
@@ -58,7 +64,9 @@ export async function notifyCustomerForwarded(lead: Lead): Promise<boolean> {
   await sendMail({
     to: lead.email!,
     replyTo: site.email,
-    subject: en ? `Your request has been sent to suppliers · ${lead.code}` : `Talebiniz firmalara iletildi · ${lead.code}`,
+    subject: en
+      ? `Your request has been sent to ${one ? "a supplier" : "suppliers"} · ${lead.code}`
+      : `Talebiniz ${one ? "firmaya" : "firmalara"} iletildi · ${lead.code}`,
     text: text.join("\n"),
   });
   await markCustomerNotified(lead.id);

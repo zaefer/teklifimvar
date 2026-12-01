@@ -190,19 +190,35 @@ değişkenlerinden gelir. Kurucu hikâyesi/fotoğrafı eklemek isterseniz `src/v
 
 ## Ürünler (vitrin ve teklif)
 
-`/urunler` ve ürün sayfaları (`/urunler/oto-kurulama-bezi`, `/urunler/lattecam`), şimdilik yalnızca Türkçe. Satın alma bağlantısı
-yoktur: müşteri ürün sayfasındaki **teklif formunu** doldurur (ürün, adet, işletme/bireysel; firma adı isteğe bağlı). Talep panelde
-**"Ürün talebi"** kategorisinde görünür ve diğer talepler gibi kontrol edilip satıcıya iletilir; satıcı müşteriyi arayıp fiyat verir.
-Fiyat teklifi, satış, ödeme, kargo, iade ve fatura satıcıya aittir; sayfada satıcının adı (KLON) ve bu durum yazar, satıcının
-telefon/e-postası sitede gösterilmez (talep sizin üzerinizden geçsin diye).
+`/urunler` ve 9 ürün sayfası (`/urunler/<slug>`), şimdilik yalnızca Türkçe. Liste üç grupta gösterilir: **Oto bakım ve aksesuar**
+(oto kurulama bezi, katlanabilir güneşlik, şemsiye güneşlik, ragle, çok amaçlı spatula), **Gurme ve bar** (viski tütsü seti, tütsü
+talaşı, viski soğutma taşı) ve **Kahve ve sunum** (LatteCam). Satın alma bağlantısı yoktur: müşteri ürün sayfasındaki **teklif
+formunu** doldurur (ürün, adet, işletme/bireysel; firma adı isteğe bağlı). Talep panelde **"Ürün talebi"** kategorisinde görünür ve
+diğer talepler gibi kontrol edilip satıcıya iletilir; satıcı müşteriyi arayıp fiyat verir. Fiyat teklifi, satış, ödeme, kargo, iade
+ve fatura satıcıya aittir; sayfada bu durum yazar.
 
-**Kurulum:** Panel → Firmalar → **KLON**'u ekleyin: kategori **Ürün talebi**, talep başı ücret ve isteğe bağlı "büyük proje"
-ücreti (**50 adet ve üzeri** toplu talepler), e-posta `satis@klontr.com`. Otomatik iletim açıksa ürün talebi **yalnızca o ürünün
-satıcısına** gider (panelde firma adı "KLON" içermeli veya e-posta alan adı satıcınınkiyle aynı olmalı). Panelden elle ürün talebi de
-girilebilir (Talepler → Elle talep ekle → Ürün talebi).
+**Müşterinin sizi atlamasına karşı (tam engel mümkün değildir, amaç işi zorlaştırmak):**
 
-- Ürün eklemek / düzenlemek: `src/lib/products.ts` (`PRODUCTS`). Görseller `public/urunler/<slug>/1.webp …` (en uzun kenar
-  ~1400 px, WebP). Metinleri satıcının sayfasından kopyalamayın, kendi cümlelerinizle yazın (kopya içerik SEO'ya zarar verir).
+- Sitede satıcının **adı, markası, web sitesi, telefonu ve e-postası gösterilmez**; sayfada yalnızca "anlaşmalı tedarikçimiz" yazar.
+  Bu bilgiler `src/lib/products.ts` içinde yalnızca sunucu tarafında (otomatik iletim ve panel) kullanılır.
+- Satıcının adı müşteriye ancak talep iletildikten sonra e-postayla bildirilir (müşteri arayan firmayı tanısın diye); **telefon
+  verilmez**. Müşteri aranmazsa size döner.
+- Firma sözleşmesi (Panel → Firmalar → firma → Anlaşmayı yazdır): firma, iletilen müşteriyi ücretten kaçmak için pazar yeri veya
+  başka kanala yönlendirmez; talep ücreti satış hangi kanaldan tamamlanırsa tamamlansın uygulanır.
+- Kalan açık: bazı ambalaj fotoğraflarında marka görünür; isteyen müşteri markayı arayıp bulabilir. En güçlü önlem, satıcıyla
+  **"Sana Teklifim Var'a özel fiyat"** anlaşmasıdır: müşteri sizin üzerinizden geldiğinde daha ucuza alırsa sizi atlamaz.
+
+**Kurulum:** Panel → Firmalar → satıcıyı (KLON) ekleyin: kategori **Ürün talebi**, talep başı ücret ve isteğe bağlı "büyük proje"
+ücreti (**50 adet ve üzeri** toplu talepler), satıcının satış e-postası. Otomatik iletim açıksa ürün talebi **yalnızca o ürünün
+satıcısına** gider (panelde firma adı satıcı adını içermeli veya e-posta alan adı satıcınınkiyle aynı olmalı). Panelden elle ürün
+talebi de girilebilir (Talepler → Elle talep ekle → Ürün talebi).
+
+- Ürün eklemek / düzenlemek: `src/lib/products.ts` (`PRODUCTS`, gruplar `PRODUCT_GROUPS`). Görseller `public/urunler/<slug>/1.webp …`
+  (en uzun kenar ~1400 px, WebP). Yalnızca satıcının kendi çektiği fotoğrafları kullanın; satıcı sitesindeki **stok görseller**
+  (dosya adında `-utc-` geçenler gibi) ve ünlü kişi içeren görseller lisans gereği eklenmedi. Metinleri satıcının sayfasından
+  kopyalamayın, kendi cümlelerinizle yazın (kopya içerik SEO'ya zarar verir).
+- Viski ürünleri (tütsü seti, talaş, soğutma taşı) Google Ads'te alkolle ilişkili ürün kuralına takılabilir; reklamda bu ürünleri
+  öne çıkarmayın ya da "gurme/hediye" olarak konumlayın.
 - Menüde ve alt bilgide (Türkçe) "Ürünler" bağlantısı vardır; site haritasına eklidir.
 
 ## Tedarikçi doğrulama

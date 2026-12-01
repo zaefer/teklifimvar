@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProductsView } from "@/views/products";
 import { site } from "@/config/site";
 
-const description = "Anlaşmalı firmalarımızın seçili ürünleri: KLON Premium Oto Kurulama Bezi ve LatteCam. Ücretsiz teklif isteyin, satıcı sizi arasın.";
+const description = "Oto bakım ve aksesuar, gurme ve bar, kahve sunumu ürünleri: oto kurulama bezi, araç güneşliği, ragle, viski tütsü seti, LatteCam ve daha fazlası. Ücretsiz teklif isteyin, satıcı sizi arasın.";
 
 export const metadata: Metadata = {
   title: { absolute: `Ürünler | ${site.name}` },

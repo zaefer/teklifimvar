@@ -136,7 +136,7 @@ export const ILLER = [
 type DetailField = { key: string; label: string; options?: Option[]; suffix?: string; multiline?: boolean };
 
 /** Ürün talebi formu seçenekleri. */
-export const PRODUCT_OPTIONS: Option[] = PRODUCTS.map((p) => ({ value: p.slug, label: `${p.brand} ${p.name}` }));
+export const PRODUCT_OPTIONS: Option[] = PRODUCTS.map((p) => ({ value: p.slug, label: p.name }));
 export const KULLANIM_SECENEKLERI: Option[] = [
   { value: "isletme", label: "İşletme / toplu alım", hint: "Kafe, otel, oto yıkama, bayi…", en: "Business / bulk", enHint: "Café, hotel, car wash, reseller…" },
   { value: "bireysel", label: "Bireysel", hint: "Kendi kullanımım veya hediye", en: "Personal", enHint: "For my own use or as a gift" },
@@ -220,13 +220,13 @@ function productLabel(l: LeadTopicInput): string | null {
   return typeof slug === "string" ? PRODUCT_OPTIONS.find((o) => o.value === slug)?.label ?? null : null;
 }
 
-/** Cümle içinde talebin konusu: "depo rafı", "otomasyon & elektrik" ya da ürünün adı ("KLON LatteCam"). */
+/** Cümle içinde talebin konusu: "depo rafı", "otomasyon & elektrik" ya da ürünün adı ("LatteCam"). */
 export function requestTopic(l: LeadTopicInput, lang: "tr" | "en" = "tr"): string {
   if (l.category === "urun") return productLabel(l) ?? (lang === "en" ? "product" : "ürün");
   return lang === "en" ? CATEGORIES[l.category].labelEn.toLowerCase() : CATEGORIES[l.category].label.toLocaleLowerCase("tr");
 }
 
-/** Başlıklarda talebin türü: "Depo Rafı", "Otomasyon & Elektrik" ya da "Ürün (KLON LatteCam)". */
+/** Başlıklarda talebin türü: "Depo Rafı", "Otomasyon & Elektrik" ya da "Ürün (LatteCam)". */
 export function requestTitle(l: LeadTopicInput): string {
   if (l.category === "urun") {
     const p = productLabel(l);

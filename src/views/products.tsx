@@ -4,22 +4,27 @@ import { PublicShell } from "@/components/site-chrome";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductForm } from "@/components/forms/category-fields";
 import { site } from "@/config/site";
-import { PRODUCTS, type Product } from "@/lib/products";
+import { PRODUCTS, PRODUCT_GROUPS, type Product } from "@/lib/products";
 
 /** Ürünler yalnızca Türkçe sayfalardır; dil seçicide İngilizce ana sayfaya gider. */
 const ALTS = (path: string) => ({ tr: path, en: "/en" });
+
+const groupId = (g: string) =>
+  g
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, "-");
 
 /** Satıcı ve teklif sürecinin açıklaması (müşteri kiminle alışveriş yapacağını bilsin). */
 function SellerNote({ p }: { p: Product }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-ink-900">
-        <Store className="h-4 w-4 text-slate-500" aria-hidden /> Satıcı: {p.seller.name}
-        <span className="font-normal text-slate-500">· {p.seller.about}</span>
+        <Store className="h-4 w-4 text-slate-500" aria-hidden /> Satıcı: anlaşmalı tedarikçimiz
       </p>
       <p className="mt-2 leading-relaxed">
-        Talebiniz satıcı firmaya iletilir; satıcı sizi arayarak fiyat teklifi verir. Satış, ödeme, kargo, iade ve fatura satıcıya aittir.
-        Teklif almak ücretsizdir ve sizi satın almaya bağlamaz.
+        Talebiniz satıcı firmaya iletilir; satıcı sizi arayarak fiyat teklifi verir. Satıcının adı, talebiniz iletildiğinde size
+        e-postayla bildirilir. Satış, ödeme, kargo, iade ve fatura satıcıya aittir. Teklif almak ücretsizdir ve sizi satın almaya bağlamaz.
       </p>
     </div>
   );
@@ -39,55 +44,71 @@ export function ProductsView() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid gap-6 md:grid-cols-2">
-          {PRODUCTS.map((p) => (
-            <article key={p.slug} className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg">
-              <Link href={`/urunler/${p.slug}`} className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-50 p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.images[0].src}
-                  alt={p.images[0].alt}
-                  width={p.images[0].w}
-                  height={p.images[0].h}
-                  className="max-h-full max-w-full rounded-2xl object-contain transition duration-300 group-hover:scale-[1.02]"
-                />
-              </Link>
-              <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-bold tracking-wide text-brand-700 uppercase">
-                  {p.brand} · {p.category}
-                </p>
-                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink-900">
-                  <Link href={`/urunler/${p.slug}`} className="hover:underline">
-                    {p.name}
-                  </Link>
-                </h2>
-                <p className="mt-2 flex-1 leading-relaxed text-slate-600">{p.summary}</p>
-                <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm font-medium text-ink-800">
-                  {p.highlights.map((h) => (
-                    <li key={h.t} className="flex items-center gap-1.5">
-                      <CircleCheck className="h-4 w-4 text-brand-600" aria-hidden /> {h.t}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                  <Link
-                    href={`/urunler/${p.slug}#teklif-al`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-5 py-3 font-extrabold text-ink-950 hover:bg-brand-400"
-                  >
-                    Teklif al <ArrowRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                  <Link
-                    href={`/urunler/${p.slug}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-950 px-5 py-3 font-bold text-white hover:bg-ink-800"
-                  >
-                    İncele
-                  </Link>
-                </div>
-              </div>
-            </article>
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <nav aria-label="Ürün grupları" className="flex flex-wrap gap-2">
+          {PRODUCT_GROUPS.map((g) => (
+            <a
+              key={g}
+              href={`#${groupId(g)}`}
+              className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-800 ring-1 ring-slate-200 hover:ring-slate-400"
+            >
+              {g} <span className="text-slate-400">({PRODUCTS.filter((p) => p.category === g).length})</span>
+            </a>
           ))}
-        </div>
+        </nav>
+        {PRODUCT_GROUPS.map((g) => (
+          <div key={g} id={groupId(g)} className="mt-10 scroll-mt-24">
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink-900">{g}</h2>
+            <div className="mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {PRODUCTS.filter((p) => p.category === g).map((p) => (
+                <article key={p.slug} className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg">
+                  <Link href={`/urunler/${p.slug}`} className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-50 p-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.images[0].src}
+                      alt={p.images[0].alt}
+                      width={p.images[0].w}
+                      height={p.images[0].h}
+                      className="max-h-full max-w-full rounded-2xl object-contain transition duration-300 group-hover:scale-[1.02]"
+                    />
+                  </Link>
+                  <div className="flex flex-1 flex-col p-6">
+                    <p className="text-xs font-bold tracking-wide text-brand-700 uppercase">
+                      {p.category}
+                    </p>
+                    <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink-900">
+                      <Link href={`/urunler/${p.slug}`} className="hover:underline">
+                        {p.name}
+                      </Link>
+                    </h2>
+                    <p className="mt-2 flex-1 leading-relaxed text-slate-600">{p.summary}</p>
+                    <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm font-medium text-ink-800">
+                      {p.highlights.map((h) => (
+                        <li key={h.t} className="flex items-center gap-1.5">
+                          <CircleCheck className="h-4 w-4 text-brand-600" aria-hidden /> {h.t}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                      <Link
+                        href={`/urunler/${p.slug}#teklif-al`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-5 py-3 font-extrabold text-ink-950 hover:bg-brand-400"
+                      >
+                        Teklif al <ArrowRight className="h-4 w-4" aria-hidden />
+                      </Link>
+                      <Link
+                        href={`/urunler/${p.slug}`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-950 px-5 py-3 font-bold text-white hover:bg-ink-800"
+                      >
+                        İncele
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
         <p className="mt-8 flex items-start gap-2 text-sm text-slate-500">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {site.name} bu ürünlerin satıcısı değildir. Talebinizi satıcı firmaya iletir; fiyat teklifi, satış, kargo, iade ve fatura
@@ -125,7 +146,7 @@ export function ProductView({ p }: { p: Product }) {
         <ProductGallery images={p.images} name={p.name} />
         <div>
           <p className="text-sm font-bold tracking-wide text-brand-700 uppercase">
-            {p.brand} · {p.category}
+            {p.category}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">{p.name}</h1>
           <p className="mt-3 text-lg font-semibold text-ink-800 sm:text-xl">{p.tagline}</p>
